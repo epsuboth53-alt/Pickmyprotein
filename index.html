@@ -223,6 +223,8 @@
                         <button type="button" id="pmpKeySave" class="pmp-btn-dark">Save</button>
                         <button type="button" id="pmpKeyClear" class="pmp-btn-dark">Remove key</button>
                     </div>
+                    <div class="pmp-top-actions" style="margin-top:8px;"><button type="button" id="pmpExport" class="pmp-btn-dark">Copy all products as JSON (for products.json)</button></div>
+                    <textarea id="pmpExportBox" rows="6" readonly style="display:none;margin-top:6px;width:100%;flex:none;"></textarea>
                 </details>
                 <details id="pmpOcrDebug" style="display:none;margin-top:6px;"><summary class="pmp-note" style="cursor:pointer;">What the phone read from your photos</summary><pre id="pmpOcrText" class="pmp-note" style="white-space:pre-wrap;max-height:160px;overflow:auto;"></pre></details>
                 <form id="pmpAddForm" class="pmp-add-form">
@@ -432,10 +434,25 @@
         });
       }
 
+      var sharedCache = null;
+      async function loadShared(){
+        if(sharedCache) return sharedCache;
+        try{
+          var r = await fetch("/products.json?ts=" + Date.now(), { cache: "no-store" });
+          if(r.ok){ var j = await r.json(); if(j && typeof j === "object") sharedCache = j; }
+        } catch(e){}
+        if(!sharedCache) sharedCache = {};
+        return sharedCache;
+      }
+
       async function fetchProduct(code){
         var custom = loadCustom();
         if(custom[code]){
           return Object.assign({ source: "Saved product" }, custom[code]);
+        }
+        var shared = await loadShared();
+        if(shared[code]){
+          return Object.assign({ source: "PickMyProtein database" }, shared[code]);
         }
         try{
           var res = await fetch("https://world.openfoodfacts.org/api/v2/product/" + encodeURIComponent(code) + ".json?fields=product_name,brands,ingredients_text,nutriments,image_front_small_url");
@@ -977,10 +994,22 @@
       if($("pmpScanBtn")) $("pmpScanBtn").addEventListener("click", startCam);
       if($("pmpStopBtn")) $("pmpStopBtn").addEventListener("click", function(){ stopCam(); msg(""); });
       if($("pmpManualForm")) $("pmpManualForm").addEventListener("submit", function(e){ e.preventDefault(); lookup($("pmpCodeInput").value); });
+      if($("pmpExport")) $("pmpExport").addEventListener("click", async function(){
+        var merged = Object.assign({}, await loadShared(), loadCustom());
+        var count = Object.keys(merged).length;
+        var text = JSON.stringify(merged, null, 2);
+        var box = $("pmpExportBox");
+        box.value = text; box.style.display = "block";
+        var copied = false;
+        try{ await navigator.clipboard.writeText(text); copied = true; }catch(e){}
+        if(!copied){ box.focus(); box.select(); }
+        pmsg((copied ? "Copied " : "Showing ") + count + " product(s). On GitHub open products.json, select all, paste this text, and commit." + (copied ? "" : " Copy the text in the box first."));
+      });
+
       async function checkReader(){
         var el = $("pmpReaderState");
         if(!el) return;
-        var tag = "Page version 16. ";
+        var tag = "Page version 17. ";
         var ok = "", mm = "gemini-3.5-flash-lite";
         try{ ok = localStorage.getItem("pmp_gemini_key") || ""; mm = localStorage.getItem("pmp_gemini_model") || mm; }catch(e){}
         if(ok){ el.textContent = tag + "AI reader: using your owner Gemini key (model " + mm + ")."; return; }
