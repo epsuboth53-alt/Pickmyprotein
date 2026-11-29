@@ -806,7 +806,7 @@
           $("pmpOcrDebug").style.display = "block";
           var d = parseLabel(texts.join("\n"));
           window.__pmpScaled = d.scaled || 0;
-          if(!d.found.length){ pmsg("Couldn't find any label text. Retake the photos flat, in daylight and close up, or type the values."); return; }
+          if(!d.found.length){ pmsg("Couldn't find any label text. Retake the photos flat, in daylight and close up, or type the values." + (window.__pmpAiWhy ? " WHY THE AI READER FAILED: " + window.__pmpAiWhy : "")); return; }
           setVal("pmpPIng", d.ingredients);
           var n = d.per100;
           setNum("pmpPSugar", n.sugar); setNum("pmpPSat", n.sat); setNum("pmpPSodium", n.sodium_mg);
@@ -840,7 +840,13 @@
             headers: { "content-type": "application/json", "x-goog-api-key": key },
             body: JSON.stringify({ contents: [{ parts: parts }], generationConfig: { responseMimeType: "application/json", temperature: 0 } })
           });
-          if(!r.ok){ var er = new Error("gemini " + r.status); er.status = r.status; throw er; }
+          if(!r.ok){
+            var em = "";
+            try{ var ej = await r.json(); em = (ej && ej.error && ej.error.message) ? ej.error.message : ""; }catch(e){}
+            var er = new Error("Gemini " + r.status + (em ? ": " + em.slice(0, 140) : ""));
+            er.status = r.status;
+            throw er;
+          }
           var j = await r.json();
           var cand = j.candidates && j.candidates[0];
           var text = cand && cand.content && cand.content.parts ? cand.content.parts.map(function(p){ return p.text || ""; }).join("") : "";
@@ -867,6 +873,7 @@
             d = await aiRead(imgs);
           } catch(err){ d = null; why = (err && err.message) ? err.message : "error"; }
           if(!d){
+            window.__pmpAiWhy = why;
             pmsg("AI reading unavailable (" + why + "). Trying the phone reader...");
             await readLocally(files);
             input.value = "";
@@ -958,7 +965,7 @@
       async function checkReader(){
         var el = $("pmpReaderState");
         if(!el) return;
-        var tag = "Page version 14. ";
+        var tag = "Page version 15. ";
         var ok = "", mm = "gemini-3.5-flash-lite";
         try{ ok = localStorage.getItem("pmp_gemini_key") || ""; mm = localStorage.getItem("pmp_gemini_model") || mm; }catch(e){}
         if(ok){ el.textContent = tag + "AI reader: using your owner Gemini key (model " + mm + ")."; return; }
