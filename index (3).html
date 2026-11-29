@@ -214,6 +214,16 @@
                 <input type="file" id="pmpLabelPhotos" accept="image/*" multiple style="display:none">
                 <p class="pmp-note" id="pmpPhotoNote" style="margin-top:6px;">Photograph the ingredients and the nutrition table. Always check the values against the pack.</p>
                 <p class="pmp-msg" id="pmpPhotoStatus" role="status" aria-live="polite" style="color:var(--primary);"></p>
+                <p class="pmp-note" id="pmpReaderState" style="margin-top:2px;"></p>
+                <details style="margin-top:6px;"><summary class="pmp-note" style="cursor:pointer;">Owner mode: use my own Gemini key</summary>
+                    <p class="pmp-note">Paste a free key from aistudio.google.com. It is stored only in this browser, never on the website or GitHub. Use this on your own phone only, and never share the key.</p>
+                    <div class="pmp-top-actions" style="margin-top:6px;">
+                        <input type="password" id="pmpKeyInput" placeholder="Gemini API key" autocomplete="off">
+                        <input type="text" id="pmpModelInput" placeholder="Model (optional, default gemini-3.5-flash-lite)" autocomplete="off">
+                        <button type="button" id="pmpKeySave" class="pmp-btn-dark">Save</button>
+                        <button type="button" id="pmpKeyClear" class="pmp-btn-dark">Remove key</button>
+                    </div>
+                </details>
                 <details id="pmpOcrDebug" style="display:none;margin-top:6px;"><summary class="pmp-note" style="cursor:pointer;">What the phone read from your photos</summary><pre id="pmpOcrText" class="pmp-note" style="white-space:pre-wrap;max-height:160px;overflow:auto;"></pre></details>
                 <form id="pmpAddForm" class="pmp-add-form">
                     <input type="text" id="pmpPName" required placeholder="Product name (e.g., Creatine Monohydrate or Cow Ghee)">
@@ -815,36 +825,87 @@
         }
       }
 
+      var AI_PROMPT = "You read packaged food and supplement labels from photos.\nReturn ONLY one JSON object, no other text, with these keys:\n{\n \"name\": string or null,\n \"brand\": string or null,\n \"category\": \"food\" | \"fat\" | \"supp\",\n \"ingredients\": string or null (exactly as printed, comma separated),\n \"per100\": { \"sugar\": number|null, \"sat\": number|null, \"sodium_mg\": number|null, \"fiber\": number|null, \"protein\": number|null },\n \"serving_size_g\": number|null,\n \"unclear\": [list of field names you could not read confidently]\n}\nRules:\n- Values must be per 100 g (or per 100 ml). If the label only shows per-serving values and the serving size in grams or ml is printed, convert to per 100 g. If the serving size is missing, use null.\n- sat means saturated fat in grams. If only salt is shown, sodium_mg = salt in grams x 400.\n- Never guess. If a value is blurry, cut off or missing, use null and list the field in \"unclear\".\n- category: \"fat\" for ghee, oils and butter; \"supp\" for protein powders, creatine and similar supplements; otherwise \"food\".";
+
+      async function aiRead(imgs){
+        var key = "";
+        try{ key = localStorage.getItem("pmp_gemini_key") || ""; }catch(e){}
+        if(key){
+          var parts = imgs.map(function(i){ return { inline_data: { mime_type: i.type, data: i.data } }; });
+          parts.push({ text: AI_PROMPT });
+          var model = "gemini-3.5-flash-lite";
+          try{ model = localStorage.getItem("pmp_gemini_model") || model; }catch(e){}
+          var r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
+            method: "POST",
+            headers: { "content-type": "application/json", "x-goog-api-key": key },
+            body: JSON.stringify({ contents: [{ parts: parts }], generationConfig: { responseMimeType: "application/json", temperature: 0 } })
+          });
+          if(!r.ok){ var er = new Error("gemini " + r.status); er.status = r.status; throw er; }
+          var j = await r.json();
+          var cand = j.candidates && j.candidates[0];
+          var text = cand && cand.content && cand.content.parts ? cand.content.parts.map(function(p){ return p.text || ""; }).join("") : "";
+          var m = text.match(/\{[\s\S]*\}/);
+          if(!m) throw new Error("no json");
+          return JSON.parse(m[0]);
+        }
+        if(!WORKER_URL) throw new Error("no ai");
+        var res = await fetch(WORKER_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ images: imgs }) });
+        var d = await res.json();
+        if(!res.ok || d.error) throw new Error("worker " + res.status);
+        return d;
+      }
+
       if($("pmpLabelPhotos")){
         $("pmpLabelPhotos").addEventListener("change", async function(e){
           var input = e.target;
           var files = Array.prototype.slice.call(input.files || [], 0, 3);
           if(!files.length) return;
-          if(!WORKER_URL){ await readLocally(files); input.value = ""; return; }
-          pmsg("Reading the label...");
+          pmsg("Reading the label with AI...");
+          var d = null, why = "";
           try{
             var imgs = await Promise.all(files.map(shrink));
-            var res = await fetch(WORKER_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ images: imgs }) });
-            var d = await res.json();
-            if(!res.ok || d.error){ await readLocally(files); input.value = ""; return; }
-            setVal("pmpPName", d.name);
-            setVal("pmpPBrand", d.brand);
-            if(d.category === "food" || d.category === "fat" || d.category === "supp") $("pmpPCat").value = d.category;
-            setVal("pmpPIng", d.ingredients);
-            var n = d.per100 || {};
-            setNum("pmpPSugar", n.sugar); setNum("pmpPSat", n.sat); setNum("pmpPSodium", n.sodium_mg);
-            setNum("pmpPFiber", n.fiber); setNum("pmpPProtein", n.protein);
-            var un = (d.unclear && d.unclear.length) ? " Unclear: " + d.unclear.join(", ") + "." : "";
-            var haveName2 = ($("pmpPName").value || "").trim().length > 0;
-            var enough2 = $("pmpPCat").value === "food" ? (n.sugar != null && n.sat != null && n.sodium_mg != null) : !!d.ingredients;
-            if(haveName2 && enough2){ $("pmpAddForm").querySelector("button[type=submit]").click(); }
-            else { pmsg("Label read. Some values are missing or the name is empty. Check the form, fill the gaps, then tap Save & Score." + un); }
-          } catch(err){
+            d = await aiRead(imgs);
+          } catch(err){ d = null; why = (err && err.message) ? err.message : "error"; }
+          if(!d){
+            pmsg("AI reading unavailable (" + why + "). Trying the phone reader...");
             await readLocally(files);
+            input.value = "";
+            return;
           }
+          setVal("pmpPName", d.name);
+          setVal("pmpPBrand", d.brand);
+          if(d.category === "food" || d.category === "fat" || d.category === "supp") $("pmpPCat").value = d.category;
+          setVal("pmpPIng", d.ingredients);
+          var n = d.per100 || {};
+          setNum("pmpPSugar", n.sugar); setNum("pmpPSat", n.sat); setNum("pmpPSodium", n.sodium_mg);
+          setNum("pmpPFiber", n.fiber); setNum("pmpPProtein", n.protein);
+          var un = (d.unclear && d.unclear.length) ? " Unclear: " + d.unclear.join(", ") + "." : "";
+          var haveName2 = ($("pmpPName").value || "").trim().length > 0;
+          var enough2 = $("pmpPCat").value === "food" ? (n.sugar != null && n.sat != null && n.sodium_mg != null) : !!d.ingredients;
+          if(haveName2 && enough2){ $("pmpAddForm").querySelector("button[type=submit]").click(); }
+          else { pmsg("Label read. Some values are missing or the name is empty. Check the form, fill the gaps, then tap Save & Score." + un); }
           input.value = "";
         });
       }
+
+      if($("pmpKeySave")) $("pmpKeySave").addEventListener("click", function(){
+        var v = ($("pmpKeyInput").value || "").trim();
+        var mdl = ($("pmpModelInput").value || "").trim();
+        if(!v && !mdl) return;
+        try{
+          if(v) localStorage.setItem("pmp_gemini_key", v);
+          if(mdl) localStorage.setItem("pmp_gemini_model", mdl);
+        }catch(e){}
+        $("pmpKeyInput").value = "";
+        $("pmpModelInput").value = "";
+        pmsg("Saved on this phone.");
+        checkReader();
+      });
+      if($("pmpKeyClear")) $("pmpKeyClear").addEventListener("click", function(){
+        try{ localStorage.removeItem("pmp_gemini_key"); localStorage.removeItem("pmp_gemini_model"); }catch(e){}
+        pmsg("Owner key and model removed.");
+        checkReader();
+      });
 
       if($("pmpPresetCreatine")){
         $("pmpPresetCreatine").addEventListener("click", function(){
@@ -894,6 +955,26 @@
       if($("pmpScanBtn")) $("pmpScanBtn").addEventListener("click", startCam);
       if($("pmpStopBtn")) $("pmpStopBtn").addEventListener("click", function(){ stopCam(); msg(""); });
       if($("pmpManualForm")) $("pmpManualForm").addEventListener("submit", function(e){ e.preventDefault(); lookup($("pmpCodeInput").value); });
+      async function checkReader(){
+        var el = $("pmpReaderState");
+        if(!el) return;
+        var tag = "Page version 14. ";
+        var ok = "", mm = "gemini-3.5-flash-lite";
+        try{ ok = localStorage.getItem("pmp_gemini_key") || ""; mm = localStorage.getItem("pmp_gemini_model") || mm; }catch(e){}
+        if(ok){ el.textContent = tag + "AI reader: using your owner Gemini key (model " + mm + ")."; return; }
+        if(!WORKER_URL){ el.textContent = tag + "AI reader: off (using phone reader)."; return; }
+        try{
+          var r = await fetch(WORKER_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+          var j = null;
+          try{ j = await r.json(); }catch(e){}
+          if(r.status === 400 && j && j.error === "No images") el.textContent = tag + "AI reader: ready.";
+          else if(r.status === 503) el.textContent = tag + "AI reader: key missing, using the weaker phone reader.";
+          else el.textContent = tag + "AI reader: not deployed (status " + r.status + "), using the weaker phone reader.";
+        } catch(e){
+          el.textContent = tag + "AI reader: unreachable, using the weaker phone reader.";
+        }
+      }
+      checkReader();
     })();
     </script>
 </body>
