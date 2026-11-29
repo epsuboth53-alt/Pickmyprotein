@@ -289,15 +289,20 @@
         var n = p.per100 || {};
         var cat = p.cat || guessCat(p.name);
         var sugar = +(n.sugar || 0), sat = +(n.sat || 0), sodium = +(n.sodium || 0), fiber = +(n.fiber || 0), protein = +(n.protein || 0);
+        var has = function(v){ return v != null && v !== "" && isFinite(+v); };
         var nut = [
-          ["Sugar", sugar + "g", band(sugar, [[2,20],[5,16],[10,11],[15,6]]), 20, false],
-          ["Saturated fat", sat + "g", band(sat, [[1,10],[3,7],[5,4]]), 10, cat !== "food"],
-          ["Sodium", Math.round(sodium) + "mg", band(sodium, [[120,10],[400,7],[700,3]]), 10, false],
-          ["Fibre", fiber + "g", atLeast(fiber, [[6,10],[3,6],[1.5,3]]), 10, cat !== "food"],
-          ["Protein", protein + "g", atLeast(protein, [[15,10],[8,6],[4,3]]), 10, cat !== "food"]
+          ["Sugar", sugar + "g", band(sugar, [[2,20],[5,16],[10,11],[15,6]]), 20, false, !has(n.sugar)],
+          ["Saturated fat", sat + "g", band(sat, [[1,10],[3,7],[5,4]]), 10, cat !== "food", !has(n.sat)],
+          ["Sodium", Math.round(sodium) + "mg", band(sodium, [[120,10],[400,7],[700,3]]), 10, false, !has(n.sodium)],
+          ["Fibre", fiber + "g", atLeast(fiber, [[6,10],[3,6],[1.5,3]]), 10, cat !== "food", !has(n.fiber)],
+          ["Protein", protein + "g", atLeast(protein, [[15,10],[8,6],[4,3]]), 10, cat !== "food", !has(n.protein)]
         ];
-        var nutTotal = 0, i;
-        for(i = 0; i < nut.length; i++) nutTotal += (nut[i][4] ? nut[i][3] : nut[i][2]);
+        var nutTotal = 0, nutMax = 0, i;
+        for(i = 0; i < nut.length; i++){
+          if(nut[i][5] && !nut[i][4]) continue;
+          nutMax += nut[i][3];
+          nutTotal += (nut[i][4] ? nut[i][3] : nut[i][2]);
+        }
 
         var ing = String(p.ingredients || "").toLowerCase();
         var parts = ing.split(",").map(function(s){ return s.trim(); }).filter(Boolean);
@@ -328,11 +333,16 @@
         for(i = 0; i < ded.length; i++) ingTotal += ded[i][1];
         ingTotal = Math.max(0, ingTotal);
 
-        var score = Math.round((nutTotal + ingTotal) / 90 * 100);
+        var score = Math.round((nutTotal + ingTotal) / (nutMax + 30) * 100);
         if(trans) score = Math.min(score, 59);
         if(cat === "fat") score = Math.min(score, 85);
         if(cat === "supp") score = Math.min(score, 90);
-        return { score: score, nut: nut, ded: ded, cat: cat };
+        var capNote = "";
+        if(has(n.sodium) && sodium >= 1000 && score > 69){
+          score = 69;
+          capNote = "Very high sodium (1000 mg or more per 100 g, about 2.5 g of salt), so the score is capped at 69.";
+        }
+        return { score: score, nut: nut, ded: ded, cat: cat, capNote: capNote };
       }
 
       function gradeInfo(s){
@@ -377,6 +387,9 @@
         hideAdd();
         var r = scoreProduct(p), g = gradeInfo(r.score);
         var nutHtml = r.nut.map(function(x){
+          if(x[5] && !x[4]){
+            return "<tr><td>" + x[0] + "</td><td style=\"color:#94a3b8;\">Not on label</td></tr>";
+          }
           if(x[4]){
             return "<tr><td>" + x[0] + " " + esc(x[1]) + " per 100g</td><td style=\"color:#94a3b8;\">Not scored</td></tr>";
           }
@@ -409,6 +422,7 @@
             "<h3 style=\"margin:14px 0 4px;font-size:15px;\">Ingredient list</h3>" +
             "<p class=\"pmp-lead\" style=\"margin:0;\">" + esc(p.ingredients || "Not available") + "</p>" +
             catNote +
+            (r.capNote ? "<p class=\"pmp-note\">" + esc(r.capNote) + "</p>" : "") +
             (p.source === "Saved product" ? "<div class=\"pmp-links\"><button type=\"button\" id=\"pmpEditBtn\" class=\"pmp-btn-dark\">Edit details</button></div>" : "") +
             "<p class=\"pmp-note\">Based on label data only (method v1.0). Source: " + esc(p.source || "Saved data") + ". General info only, not medical advice.</p>" +
           "</section>";
@@ -680,6 +694,7 @@
           img.src = url;
         });
       }
+      function numOrNull(id){ var v = ($(id).value || "").trim(); return v === "" ? null : +v; }
       function setVal(id, v){ if(v != null && v !== "") $(id).value = v; }
       function setNum(id, v){ if(typeof v === "number" && isFinite(v)) $(id).value = v; }
 
@@ -941,11 +956,11 @@
             cat: $("pmpPCat").value || guessCat(pname),
             ingredients: ($("pmpPIng").value || "").trim(),
             per100: {
-              sugar: +($("pmpPSugar").value || 0),
-              sat: +($("pmpPSat").value || 0),
-              sodium: +($("pmpPSodium").value || 0),
-              fiber: +($("pmpPFiber").value || 0),
-              protein: +($("pmpPProtein").value || 0)
+              sugar: numOrNull("pmpPSugar"),
+              sat: numOrNull("pmpPSat"),
+              sodium: numOrNull("pmpPSodium"),
+              fiber: numOrNull("pmpPFiber"),
+              protein: numOrNull("pmpPProtein")
             }
           };
           var custom = loadCustom();
@@ -965,7 +980,7 @@
       async function checkReader(){
         var el = $("pmpReaderState");
         if(!el) return;
-        var tag = "Page version 15. ";
+        var tag = "Page version 16. ";
         var ok = "", mm = "gemini-3.5-flash-lite";
         try{ ok = localStorage.getItem("pmp_gemini_key") || ""; mm = localStorage.getItem("pmp_gemini_model") || mm; }catch(e){}
         if(ok){ el.textContent = tag + "AI reader: using your owner Gemini key (model " + mm + ")."; return; }
