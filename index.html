@@ -215,6 +215,7 @@
                 <p class="pmp-note" id="pmpPhotoNote" style="margin-top:6px;">Photograph the ingredients and the nutrition table. Always check the values against the pack.</p>
                 <p class="pmp-msg" id="pmpPhotoStatus" role="status" aria-live="polite" style="color:var(--primary);"></p>
                 <p class="pmp-note" id="pmpReaderState" style="margin-top:2px;"></p>
+                <p class="pmp-note" id="pmpDbState" style="margin-top:2px;"></p>
                 <details style="margin-top:6px;"><summary class="pmp-note" style="cursor:pointer;">Owner mode: use my own Gemini key</summary>
                     <p class="pmp-note">Paste a free key from aistudio.google.com. It is stored only in this browser, never on the website or GitHub. Use this on your own phone only, and never share the key.</p>
                     <div class="pmp-top-actions" style="margin-top:6px;">
@@ -254,6 +255,10 @@
             <div id="pmpReader" style="position:absolute;left:-9999px;top:0;width:320px;height:320px;overflow:hidden;" aria-hidden="true"></div>
         </div>
     </section>
+
+    <footer style="text-align:center;color:var(--muted);font-size:0.85rem;padding:0 1rem 2rem;max-width:640px;margin:0 auto;">
+        Some product data comes from <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener" style="color:var(--nav-text);">Open Food Facts</a>, available under the <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener" style="color:var(--nav-text);">Open Database License</a>. Scores are based on label data and are general information, not medical advice.
+    </footer>
 
     <script>
     (function(){
@@ -434,15 +439,29 @@
         });
       }
 
-      var sharedCache = null;
+      var sharedCache = null, sharedMsg = "";
       async function loadShared(){
         if(sharedCache) return sharedCache;
         try{
           var r = await fetch("/products.json?ts=" + Date.now(), { cache: "no-store" });
-          if(r.ok){ var j = await r.json(); if(j && typeof j === "object") sharedCache = j; }
-        } catch(e){}
+          if(r.ok){
+            try{
+              var j = await r.json();
+              if(j && typeof j === "object"){ sharedCache = j; sharedMsg = Object.keys(j).length + " products loaded"; }
+              else sharedMsg = "file is not in the right format";
+            } catch(e){ sharedMsg = "file found but it is not valid JSON (check commas and brackets)"; }
+          } else {
+            sharedMsg = "products.json not found (status " + r.status + ")";
+          }
+        } catch(e){ sharedMsg = "could not load products.json"; }
         if(!sharedCache) sharedCache = {};
         return sharedCache;
+      }
+      async function checkDb(){
+        var el = $("pmpDbState");
+        if(!el) return;
+        await loadShared();
+        el.textContent = "Shared database: " + sharedMsg + ".";
       }
 
       async function fetchProduct(code){
@@ -1009,7 +1028,7 @@
       async function checkReader(){
         var el = $("pmpReaderState");
         if(!el) return;
-        var tag = "Page version 17. ";
+        var tag = "Page version 19. ";
         var ok = "", mm = "gemini-3.5-flash-lite";
         try{ ok = localStorage.getItem("pmp_gemini_key") || ""; mm = localStorage.getItem("pmp_gemini_model") || mm; }catch(e){}
         if(ok){ el.textContent = tag + "AI reader: using your owner Gemini key (model " + mm + ")."; return; }
@@ -1026,6 +1045,7 @@
         }
       }
       checkReader();
+      checkDb();
     })();
     </script>
 </body>
