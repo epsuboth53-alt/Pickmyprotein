@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact | Pick My Protein</title>
+    <meta name="description" content="Contact Pick My Protein at hello@pickmyprotein.com for corrections, product requests and questions.">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <style>
+        :root {
+            --primary: #f36c21;
+            --primary-hover: #d95a14;
+            --bg-dark: #0f172a;
+            --surface: #1e293b;
+            --border: #334155;
+            --text: #ffffff;
+            --muted: #94a3b8;
+            --nav-text: #cbd5e1;
+        }
+        * { box-sizing: border-box; }
+        body { font-family: system-ui, -apple-system, sans-serif; background-color: var(--bg-dark); color: var(--text); margin: 0; line-height: 1.6; }
+        header { padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--surface); flex-wrap: wrap; gap: 1rem; }
+        .brand-logo { color: var(--text); text-decoration: none; }
+        .brand-logo { display: inline-flex; align-items: center; gap: 10px; }
+        .logo-text { font-weight: 800; font-size: 1.3rem; letter-spacing: -0.02em; line-height: 1; }
+        .logo-text b { color: var(--primary); font-weight: 800; }
+        .main-nav { display: flex; gap: 1.25rem; flex-wrap: wrap; align-items: center; }
+        .main-nav a { color: var(--nav-text); text-decoration: none; font-size: 0.95rem; }
+        .main-nav a:hover, .main-nav a[aria-current="page"] { color: var(--primary); }
+        main { max-width: 720px; margin: 0 auto; padding: 2.5rem 1.25rem 3rem; }
+        h1 { font-size: 2.2rem; margin: 0 0 0.75rem; line-height: 1.2; }
+        h2 { font-size: 1.25rem; margin: 2rem 0 0.5rem; }
+        p, li { color: var(--nav-text); }
+        .lead { color: var(--muted); font-size: 1.1rem; }
+        ul { padding-left: 1.25rem; }
+        li { margin: 0.35rem 0; }
+        a { color: var(--primary); }
+        .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem 1.5rem; margin: 1.25rem 0; }
+        .email { display: inline-block; font-size: 1.35rem; font-weight: 700; word-break: break-all; }
+        .btn { display: inline-block; background: var(--primary); color: #fff; padding: 0.75rem 1.5rem; border-radius: 8px; text-decoration: none; font-weight: 600; }
+        .btn:hover { background: var(--primary-hover); }
+        footer { text-align: center; color: var(--muted); font-size: 0.85rem; padding: 0 1rem 2rem; max-width: 720px; margin: 0 auto; }
+        footer a { color: var(--nav-text); }
+    </style>
+</head>
+<body>
+    <header>
+        <a href="/" class="brand-logo" aria-label="Pick My Protein home">
+            <svg class="logo-mark" viewBox="0 0 64 64" width="38" height="38" aria-hidden="true">
+                <rect width="64" height="64" rx="15" fill="#f36c21"/>
+                <path d="M24 17V49" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
+                <path d="M24 17H37a10.5 10.5 0 0 1 0 21H24" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M31.5 28l3.3 3.3 5.2-5.7" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="logo-text">Pick My <b>Protein</b></span>
+        </a>
+        <nav class="main-nav" aria-label="Primary">
+            <a href="/">Home</a>
+            <a href="/#pmp-scanner-wrap">Scanner</a>
+            <a href="/about.html">About</a>
+            <a href="/contact.html" aria-current="page">Contact</a>
+        </nav>
+    </header>
+    <main>
+        <h1>Contact</h1>
+        <p class="lead">Questions, corrections, or a product you would like added? We would like to hear from you.</p>
+
+        <div class="card">
+            <p style="margin:0 0 0.5rem;color:var(--muted);">Email us at</p>
+            <a class="email" href="mailto:hello@pickmyprotein.com">hello@pickmyprotein.com</a>
+        </div>
+
+        <h2>Wrong score or wrong label value?</h2>
+        <p>Please send us:</p>
+        <ul>
+            <li>The product name and the barcode number printed under the bars</li>
+            <li>A clear photo of the nutrition table and the ingredient list on the pack</li>
+            <li>What looks wrong</li>
+        </ul>
+        <p>We check corrections against the pack and update the product.</p>
+
+        <h2>Want a product added?</h2>
+        <p>Send the barcode number and photos of the label, and we will look at adding it. You can also scan it on the home page and add it from the label yourself.</p>
+
+        <h2>Brands and partnerships</h2>
+        <p>You are welcome to get in touch, but we cannot change a score for payment. Every product is scored with the same method.</p>
+
+        <h2>Privacy</h2>
+        <p>We only use your email to reply to you. See our <a href="/privacy.html">privacy page</a> for more.</p>
+    </main>
+    <footer>
+        <p><a href="/about.html">About</a> &middot; <a href="/contact.html">Contact</a> &middot; <a href="/privacy.html">Privacy</a> &middot; <a href="mailto:hello@pickmyprotein.com">hello@pickmyprotein.com</a></p>
+        <p>Some product data comes from <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a>, available under the <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">Open Database License</a>. Scores are based on label data and are general information, not medical advice.</p>
+    </footer>
+</body>
+</html>

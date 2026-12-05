@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About | Pick My Protein</title>
+    <meta name="description" content="How Pick My Protein scores protein products and packaged food in India using label data, and where the data comes from.">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <style>
+        :root {
+            --primary: #f36c21;
+            --primary-hover: #d95a14;
+            --bg-dark: #0f172a;
+            --surface: #1e293b;
+            --border: #334155;
+            --text: #ffffff;
+            --muted: #94a3b8;
+            --nav-text: #cbd5e1;
+        }
+        * { box-sizing: border-box; }
+        body { font-family: system-ui, -apple-system, sans-serif; background-color: var(--bg-dark); color: var(--text); margin: 0; line-height: 1.6; }
+        header { padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--surface); flex-wrap: wrap; gap: 1rem; }
+        .brand-logo { color: var(--text); text-decoration: none; }
+        .brand-logo { display: inline-flex; align-items: center; gap: 10px; }
+        .logo-text { font-weight: 800; font-size: 1.3rem; letter-spacing: -0.02em; line-height: 1; }
+        .logo-text b { color: var(--primary); font-weight: 800; }
+        .main-nav { display: flex; gap: 1.25rem; flex-wrap: wrap; align-items: center; }
+        .main-nav a { color: var(--nav-text); text-decoration: none; font-size: 0.95rem; }
+        .main-nav a:hover, .main-nav a[aria-current="page"] { color: var(--primary); }
+        main { max-width: 720px; margin: 0 auto; padding: 2.5rem 1.25rem 3rem; }
+        h1 { font-size: 2.2rem; margin: 0 0 0.75rem; line-height: 1.2; }
+        h2 { font-size: 1.25rem; margin: 2rem 0 0.5rem; }
+        p, li { color: var(--nav-text); }
+        .lead { color: var(--muted); font-size: 1.1rem; }
+        ul { padding-left: 1.25rem; }
+        li { margin: 0.35rem 0; }
+        a { color: var(--primary); }
+        .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem 1.5rem; margin: 1.25rem 0; }
+        .email { display: inline-block; font-size: 1.35rem; font-weight: 700; word-break: break-all; }
+        .btn { display: inline-block; background: var(--primary); color: #fff; padding: 0.75rem 1.5rem; border-radius: 8px; text-decoration: none; font-weight: 600; }
+        .btn:hover { background: var(--primary-hover); }
+        footer { text-align: center; color: var(--muted); font-size: 0.85rem; padding: 0 1rem 2rem; max-width: 720px; margin: 0 auto; }
+        footer a { color: var(--nav-text); }
+    </style>
+</head>
+<body>
+    <header>
+        <a href="/" class="brand-logo" aria-label="Pick My Protein home">
+            <svg class="logo-mark" viewBox="0 0 64 64" width="38" height="38" aria-hidden="true">
+                <rect width="64" height="64" rx="15" fill="#f36c21"/>
+                <path d="M24 17V49" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
+                <path d="M24 17H37a10.5 10.5 0 0 1 0 21H24" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M31.5 28l3.3 3.3 5.2-5.7" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="logo-text">Pick My <b>Protein</b></span>
+        </a>
+        <nav class="main-nav" aria-label="Primary">
+            <a href="/">Home</a>
+            <a href="/#pmp-scanner-wrap">Scanner</a>
+            <a href="/about.html" aria-current="page">About</a>
+            <a href="/contact.html">Contact</a>
+        </nav>
+    </header>
+    <main>
+        <h1>About Pick My Protein</h1>
+        <p class="lead">We help people in India choose protein products, and check packaged food, using what is actually printed on the label.</p>
+
+        <h2>What you can do here</h2>
+        <ul>
+            <li>Scan a barcode, or type its number, to see a score out of 100 and exactly why a product got it.</li>
+            <li>See sugar, saturated fat, sodium, fibre and protein per 100 g, plus a plain-language check of the ingredient list.</li>
+            <li>Add a product that is missing by reading its label, so the next shopper finds it.</li>
+        </ul>
+
+        <h2>How a score works</h2>
+        <p>Every product is scored with the same formula, so results can be compared fairly.</p>
+        <ul>
+            <li><strong>Nutrition:</strong> sugar, saturated fat, sodium, fibre and protein per 100 g.</li>
+            <li><strong>Ingredients:</strong> points are taken off for artificial sweeteners and colours, hydrogenated fats, palm oil, refined flour as the first ingredient, added sugars in several forms, and preservatives.</li>
+            <li><strong>Different products, different rules:</strong> ghee, oils and butter, and supplements such as creatine and protein powders, are judged mainly on purity and added ingredients. Very salty products are capped, and the card says so.</li>
+        </ul>
+        <p>Scores are based on label data only (method v1.0). A score is a guide for comparing products, not a verdict on whether a product is safe or right for you.</p>
+
+        <h2>Where the data comes from</h2>
+        <p>Product details come from <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a>, an open database written by volunteers, and from labels we read and check ourselves. Labels can be misread and databases contain mistakes, so always check the numbers against the pack in your hand.</p>
+
+        <h2>Fair and independent</h2>
+        <p>Brands cannot pay to change a score. If we add shop links that earn a commission, we will say so clearly, and commissions never change scores or rankings.</p>
+
+        <h2>Not medical advice</h2>
+        <p>Pick My Protein gives general information. It is not medical or dietary advice. If you have a health condition, are pregnant, or are buying for a child, talk to a doctor or a registered dietitian.</p>
+
+        <div class="card">
+            <p style="margin:0 0 0.75rem;"><strong>Spotted a mistake, or want a product added?</strong></p>
+            <a class="btn" href="/contact.html">Contact us</a>
+        </div>
+    </main>
+    <footer>
+        <p><a href="/about.html">About</a> &middot; <a href="/contact.html">Contact</a> &middot; <a href="/privacy.html">Privacy</a> &middot; <a href="mailto:hello@pickmyprotein.com">hello@pickmyprotein.com</a></p>
+        <p>Some product data comes from <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a>, available under the <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">Open Database License</a>. Scores are based on label data and are general information, not medical advice.</p>
+    </footer>
+</body>
+</html>
