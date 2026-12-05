@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pick My Protein | Compare 100+ Protein Supplements & Calculate Your Needs</title>
     <meta name="description" content="Find the best protein for your goal and budget. Compare protein powders, calculate your daily protein gap, scan product barcodes, and check label transparency in India.">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <style>
         :root {
             --primary: #f36c21;
@@ -102,6 +103,10 @@
         .feature-card h3 { margin: 0 0 0.5rem; }
         .feature-card p { color: var(--muted); font-size: 0.9rem; margin: 0; }
 
+        .brand-logo { display: inline-flex; align-items: center; gap: 10px; }
+        .logo-text { font-weight: 800; font-size: 1.3rem; letter-spacing: -0.02em; line-height: 1; }
+        .logo-text b { color: var(--primary); font-weight: 800; }
+
         /* Scanner Section */
         #pmp-scanner-wrap { max-width: 640px; margin: 24px auto 48px; padding: 0 16px; color: var(--text); }
         #pmp-scanner-wrap .pmp-box { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
@@ -146,12 +151,22 @@
 <body>
 
     <header>
-        <a href="/" class="brand-logo">pickmyprotein.com</a>
+        <a href="/" class="brand-logo" aria-label="Pick My Protein home">
+            <svg class="logo-mark" viewBox="0 0 64 64" width="38" height="38" aria-hidden="true">
+                <rect width="64" height="64" rx="15" fill="#f36c21"/>
+                <path d="M24 17V49" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
+                <path d="M24 17H37a10.5 10.5 0 0 1 0 21H24" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M31.5 28l3.3 3.3 5.2-5.7" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="logo-text">Pick My <b>Protein</b></span>
+        </a>
         <nav class="main-nav" aria-label="Primary">
             <a href="/calculators/">Calculators</a>
             <a href="/compare/">Compare</a>
             <a href="/best-protein/">Best Guides</a>
             <a href="#pmp-scanner-wrap">Scanner</a>
+            <a href="/about.html">About</a>
+            <a href="/contact.html">Contact</a>
         </nav>
     </header>
 
@@ -257,6 +272,7 @@
     </section>
 
     <footer style="text-align:center;color:var(--muted);font-size:0.85rem;padding:0 1rem 2rem;max-width:640px;margin:0 auto;">
+        <p style="margin:0 0 0.5rem;"><a href="/about.html" style="color:var(--nav-text);">About</a> &nbsp; <a href="/contact.html" style="color:var(--nav-text);">Contact</a> &nbsp; <a href="/privacy.html" style="color:var(--nav-text);">Privacy</a> &nbsp; <a href="mailto:hello@pickmyprotein.com" style="color:var(--nav-text);">hello@pickmyprotein.com</a></p>
         Some product data comes from <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener" style="color:var(--nav-text);">Open Food Facts</a>, available under the <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener" style="color:var(--nav-text);">Open Database License</a>. Scores are based on label data and are general information, not medical advice.
     </footer>
 
@@ -1028,7 +1044,7 @@
       async function checkReader(){
         var el = $("pmpReaderState");
         if(!el) return;
-        var tag = "Page version 19. ";
+        var tag = "Page version 20. ";
         var ok = "", mm = "gemini-3.5-flash-lite";
         try{ ok = localStorage.getItem("pmp_gemini_key") || ""; mm = localStorage.getItem("pmp_gemini_model") || mm; }catch(e){}
         if(ok){ el.textContent = tag + "AI reader: using your owner Gemini key (model " + mm + ")."; return; }
