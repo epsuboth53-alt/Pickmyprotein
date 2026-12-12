@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Compare Indian Protein Powders Side-by-Side | Pick My Protein</title>
+  <meta name="description" content="Side-by-side comparison and cost-per-gram leaderboard for India's top whey concentrate, isolate, and plant protein powders.">
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" aria-label="Pick My Protein Home">
+        <img src="assets/logo.svg" alt="Pick My Protein Logo" height="40">
+      </a>
+      <button id="mobileMenuBtn" class="mobile-menu-btn" aria-label="Toggle Menu">Menu</button>
+      <nav id="navLinks" class="nav-links">
+        <a href="index.html" >Catalog</a>
+        <a href="compare.html" class="active">Compare</a>
+        <a href="scanner.html" >Label Scanner</a>
+        <a href="calculator.html" >Intake Calculator</a>
+        <a href="about.html" >Methodology</a>
+        <a href="calculator.html" class="nav-cta">Find My Protein</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h1>Head-to-Head Protein Comparison</h1>
+            <p>Compare any two Indian protein supplements directly on purity, scoop size, and true cost per gram of protein.</p>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-bottom:28px;">
+          <div class="form-row" style="margin-bottom:18px;">
+            <div class="form-group" style="margin:0;">
+              <label for="compareA">Supplement A</label>
+              <select id="compareA"></select>
+            </div>
+            <div class="form-group" style="margin:0;">
+              <label for="compareB">Supplement B</label>
+              <select id="compareB"></select>
+            </div>
+          </div>
+          <div id="headToHeadResult"></div>
+        </div>
+
+        <div class="section-header">
+          <div>
+            <h2>Master Leaderboard (Ranked by Real Cost / Gram Protein)</h2>
+            <p>Normalized across 907g (2 lb) and 1000g (1 kg) tubs so smaller packs cannot hide higher unit prices.</p>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Rank</th>
+                <th>Supplement</th>
+                <th>Tub Price</th>
+                <th>Scoop Math</th>
+                <th>Purity %</th>
+                <th>Cost / g Protein</th>
+                <th>Trust Score</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="compareTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <img src="assets/logo.svg" alt="Pick My Protein" height="36">
+          <p style="max-width:46ch;margin-top:10px;">Independent Indian protein supplement comparison powered by transparent nutrition label math, true cost-per-gram rankings, and third-party lab verification.</p>
+        </div>
+        <div>
+          <strong style="color:var(--text);display:block;margin-bottom:8px;">Tools</strong>
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <a href="index.html">Protein Catalog</a>
+            <a href="compare.html">Side-by-Side Compare</a>
+            <a href="scanner.html">Nutrition Label Scanner</a>
+            <a href="calculator.html">Daily Protein Calculator</a>
+          </div>
+        </div>
+      </div>
+      <div class="disclosure">
+        <strong>Affiliate & Independence Disclosure:</strong> Pick My Protein participates in the Amazon Associates Program. When you buy through links on our site, we may earn an affiliate commission at zero extra cost to you. Rankings are calculated strictly from nutrition labels and third-party lab results—brands cannot pay to alter scores.
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/trustscore.js"></script>
+  <script src="js/products.js"></script>
+  <script src="js/compare.js"></script>
+</body>
+</html>

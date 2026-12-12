@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daily Protein Intake Calculator India | Pick My Protein</title>
+  <meta name="description" content="Calculate your daily protein requirement in grams based on body weight, training frequency, and Indian whole-food diet intake.">
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" aria-label="Pick My Protein Home">
+        <img src="assets/logo.svg" alt="Pick My Protein Logo" height="40">
+      </a>
+      <button id="mobileMenuBtn" class="mobile-menu-btn" aria-label="Toggle Menu">Menu</button>
+      <nav id="navLinks" class="nav-links">
+        <a href="index.html" >Catalog</a>
+        <a href="compare.html" >Compare</a>
+        <a href="scanner.html" >Label Scanner</a>
+        <a href="calculator.html" class="active">Intake Calculator</a>
+        <a href="about.html" >Methodology</a>
+        <a href="calculator.html" class="nav-cta">Find My Protein</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h1>Daily Protein Intake & Supplement Gap Calculator</h1>
+            <p>Calculate your evidence-based daily protein target and see how many scoops (if any) you actually need beyond whole foods.</p>
+          </div>
+        </div>
+
+        <div class="tool-grid">
+          <form id="calcForm" class="panel">
+            <div class="form-group">
+              <label for="calcWeight">Current Body Weight (kg)</label>
+              <input id="calcWeight" class="input" type="number" value="65" min="35" max="180">
+            </div>
+
+            <div class="form-group">
+              <label for="calcGoal">Primary Fitness Goal</label>
+              <select id="calcGoal">
+                <option value="muscle_gain">Lean Muscle & Weight Gain (1.8 – 2.0 g/kg)</option>
+                <option value="fat_loss">Fat Loss & Muscle Retention (1.9 – 2.2 g/kg)</option>
+                <option value="general">General Fitness & Recovery (1.2 – 1.5 g/kg)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="calcActivity">Weekly Training Frequency</label>
+              <select id="calcActivity">
+                <option value="high">4 – 6 Gym / Sport Sessions per Week</option>
+                <option value="moderate">1 – 3 Workouts per Week</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="calcFoodProtein">Daily Protein From Whole Foods (g)</label>
+              <input id="calcFoodProtein" class="input" type="number" value="60" min="0" max="250">
+              <small style="color:var(--muted);display:block;margin-top:6px;">Example: 3 whole eggs (~18g) + 200g chicken/paneer (~40–50g) + dal/curd (~15g).</small>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width:100%;">Calculate My Protein Target</button>
+          </form>
+
+          <div id="calcOutput" class="panel"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <img src="assets/logo.svg" alt="Pick My Protein" height="36">
+          <p style="max-width:46ch;margin-top:10px;">Independent Indian protein supplement comparison powered by transparent nutrition label math, true cost-per-gram rankings, and third-party lab verification.</p>
+        </div>
+        <div>
+          <strong style="color:var(--text);display:block;margin-bottom:8px;">Tools</strong>
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <a href="index.html">Protein Catalog</a>
+            <a href="compare.html">Side-by-Side Compare</a>
+            <a href="scanner.html">Nutrition Label Scanner</a>
+            <a href="calculator.html">Daily Protein Calculator</a>
+          </div>
+        </div>
+      </div>
+      <div class="disclosure">
+        <strong>Affiliate & Independence Disclosure:</strong> Pick My Protein participates in the Amazon Associates Program. When you buy through links on our site, we may earn an affiliate commission at zero extra cost to you. Rankings are calculated strictly from nutrition labels and third-party lab results—brands cannot pay to alter scores.
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/trustscore.js"></script>
+  <script src="js/products.js"></script>
+  <script src="js/calculator.js"></script>
+</body>
+</html>

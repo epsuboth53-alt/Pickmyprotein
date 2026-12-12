@@ -1,240 +1,132 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Pick My Protein | Compare Indian Protein Powders by Real Label Math</title>
-  <meta name="description" content="Compare 100+ Indian protein supplements by real cost per gram of actual protein, calculate your daily protein gap, and avoid amino spiking or hidden fillers." />
-  <link rel="canonical" href="https://pickmyprotein.com/" />
-  <style>
-    :root {
-      --bg: #0b1120;
-      --surface: #111827;
-      --surface-alt: #1e293b;
-      --border: #263244;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #f97316;
-      --accent-hover: #ea580c;
-      --green: #22c55e;
-      --blue: #38bdf8;
-    }
+  <meta name="description" content="Compare Indian whey and plant protein powders by real protein percentage, true cost per gram of protein, and lab-tested Trust Scores.">
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" aria-label="Pick My Protein Home">
+        <img src="assets/logo.svg" alt="Pick My Protein Logo" height="40">
+      </a>
+      <button id="mobileMenuBtn" class="mobile-menu-btn" aria-label="Toggle Menu">Menu</button>
+      <nav id="navLinks" class="nav-links">
+        <a href="index.html" class="active">Catalog</a>
+        <a href="compare.html" >Compare</a>
+        <a href="scanner.html" >Label Scanner</a>
+        <a href="calculator.html" >Intake Calculator</a>
+        <a href="about.html" >Methodology</a>
+        <a href="calculator.html" class="nav-cta">Find My Protein</a>
+      </nav>
+    </div>
+  </header>
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      background-color: var(--bg);
-      color: var(--text);
-      line-height: 1.6;
-    }
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <span class="badge">100% Independent • Zero Brand Sponsorships</span>
+          <h1>Compare Indian Protein Powders by <span>Real Label Math</span></h1>
+          <p>Stop judging protein tubs by front-label hype. We calculate true protein percentage per scoop, actual cost per gram of pure protein in ₹, and third-party lab Trust Scores across India's top whey and plant supplements.</p>
+          <div class="hero-actions">
+            <a href="#catalog" class="btn btn-primary">Explore Ranked Catalog</a>
+            <a href="scanner.html" class="btn btn-secondary">Audit Any Label</a>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <img src="assets/hero.webp" alt="Pick My Protein Real Label Math Dashboard" width="960" height="560">
+        </div>
+      </div>
 
-    a { color: inherit; text-decoration: none; }
+      <div class="container metrics-strip">
+        <div class="metric-box">
+          <strong>₹1.98 – ₹3.70</strong>
+          <span>True Cost / Gram Protein Range</span>
+        </div>
+        <div class="metric-box">
+          <strong>66% – 83.3%</strong>
+          <span>Verified Protein Density</span>
+        </div>
+        <div class="metric-box">
+          <strong>Lab Verified</strong>
+          <span>Eurofins, Trustified & Informed Choice</span>
+        </div>
+        <div class="metric-box">
+          <strong>Zero Paid Ranks</strong>
+          <span>Sorted Purely by Label Math</span>
+        </div>
+      </div>
+    </section>
 
-    /* Header */
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      background: rgba(11, 17, 32, 0.92);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
-    }
-    .nav-wrap {
-      max-width: 1160px;
-      margin: 0 auto;
-      padding: 0.9rem 1.25rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-      flex-wrap: wrap;
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 0.65rem;
-      font-weight: 800;
-      font-size: 1.15rem;
-      letter-spacing: -0.02em;
-    }
-    .brand-badge {
-      background: var(--accent);
-      color: #fff;
-      width: 32px;
-      height: 32px;
-      border-radius: 8px;
-      display: grid;
-      place-items: center;
-      font-weight: 900;
-    }
-    .brand span { color: var(--accent); }
-    nav {
-      display: flex;
-      align-items: center;
-      gap: 1.25rem;
-      flex-wrap: wrap;
-      font-size: 0.92rem;
-      color: var(--muted);
-    }
-    nav a:hover { color: var(--text); }
+    <section id="catalog" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2>Verified Indian Protein Catalog</h2>
+            <p id="resultCount">Loading verified supplements...</p>
+          </div>
+          <a href="compare.html" class="btn btn-secondary">Open Side-by-Side Table →</a>
+        </div>
 
-    /* Container & Hero */
-    .container {
-      max-width: 1160px;
-      margin: 0 auto;
-      padding: 0 1.25rem;
-    }
-    .hero {
-      padding: 4.5rem 0 3.25rem;
-      text-align: center;
-    }
-    .pill {
-      display: inline-block;
-      padding: 0.35rem 0.85rem;
-      border-radius: 999px;
-      background: rgba(249, 115, 22, 0.14);
-      border: 1px solid rgba(249, 115, 22, 0.35);
-      color: #fdba74;
-      font-size: 0.82rem;
-      font-weight: 600;
-      margin-bottom: 1.15rem;
-    }
-    h1 {
-      font-size: clamp(2rem, 4.5vw, 3.35rem);
-      line-height: 1.14;
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      max-width: 820px;
-      margin: 0 auto 1.15rem;
-    }
-    .hero p {
-      color: var(--muted);
-      font-size: 1.08rem;
-      max-width: 680px;
-      margin: 0 auto 2rem;
-    }
-    .cta-row {
-      display: flex;
-      justify-content: center;
-      gap: 0.9rem;
-      flex-wrap: wrap;
-    }
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 0.82rem 1.45rem;
-      border-radius: 10px;
-      font-weight: 700;
-      font-size: 0.95rem;
-      cursor: pointer;
-      border: 1px solid transparent;
-      transition: 0.18s ease;
-    }
-    .btn-primary {
-      background: var(--accent);
-      color: #fff;
-    }
-    .btn-primary:hover { background: var(--accent-hover); }
-    .btn-secondary {
-      background: var(--surface);
-      border-color: var(--border);
-      color: var(--text);
-    }
-    .btn-secondary:hover { border-color: var(--muted); }
+        <div class="filter-bar">
+          <input id="searchInput" class="input" type="search" placeholder="Search brand, flavor, isolate, plant...">
+          <select id="goalFilter" aria-label="Filter by Goal">
+            <option value="all">All Fitness Goals</option>
+            <option value="Weight Gain">Weight Gain</option>
+            <option value="Muscle Building">Muscle Building</option>
+            <option value="Lean Muscle">Lean Muscle</option>
+            <option value="Weight Loss">Weight Loss</option>
+            <option value="General Fitness">General Fitness</option>
+          </select>
+          <select id="tierFilter" aria-label="Filter by Budget Tier">
+            <option value="all">All Price Tiers</option>
+            <option value="Budget">Budget (Under ₹2,000)</option>
+            <option value="Mid-Range">Mid-Range (₹2,000 – ₹2,800)</option>
+            <option value="Premium">Premium (₹2,800+)</option>
+          </select>
+          <select id="sortSelect" aria-label="Sort Supplements">
+            <option value="value">Sort: Best ₹ / Gram Protein</option>
+            <option value="purity">Sort: Highest Protein %</option>
+            <option value="trust">Sort: Highest Trust Score</option>
+            <option value="price_asc">Sort: Tub Price (Low to High)</option>
+          </select>
+        </div>
 
-    /* Sections */
-    section { padding: 3rem 0; }
-    .section-head {
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 1rem;
-      margin-bottom: 1.75rem;
-      flex-wrap: wrap;
-    }
-    .section-head h2 {
-      font-size: 1.65rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-    }
-    .section-head p {
-      color: var(--muted);
-      font-size: 0.95rem;
-      max-width: 620px;
-    }
+        <div id="catalogGrid" class="product-grid"></div>
+      </div>
+    </section>
+  </main>
 
-    /* Calculator Card */
-    .calc-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 1.75rem;
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 1.5rem;
-      align-items: center;
-    }
-    .field-group { display: flex; flex-direction: column; gap: 0.45rem; margin-bottom: 0.9rem; }
-    .field-group label { font-size: 0.88rem; color: var(--muted); font-weight: 600; }
-    .field-group input, .field-group select {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 0.72rem 0.85rem;
-      border-radius: 9px;
-      font-size: 0.95rem;
-    }
-    .calc-result {
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 1.4rem;
-    }
-    .stat-row {
-      display: flex;
-      justify-content: space-between;
-      padding: 0.55rem 0;
-      border-bottom: 1px solid var(--border);
-      font-size: 0.95rem;
-    }
-    .stat-row:last-child { border-bottom: none; }
-    .stat-val { font-weight: 800; color: var(--green); }
-    .stat-gap { font-weight: 800; color: var(--accent); }
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <img src="assets/logo.svg" alt="Pick My Protein" height="36">
+          <p style="max-width:46ch;margin-top:10px;">Independent Indian protein supplement comparison powered by transparent nutrition label math, true cost-per-gram rankings, and third-party lab verification.</p>
+        </div>
+        <div>
+          <strong style="color:var(--text);display:block;margin-bottom:8px;">Tools</strong>
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <a href="index.html">Protein Catalog</a>
+            <a href="compare.html">Side-by-Side Compare</a>
+            <a href="scanner.html">Nutrition Label Scanner</a>
+            <a href="calculator.html">Daily Protein Calculator</a>
+          </div>
+        </div>
+      </div>
+      <div class="disclosure">
+        <strong>Affiliate & Independence Disclosure:</strong> Pick My Protein participates in the Amazon Associates Program. When you buy through links on our site, we may earn an affiliate commission at zero extra cost to you. Rankings are calculated strictly from nutrition labels and third-party lab results—brands cannot pay to alter scores.
+      </div>
+    </div>
+  </footer>
 
-    /* Filter Bar */
-    .filter-bar {
-      display: flex;
-      gap: 0.6rem;
-      flex-wrap: wrap;
-      margin-bottom: 1.5rem;
-    }
-    .filter-btn {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      padding: 0.5rem 0.95rem;
-      border-radius: 999px;
-      font-size: 0.86rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .filter-btn.active, .filter-btn:hover {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-    }
-
-    /* Product Grid */
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(285px, 1fr));
-      gap: 1.25rem;
-    }
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 1.35rem;
-      display: flex
+  <script src="js/trustscore.js"></script>
+  <script src="js/products.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

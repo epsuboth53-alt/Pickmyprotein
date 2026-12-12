@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Protein Label Scanner & Trust Score Calculator | Pick My Protein</title>
+  <meta name="description" content="Audit any Indian protein supplement label for protein purity %, amino-spiking risk, and true cost per gram of protein.">
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" aria-label="Pick My Protein Home">
+        <img src="assets/logo.svg" alt="Pick My Protein Logo" height="40">
+      </a>
+      <button id="mobileMenuBtn" class="mobile-menu-btn" aria-label="Toggle Menu">Menu</button>
+      <nav id="navLinks" class="nav-links">
+        <a href="index.html" >Catalog</a>
+        <a href="compare.html" >Compare</a>
+        <a href="scanner.html" class="active">Label Scanner</a>
+        <a href="calculator.html" >Intake Calculator</a>
+        <a href="about.html" >Methodology</a>
+        <a href="calculator.html" class="nav-cta">Find My Protein</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h1>Nutrition Label Math & Trust Scanner</h1>
+            <p>Enter the numbers from the back of any protein tub to expose filler-heavy scoops, hidden sugars, and true cost per gram.</p>
+          </div>
+        </div>
+
+        <div class="tool-grid">
+          <form id="scannerForm" class="panel">
+            <div class="form-group">
+              <label for="scanName">Supplement Name</label>
+              <input id="scanName" class="input" type="text" value="Sample Whey Concentrate 1kg">
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="scanPrice">Tub Price (₹)</label>
+                <input id="scanPrice" class="input" type="number" value="2299" min="100">
+              </div>
+              <div class="form-group">
+                <label for="scanWeight">Net Weight (g)</label>
+                <input id="scanWeight" class="input" type="number" value="1000" min="100">
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="scanScoop">Serving / Scoop Size (g)</label>
+                <input id="scanScoop" class="input" type="number" step="0.1" value="33" min="5">
+              </div>
+              <div class="form-group">
+                <label for="scanProtein">Protein per Scoop (g)</label>
+                <input id="scanProtein" class="input" type="number" step="0.1" value="24" min="1">
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="scanCarbs">Carbs per Scoop (g)</label>
+                <input id="scanCarbs" class="input" type="number" step="0.1" value="4.2" min="0">
+              </div>
+              <div class="form-group">
+                <label for="scanFat">Fat per Scoop (g)</label>
+                <input id="scanFat" class="input" type="number" step="0.1" value="1.8" min="0">
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="scanSugar">Added Sugar per Scoop (g)</label>
+                <input id="scanSugar" class="input" type="number" step="0.1" value="0" min="0">
+              </div>
+              <div class="form-group">
+                <label for="scanLab">3rd-Party Lab Report Available?</label>
+                <select id="scanLab">
+                  <option value="yes">Yes (Eurofins / Trustified / Labdoor)</option>
+                  <option value="no">No Public Lab Report</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="scanAmino">Amino Acid Profile Disclosed?</label>
+              <select id="scanAmino">
+                <option value="low">Yes — Full Amino Profile (Low Spiking Risk)</option>
+                <option value="high">No — Missing Breakdown (Check for Spiking)</option>
+              </select>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width:100%;">Run Label Audit</button>
+          </form>
+
+          <div id="scannerOutput" class="panel"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <img src="assets/logo.svg" alt="Pick My Protein" height="36">
+          <p style="max-width:46ch;margin-top:10px;">Independent Indian protein supplement comparison powered by transparent nutrition label math, true cost-per-gram rankings, and third-party lab verification.</p>
+        </div>
+        <div>
+          <strong style="color:var(--text);display:block;margin-bottom:8px;">Tools</strong>
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <a href="index.html">Protein Catalog</a>
+            <a href="compare.html">Side-by-Side Compare</a>
+            <a href="scanner.html">Nutrition Label Scanner</a>
+            <a href="calculator.html">Daily Protein Calculator</a>
+          </div>
+        </div>
+      </div>
+      <div class="disclosure">
+        <strong>Affiliate & Independence Disclosure:</strong> Pick My Protein participates in the Amazon Associates Program. When you buy through links on our site, we may earn an affiliate commission at zero extra cost to you. Rankings are calculated strictly from nutrition labels and third-party lab results—brands cannot pay to alter scores.
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/trustscore.js"></script>
+  <script src="js/scanner.js"></script>
+</body>
+</html>
