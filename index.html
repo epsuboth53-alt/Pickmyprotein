@@ -1,1068 +1,240 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pick My Protein | Compare 100+ Protein Supplements & Calculate Your Needs</title>
-    <meta name="description" content="Find the best protein for your goal and budget. Compare protein powders, calculate your daily protein gap, scan product barcodes, and check label transparency in India.">
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-    <style>
-        :root {
-            --primary: #f36c21;
-            --primary-hover: #d95a14;
-            --bg-dark: #0f172a;
-            --surface: #1e293b;
-            --surface-2: #162032;
-            --border: #334155;
-            --text: #ffffff;
-            --muted: #94a3b8;
-            --nav-text: #cbd5e1;
-            --good: #4ade80;
-            --ok: #fbbf24;
-            --poor: #f87171;
-        }
-        * { box-sizing: border-box; }
-        body {
-            font-family: system-ui, -apple-system, sans-serif;
-            background-color: var(--bg-dark);
-            color: var(--text);
-            margin: 0;
-            padding: 0;
-            line-height: 1.5;
-        }
-        header {
-            padding: 1rem 2rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 1px solid var(--surface);
-            flex-wrap: wrap;
-            gap: 1rem;
-        }
-        .brand-logo {
-            color: var(--text);
-            font-weight: 700;
-            text-decoration: none;
-            font-size: 1.2rem;
-        }
-        .main-nav {
-            display: flex;
-            gap: 1.25rem;
-            flex-wrap: wrap;
-            align-items: center;
-        }
-        .main-nav a {
-            color: var(--nav-text);
-            text-decoration: none;
-            font-size: 0.95rem;
-        }
-        .main-nav a:hover { color: var(--primary); }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pick My Protein | Compare Indian Protein Powders by Real Label Math</title>
+  <meta name="description" content="Compare 100+ Indian protein supplements by real cost per gram of actual protein, calculate your daily protein gap, and avoid amino spiking or hidden fillers." />
+  <link rel="canonical" href="https://pickmyprotein.com/" />
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-alt: #1e293b;
+      --border: #263244;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #f97316;
+      --accent-hover: #ea580c;
+      --green: #22c55e;
+      --blue: #38bdf8;
+    }
 
-        .hero {
-            text-align: center;
-            padding: 3.5rem 1rem 2.5rem;
-            max-width: 800px;
-            margin: 0 auto;
-        }
-        .hero h1 { font-size: 2.5rem; margin: 0 0 1rem; }
-        .hero p { color: var(--muted); font-size: 1.1rem; margin: 0 auto 2rem; max-width: 640px; }
-        .cta-buttons { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
-        .btn {
-            background-color: var(--primary);
-            color: var(--text);
-            padding: 0.75rem 1.5rem;
-            border-radius: 8px;
-            text-decoration: none;
-            font-weight: 600;
-            border: none;
-            cursor: pointer;
-            font-size: 1rem;
-            display: inline-block;
-        }
-        .btn:hover { background-color: var(--primary-hover); }
-        .btn-secondary {
-            background: transparent;
-            border: 2px solid var(--border);
-        }
-        .btn-secondary:hover { background: var(--surface); }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
 
-        .features {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 1.5rem;
-            padding: 1.5rem 2rem 2.5rem;
-            max-width: 1000px;
-            margin: 0 auto;
-        }
-        .feature-card {
-            background: var(--surface);
-            padding: 1.5rem;
-            border-radius: 12px;
-            border: 1px solid var(--border);
-        }
-        .feature-card h3 { margin: 0 0 0.5rem; }
-        .feature-card p { color: var(--muted); font-size: 0.9rem; margin: 0; }
+    a { color: inherit; text-decoration: none; }
 
-        .brand-logo { display: inline-flex; align-items: center; gap: 10px; }
-        .logo-text { font-weight: 800; font-size: 1.3rem; letter-spacing: -0.02em; line-height: 1; }
-        .logo-text b { color: var(--primary); font-weight: 800; }
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(11, 17, 32, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-wrap {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 0.9rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
+    }
+    .brand-badge {
+      background: var(--accent);
+      color: #fff;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+    }
+    .brand span { color: var(--accent); }
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+    nav a:hover { color: var(--text); }
 
-        /* Scanner Section */
-        #pmp-scanner-wrap { max-width: 640px; margin: 24px auto 48px; padding: 0 16px; color: var(--text); }
-        #pmp-scanner-wrap .pmp-box { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
-        #pmp-scanner-wrap h2 { margin: 0 0 6px; font-size: 22px; color: var(--text); }
-        #pmp-scanner-wrap .pmp-lead { margin: 0 0 16px; color: var(--muted); font-size: 14px; line-height: 1.5; }
-        #pmp-scanner-wrap .pmp-top-actions { display: flex; gap: 10px; flex-wrap: wrap; }
-        #pmp-scanner-wrap .pmp-scan-btn { flex: 1 1 200px; padding: 14px 18px; border: 0; border-radius: 10px; background: var(--primary); color: var(--text); font-size: 16px; font-weight: 700; cursor: pointer; }
-        #pmp-scanner-wrap .pmp-scan-btn:hover { background: var(--primary-hover); }
-        #pmp-scanner-wrap .pmp-btn-dark { padding: 12px 16px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-dark); color: var(--text); font-size: 14px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
-        #pmp-scanner-wrap .pmp-cam { display: none; margin-top: 12px; position: relative; }
-        #pmp-scanner-wrap .pmp-cam video { width: 100%; border-radius: 10px; background: #000; aspect-ratio: 4/3; object-fit: cover; }
-        #pmp-scanner-wrap .pmp-guide { position: absolute; inset: 30% 12%; border: 3px solid var(--primary); border-radius: 8px; pointer-events: none; }
-        #pmp-scanner-wrap .pmp-manual { display: flex; gap: 8px; margin-top: 12px; }
-        #pmp-scanner-wrap input, #pmp-scanner-wrap select, #pmp-scanner-wrap textarea, #pmp-scanner-wrap .pmp-add-form input { flex: 1; min-width: 0; padding: 11px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-dark); color: var(--text); font-size: 15px; font-family: inherit; }
-        #pmp-scanner-wrap .pmp-chip { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg-dark); color: var(--nav-text); font-size: 13px; cursor: pointer; }
-        #pmp-scanner-wrap .pmp-chip:hover { border-color: var(--primary); color: var(--text); }
-        #pmp-scanner-wrap .pmp-msg { margin: 10px 0 0; color: var(--muted); font-size: 14px; min-height: 1.4em; }
-        #pmp-scanner-wrap .pmp-add-wrap { display: none; margin-top: 14px; padding: 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-dark); }
-        #pmp-scanner-wrap .pmp-add-wrap h3 { margin: 0 0 6px; font-size: 16px; color: var(--text); }
-        #pmp-scanner-wrap .pmp-add-form { display: grid; gap: 10px; margin-top: 10px; }
-        #pmp-scanner-wrap .pmp-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-        #pmp-scanner-wrap .pmp-span2 { grid-column: 1 / -1; }
-        #pmp-scanner-wrap .pmp-card { background: var(--bg-dark); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-top: 16px; }
-        #pmp-scanner-wrap .pmp-top { display: flex; gap: 14px; align-items: center; }
-        #pmp-scanner-wrap .pmp-score { flex: none; width: 68px; height: 68px; border-radius: 50%; border: 5px solid currentColor; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 700; }
-        #pmp-scanner-wrap .good { color: var(--good); }
-        #pmp-scanner-wrap .ok { color: var(--ok); }
-        #pmp-scanner-wrap .poor { color: var(--poor); }
-        #pmp-scanner-wrap table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 6px; }
-        #pmp-scanner-wrap td { padding: 6px 0; border-bottom: 1px solid var(--surface); }
-        #pmp-scanner-wrap td:last-child { text-align: right; font-weight: 700; }
-        #pmp-scanner-wrap .pos { color: var(--good); }
-        #pmp-scanner-wrap .neg { color: var(--poor); }
-        #pmp-scanner-wrap .pmp-note { font-size: 12px; color: var(--muted); margin: 12px 0 0; }
-        #pmp-scanner-wrap .pmp-img { width: 72px; height: 72px; object-fit: contain; background: #fff; border-radius: 10px; padding: 4px; flex: none; }
-        #pmp-scanner-wrap .pmp-badge { display: inline-block; margin-top: 4px; padding: 2px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface); color: var(--nav-text); font-size: 12px; letter-spacing: 0.5px; }
-        #pmp-scanner-wrap .pmp-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-        #pmp-scanner-wrap .pmp-link { padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); text-decoration: none; font-size: 14px; }
-        #pmp-scanner-wrap .pmp-link:hover { border-color: var(--primary); }
-    </style>
-</head>
-<body>
+    /* Container & Hero */
+    .container {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 0 1.25rem;
+    }
+    .hero {
+      padding: 4.5rem 0 3.25rem;
+      text-align: center;
+    }
+    .pill {
+      display: inline-block;
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      background: rgba(249, 115, 22, 0.14);
+      border: 1px solid rgba(249, 115, 22, 0.35);
+      color: #fdba74;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 1.15rem;
+    }
+    h1 {
+      font-size: clamp(2rem, 4.5vw, 3.35rem);
+      line-height: 1.14;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      max-width: 820px;
+      margin: 0 auto 1.15rem;
+    }
+    .hero p {
+      color: var(--muted);
+      font-size: 1.08rem;
+      max-width: 680px;
+      margin: 0 auto 2rem;
+    }
+    .cta-row {
+      display: flex;
+      justify-content: center;
+      gap: 0.9rem;
+      flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.82rem 1.45rem;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: 0.18s ease;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary {
+      background: var(--surface);
+      border-color: var(--border);
+      color: var(--text);
+    }
+    .btn-secondary:hover { border-color: var(--muted); }
 
-    <header>
-        <a href="/" class="brand-logo" aria-label="Pick My Protein home">
-            <svg class="logo-mark" viewBox="0 0 64 64" width="38" height="38" aria-hidden="true">
-                <rect width="64" height="64" rx="15" fill="#f36c21"/>
-                <path d="M24 17V49" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
-                <path d="M24 17H37a10.5 10.5 0 0 1 0 21H24" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-                <path d="M31.5 28l3.3 3.3 5.2-5.7" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-            <span class="logo-text">Pick My <b>Protein</b></span>
-        </a>
-        <nav class="main-nav" aria-label="Primary">
-            <a href="/calculators/">Calculators</a>
-            <a href="/compare/">Compare</a>
-            <a href="/best-protein/">Best Guides</a>
-            <a href="#pmp-scanner-wrap">Scanner</a>
-            <a href="/about.html">About</a>
-            <a href="/contact.html">Contact</a>
-        </nav>
-    </header>
+    /* Sections */
+    section { padding: 3rem 0; }
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+      flex-wrap: wrap;
+    }
+    .section-head h2 {
+      font-size: 1.65rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .section-head p {
+      color: var(--muted);
+      font-size: 0.95rem;
+      max-width: 620px;
+    }
 
-    <main class="hero">
-        <h1>Find the Best Protein for Your Goal and Budget</h1>
-        <p>Stop guessing. Calculate your exact protein gap, compare 100+ supplements side-by-side, and find the true cost per gram before you buy.</p>
-        <div class="cta-buttons">
-            <a href="/calculators/" class="btn">Calculate Now</a>
-            <a href="/compare/" class="btn btn-secondary">Compare Proteins</a>
-        </div>
-    </main>
+    /* Calculator Card */
+    .calc-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.75rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.5rem;
+      align-items: center;
+    }
+    .field-group { display: flex; flex-direction: column; gap: 0.45rem; margin-bottom: 0.9rem; }
+    .field-group label { font-size: 0.88rem; color: var(--muted); font-weight: 600; }
+    .field-group input, .field-group select {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.72rem 0.85rem;
+      border-radius: 9px;
+      font-size: 0.95rem;
+    }
+    .calc-result {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.4rem;
+    }
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.55rem 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.95rem;
+    }
+    .stat-row:last-child { border-bottom: none; }
+    .stat-val { font-weight: 800; color: var(--green); }
+    .stat-gap { font-weight: 800; color: var(--accent); }
 
-    <section class="features">
-        <div class="feature-card">
-            <h3>📊 Protein Cost Calculator</h3>
-            <p>Find out exactly how much protein you are getting per rupee spent.</p>
-        </div>
-        <div class="feature-card">
-            <h3>⚔️ Direct Brand Face-Offs</h3>
-            <p>Compare MuscleBlaze, Avvatar, Nakpro, and ON side-by-side.</p>
-        </div>
-        <div class="feature-card">
-            <h3>🛡️ Label-Based Scoring</h3>
-            <p>See how a product's ingredients and nutrition stack up, based on its label.</p>
-        </div>
-    </section>
+    /* Filter Bar */
+    .filter-bar {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.5rem;
+    }
+    .filter-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 0.5rem 0.95rem;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .filter-btn.active, .filter-btn:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
 
-    <section id="pmp-scanner-wrap" aria-label="Barcode and label scanner">
-        <div class="pmp-box">
-            <h2>Barcode &amp; Label Scanner</h2>
-            <p class="pmp-lead">Scan a barcode with your camera, upload a barcode photo, or type the number below to check nutrition and ingredients.</p>
-
-            <div class="pmp-top-actions">
-                <button type="button" id="pmpScanBtn" class="pmp-scan-btn">Scan barcode</button>
-                <label for="pmpPhotoInput" class="pmp-btn-dark">Upload photo</label>
-                <input type="file" id="pmpPhotoInput" accept="image/*" style="display:none">
-            </div>
-
-            <div id="pmpCam" class="pmp-cam">
-                <video id="pmpVideo" playsinline autoplay muted></video>
-                <div class="pmp-guide"></div>
-                <button type="button" id="pmpStopBtn" class="pmp-btn-dark" style="width:100%;margin-top:8px;">Stop camera</button>
-            </div>
-
-            <form id="pmpManualForm" class="pmp-manual">
-                <input type="text" id="pmpCodeInput" inputmode="numeric" pattern="[0-9]*" placeholder="Or type the barcode number" aria-label="Barcode number">
-                <button type="submit" class="pmp-btn-dark">Check</button>
-            </form>
-
-            <p id="pmpMsg" class="pmp-msg" role="status" aria-live="polite"></p>
-
-            <div id="pmpAddWrap" class="pmp-add-wrap">
-                <h3>Add product for barcode <span id="pmpAddCodeLabel"></span></h3>
-                <p class="pmp-lead" style="margin-bottom:8px;">Not found automatically. Enter per-100g label values or tap a preset below (saved on your device).</p>
-                <div class="pmp-top-actions">
-                    <button type="button" id="pmpPresetCreatine" class="pmp-chip">Fill Creatine Monohydrate</button>
-                    <button type="button" id="pmpPresetGhee" class="pmp-chip">Fill Pure Ghee</button>
-                </div>
-                <label for="pmpLabelPhotos" class="pmp-btn-dark" style="width:100%;margin-top:10px;">Read label from photos (up to 3)</label>
-                <input type="file" id="pmpLabelPhotos" accept="image/*" multiple style="display:none">
-                <p class="pmp-note" id="pmpPhotoNote" style="margin-top:6px;">Photograph the ingredients and the nutrition table. Always check the values against the pack.</p>
-                <p class="pmp-msg" id="pmpPhotoStatus" role="status" aria-live="polite" style="color:var(--primary);"></p>
-                <p class="pmp-note" id="pmpReaderState" style="margin-top:2px;"></p>
-                <p class="pmp-note" id="pmpDbState" style="margin-top:2px;"></p>
-                <details style="margin-top:6px;"><summary class="pmp-note" style="cursor:pointer;">Owner mode: use my own Gemini key</summary>
-                    <p class="pmp-note">Paste a free key from aistudio.google.com. It is stored only in this browser, never on the website or GitHub. Use this on your own phone only, and never share the key.</p>
-                    <div class="pmp-top-actions" style="margin-top:6px;">
-                        <input type="password" id="pmpKeyInput" placeholder="Gemini API key" autocomplete="off">
-                        <input type="text" id="pmpModelInput" placeholder="Model (optional, default gemini-3.5-flash-lite)" autocomplete="off">
-                        <button type="button" id="pmpKeySave" class="pmp-btn-dark">Save</button>
-                        <button type="button" id="pmpKeyClear" class="pmp-btn-dark">Remove key</button>
-                    </div>
-                    <div class="pmp-top-actions" style="margin-top:8px;"><button type="button" id="pmpExport" class="pmp-btn-dark">Copy all products as JSON (for products.json)</button></div>
-                    <textarea id="pmpExportBox" rows="6" readonly style="display:none;margin-top:6px;width:100%;flex:none;"></textarea>
-                </details>
-                <details id="pmpOcrDebug" style="display:none;margin-top:6px;"><summary class="pmp-note" style="cursor:pointer;">What the phone read from your photos</summary><pre id="pmpOcrText" class="pmp-note" style="white-space:pre-wrap;max-height:160px;overflow:auto;"></pre></details>
-                <form id="pmpAddForm" class="pmp-add-form">
-                    <input type="text" id="pmpPName" required placeholder="Product name (e.g., Creatine Monohydrate or Cow Ghee)">
-                    <input type="text" id="pmpPBrand" placeholder="Brand (e.g., MuscleBlaze, Amul, Nandini)">
-                    <select id="pmpPCat" aria-label="Product category">
-                        <option value="food">Packed food</option>
-                        <option value="fat">Ghee, oil or butter</option>
-                        <option value="supp">Supplement (creatine, protein, etc.)</option>
-                    </select>
-                    <div class="pmp-grid">
-                        <input type="number" step="any" min="0" id="pmpPSugar" placeholder="Sugar / 100g (g)">
-                        <input type="number" step="any" min="0" id="pmpPSat" placeholder="Sat. fat / 100g (g)">
-                        <input type="number" step="any" min="0" id="pmpPSodium" placeholder="Sodium / 100g (mg)">
-                        <input type="number" step="any" min="0" id="pmpPFiber" placeholder="Fibre / 100g (g)">
-                        <input type="number" step="any" min="0" id="pmpPProtein" placeholder="Protein / 100g (g)" class="pmp-span2">
-                    </div>
-                    <input type="text" id="pmpPIng" placeholder="Ingredients (e.g., 100% Creatine Monohydrate or Milk fat)">
-                    <div class="pmp-top-actions">
-                        <button type="submit" class="pmp-scan-btn" style="flex:0 1 auto;padding:10px 16px;font-size:14px;">Save &amp; Score</button>
-                        <button type="button" id="pmpCancelAdd" class="pmp-btn-dark">Cancel</button>
-                    </div>
-                </form>
-            </div>
-
-            <div id="pmpOut"></div>
-            <div id="pmpReader" style="position:absolute;left:-9999px;top:0;width:320px;height:320px;overflow:hidden;" aria-hidden="true"></div>
-        </div>
-    </section>
-
-    <footer style="text-align:center;color:var(--muted);font-size:0.85rem;padding:0 1rem 2rem;max-width:640px;margin:0 auto;">
-        <p style="margin:0 0 0.5rem;"><a href="/about.html" style="color:var(--nav-text);">About</a> &nbsp; <a href="/contact.html" style="color:var(--nav-text);">Contact</a> &nbsp; <a href="/privacy.html" style="color:var(--nav-text);">Privacy</a> &nbsp; <a href="mailto:hello@pickmyprotein.com" style="color:var(--nav-text);">hello@pickmyprotein.com</a></p>
-        Some product data comes from <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener" style="color:var(--nav-text);">Open Food Facts</a>, available under the <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener" style="color:var(--nav-text);">Open Database License</a>. Scores are based on label data and are general information, not medical advice.
-    </footer>
-
-    <script>
-    (function(){
-      var STORAGE_KEY = "pmp_custom_barcodes_v1";
-      var WORKER_URL = "/api/read-label";
-
-      function $(id){ return document.getElementById(id); }
-      function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
-      function msg(t){ if($("pmpMsg")) $("pmpMsg").textContent = t; }
-
-      function loadCustom(){
-        try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); } catch(e){ return {}; }
-      }
-      function saveCustom(obj){
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(obj)); } catch(e){}
-      }
-
-      function guessCat(name){
-        var s = String(name || "").toLowerCase();
-        if(/\b(ghee|vanaspati|margarine)\b|\b(olive|coconut|mustard|sunflower|groundnut|sesame|soybean|rice bran|cooking) oil\b|^(salted |unsalted )?butter\b/.test(s)) return "fat";
-        if(/\b(creatine|whey|bcaa|casein|pre-?workout|mass gainer|electrolyte)\b|protein (powder|isolate)/.test(s)) return "supp";
-        return "food";
-      }
-
-      function band(v, steps){
-        for(var i = 0; i < steps.length; i++) if(v <= steps[i][0]) return steps[i][1];
-        return 0;
-      }
-      function atLeast(v, steps){
-        for(var i = 0; i < steps.length; i++) if(v >= steps[i][0]) return steps[i][1];
-        return 0;
-      }
-
-      function scoreProduct(p){
-        var n = p.per100 || {};
-        var cat = p.cat || guessCat(p.name);
-        var sugar = +(n.sugar || 0), sat = +(n.sat || 0), sodium = +(n.sodium || 0), fiber = +(n.fiber || 0), protein = +(n.protein || 0);
-        var has = function(v){ return v != null && v !== "" && isFinite(+v); };
-        var nut = [
-          ["Sugar", sugar + "g", band(sugar, [[2,20],[5,16],[10,11],[15,6]]), 20, false, !has(n.sugar)],
-          ["Saturated fat", sat + "g", band(sat, [[1,10],[3,7],[5,4]]), 10, cat !== "food", !has(n.sat)],
-          ["Sodium", Math.round(sodium) + "mg", band(sodium, [[120,10],[400,7],[700,3]]), 10, false, !has(n.sodium)],
-          ["Fibre", fiber + "g", atLeast(fiber, [[6,10],[3,6],[1.5,3]]), 10, cat !== "food", !has(n.fiber)],
-          ["Protein", protein + "g", atLeast(protein, [[15,10],[8,6],[4,3]]), 10, cat !== "food", !has(n.protein)]
-        ];
-        var nutTotal = 0, nutMax = 0, i;
-        for(i = 0; i < nut.length; i++){
-          if(nut[i][5] && !nut[i][4]) continue;
-          nutMax += nut[i][3];
-          nutTotal += (nut[i][4] ? nut[i][3] : nut[i][2]);
-        }
-
-        var ing = String(p.ingredients || "").toLowerCase();
-        var parts = ing.split(",").map(function(s){ return s.trim(); }).filter(Boolean);
-        var ded = [];
-        function countMatches(re){
-          var m = ing.match(new RegExp(re.source, "g"));
-          if(!m) return 0;
-          var seen = {}, c = 0;
-          for(var j = 0; j < m.length; j++) if(!seen[m[j]]){ seen[m[j]] = 1; c++; }
-          return c;
-        }
-
-        var sweet = countMatches(/aspartame|sucralose|acesulfame|saccharin|ins ?95\d/);
-        if(sweet) ded.push(["Artificial sweetener" + (sweet > 1 ? "s (" + sweet + ")" : ""), -Math.min(10, 5 * sweet)]);
-        var col = countMatches(/tartrazine|sunset yellow|carmoisine|brilliant blue|ins ?1[0-9]{2}[a-z]?|artificial colou?r/);
-        if(col) ded.push(["Added colour" + (col > 1 ? "s (" + col + ")" : ""), -Math.min(10, 5 * col)]);
-        var trans = /hydrogenated|trans fat|vanaspati|margarine/.test(ing);
-        if(trans) ded.push(["Hydrogenated fat or trans fat", -10]);
-        if(/palm/.test(ing)) ded.push(["Palm oil", -3]);
-        if(parts.length && /refined (wheat )?flour|maida/.test(parts[0])) ded.push(["Refined flour is the first ingredient", -5]);
-        var sugars = countMatches(/sugar|maltodextrin|dextrose|glucose|invert|fructose|syrup/);
-        if(sugars) ded.push(["Added sugar in " + sugars + " form" + (sugars > 1 ? "s" : ""), -Math.min(8, 2 * sugars)]);
-        var pres = countMatches(/sodium benzoate|potassium sorbate|propionate|ins ?2[0-9]{2}/);
-        if(pres) ded.push(["Preservative" + (pres > 1 ? "s (" + pres + ")" : ""), -Math.min(6, 2 * pres)]);
-        if(parts.length > 15) ded.push(["Very long ingredient list", -3]);
-
-        var ingTotal = 30;
-        for(i = 0; i < ded.length; i++) ingTotal += ded[i][1];
-        ingTotal = Math.max(0, ingTotal);
-
-        var score = Math.round((nutTotal + ingTotal) / (nutMax + 30) * 100);
-        if(trans) score = Math.min(score, 59);
-        if(cat === "fat") score = Math.min(score, 85);
-        if(cat === "supp") score = Math.min(score, 90);
-        var capNote = "";
-        if(has(n.sodium) && sodium >= 1000 && score > 69){
-          score = 69;
-          capNote = "Very high sodium (1000 mg or more per 100 g, about 2.5 g of salt), so the score is capped at 69.";
-        }
-        return { score: score, nut: nut, ded: ded, cat: cat, capNote: capNote };
-      }
-
-      function gradeInfo(s){
-        if(s >= 80) return ["Excellent", "good"];
-        if(s >= 60) return ["Good", "good"];
-        if(s >= 40) return ["Mediocre", "ok"];
-        return ["Poor", "poor"];
-      }
-
-      var pendingCode = "";
-      function hideAdd(){ if($("pmpAddWrap")) $("pmpAddWrap").style.display = "none"; }
-      function showAdd(code, pre){
-        pendingCode = code;
-        if($("pmpAddCodeLabel")) $("pmpAddCodeLabel").textContent = code;
-        $("pmpPName").value = "";
-        $("pmpPBrand").value = "";
-        $("pmpPCat").value = "food";
-        $("pmpPSugar").value = "";
-        $("pmpPSat").value = "";
-        $("pmpPSodium").value = "";
-        $("pmpPFiber").value = "";
-        $("pmpPProtein").value = "";
-        $("pmpPIng").value = "";
-        if(pre){
-          if(pre.name && pre.name !== "Unnamed product"){ $("pmpPName").value = pre.name; $("pmpPCat").value = guessCat(pre.name); }
-          if(pre.brand) $("pmpPBrand").value = pre.brand;
-          if(pre.ingredients) $("pmpPIng").value = pre.ingredients;
-          if(pre.cat) $("pmpPCat").value = pre.cat;
-          if(pre.per100){
-            var q = pre.per100;
-            $("pmpPSugar").value = q.sugar != null ? q.sugar : "";
-            $("pmpPSat").value = q.sat != null ? q.sat : "";
-            $("pmpPSodium").value = q.sodium != null ? q.sodium : "";
-            $("pmpPFiber").value = q.fiber != null ? q.fiber : "";
-            $("pmpPProtein").value = q.protein != null ? q.protein : "";
-          }
-        }
-        if($("pmpAddWrap")) $("pmpAddWrap").style.display = "block";
-      }
-
-      function render(p, code){
-        hideAdd();
-        var r = scoreProduct(p), g = gradeInfo(r.score);
-        var nutHtml = r.nut.map(function(x){
-          if(x[5] && !x[4]){
-            return "<tr><td>" + x[0] + "</td><td style=\"color:#94a3b8;\">Not on label</td></tr>";
-          }
-          if(x[4]){
-            return "<tr><td>" + x[0] + " " + esc(x[1]) + " per 100g</td><td style=\"color:#94a3b8;\">Not scored</td></tr>";
-          }
-          var cls = x[2] >= x[3] * 0.6 ? "pos" : "neg";
-          return "<tr><td>" + x[0] + " " + esc(x[1]) + " per 100g</td><td class=\"" + cls + "\">" + x[2] + " of " + x[3] + "</td></tr>";
-        }).join("");
-        var dedHtml = r.ded.length
-          ? r.ded.map(function(d){ return "<tr><td>" + esc(d[0]) + "</td><td class=\"neg\">" + d[1] + "</td></tr>"; }).join("")
-          : "<tr><td>No flagged ingredients</td><td class=\"pos\">30 of 30</td></tr>";
-        var catNote = r.cat === "fat"
-          ? "<p class=\"pmp-note\">Ghee, oils and butter are judged on purity and added ingredients, not compared with other foods. They are calorie-dense whatever the score, and scores are capped at 85.</p>"
-          : r.cat === "supp"
-            ? "<p class=\"pmp-note\">Supplements are judged on added ingredients such as sweeteners and fillers. Look for third-party lab testing on the pack or brand site. Without that proof, scores are capped at 90.</p>"
-            : "";
-
-        $("pmpOut").innerHTML =
-          "<section class=\"pmp-card\" aria-live=\"polite\">" +
-            "<div class=\"pmp-top\">" +
-              "<div class=\"pmp-score " + g[1] + "\">" + r.score + "</div>" +
-              "<div>" +
-                "<div style=\"font-size:18px;font-weight:700;\">" + esc(p.name) + "</div>" +
-                "<div class=\"" + g[1] + "\" style=\"font-weight:700;font-size:14px;\">" + g[0] + ", " + r.score + " out of 100</div>" +
-                "<div style=\"color:#94a3b8;font-size:13px;\">" + esc(p.brand || "") + " " + esc(code) + "</div>" +
-              "</div>" +
-            "</div>" +
-            "<h3 style=\"margin:14px 0 4px;font-size:15px;\">Nutrition</h3>" +
-            "<table>" + nutHtml + "</table>" +
-            "<h3 style=\"margin:14px 0 4px;font-size:15px;\">Ingredients</h3>" +
-            "<table>" + dedHtml + "</table>" +
-            "<h3 style=\"margin:14px 0 4px;font-size:15px;\">Ingredient list</h3>" +
-            "<p class=\"pmp-lead\" style=\"margin:0;\">" + esc(p.ingredients || "Not available") + "</p>" +
-            catNote +
-            (r.capNote ? "<p class=\"pmp-note\">" + esc(r.capNote) + "</p>" : "") +
-            (p.source === "Saved product" ? "<div class=\"pmp-links\"><button type=\"button\" id=\"pmpEditBtn\" class=\"pmp-btn-dark\">Edit details</button></div>" : "") +
-            "<p class=\"pmp-note\">Based on label data only (method v1.0). Source: " + esc(p.source || "Saved data") + ". General info only, not medical advice.</p>" +
-          "</section>";
-        if($("pmpEditBtn")) $("pmpEditBtn").addEventListener("click", function(){
-          showAdd(code, p);
-          $("pmpAddWrap").scrollIntoView({ behavior: "smooth", block: "start" });
-        });
-      }
-
-      var sharedCache = null, sharedMsg = "";
-      async function loadShared(){
-        if(sharedCache) return sharedCache;
-        try{
-          var r = await fetch("/products.json?ts=" + Date.now(), { cache: "no-store" });
-          if(r.ok){
-            try{
-              var j = await r.json();
-              if(j && typeof j === "object"){ sharedCache = j; sharedMsg = Object.keys(j).length + " products loaded"; }
-              else sharedMsg = "file is not in the right format";
-            } catch(e){ sharedMsg = "file found but it is not valid JSON (check commas and brackets)"; }
-          } else {
-            sharedMsg = "products.json not found (status " + r.status + ")";
-          }
-        } catch(e){ sharedMsg = "could not load products.json"; }
-        if(!sharedCache) sharedCache = {};
-        return sharedCache;
-      }
-      async function checkDb(){
-        var el = $("pmpDbState");
-        if(!el) return;
-        await loadShared();
-        el.textContent = "Shared database: " + sharedMsg + ".";
-      }
-
-      async function fetchProduct(code){
-        var custom = loadCustom();
-        if(custom[code]){
-          return Object.assign({ source: "Saved product" }, custom[code]);
-        }
-        var shared = await loadShared();
-        if(shared[code]){
-          return Object.assign({ source: "PickMyProtein database" }, shared[code]);
-        }
-        try{
-          var res = await fetch("https://world.openfoodfacts.org/api/v2/product/" + encodeURIComponent(code) + ".json?fields=product_name,brands,ingredients_text,nutriments,image_front_small_url");
-          var j = await res.json();
-          if(j && j.status === 1 && j.product){
-            var pr = j.product, n = pr.nutriments || {};
-            var c2 = guessCat(pr.product_name);
-            var hasData = c2 === "food"
-              ? (n.sugars_100g != null && n["saturated-fat_100g"] != null && (n.sodium_100g != null || n.salt_100g != null))
-              : !!pr.ingredients_text;
-            if(hasData){
-              var sod = n.sodium_100g != null ? (+n.sodium_100g) * 1000 : (n.salt_100g != null ? (+n.salt_100g) * 400 : 0);
-              return {
-                name: pr.product_name || "Unnamed product",
-                brand: pr.brands || "",
-                cat: c2,
-                ingredients: pr.ingredients_text || "",
-                source: "Open Food Facts",
-                image: pr.image_front_small_url || "",
-                per100: {
-                  sugar: +(n.sugars_100g || 0),
-                  sat: +(n["saturated-fat_100g"] || 0),
-                  sodium: sod,
-                  fiber: +(n.fiber_100g || 0),
-                  protein: +(n.proteins_100g || 0)
-                }
-              };
-            }
-            if(pr.product_name || pr.brands || pr.ingredients_text){
-              return {
-                partial: true,
-                name: pr.product_name || "Unnamed product",
-                brand: pr.brands || "",
-                ingredients: pr.ingredients_text || "",
-                image: pr.image_front_small_url || "",
-                source: "Open Food Facts",
-                found: {
-                  sugar: n.sugars_100g, sat: n["saturated-fat_100g"],
-                  sodium: n.sodium_100g != null ? (+n.sodium_100g) * 1000 : (n.salt_100g != null ? (+n.salt_100g) * 400 : null),
-                  fiber: n.fiber_100g, protein: n.proteins_100g
-                }
-              };
-            }
-          }
-        } catch(e){}
-        return null;
-      }
-
-      function linkButtons(code){
-        var c = encodeURIComponent(code);
-        return "<div class=\"pmp-links\">" +
-          "<a class=\"pmp-link\" target=\"_blank\" rel=\"noopener\" href=\"https://www.google.com/search?q=" + c + "\">Google</a>" +
-          "<a class=\"pmp-link\" target=\"_blank\" rel=\"noopener\" href=\"https://www.flipkart.com/search?q=" + c + "\">Flipkart</a>" +
-          "<a class=\"pmp-link\" target=\"_blank\" rel=\"noopener\" href=\"https://www.amazon.in/s?k=" + c + "\">Amazon.in</a>" +
-        "</div>";
-      }
-
-      function renderPartial(p, code){
-        hideAdd();
-        var f = p.found || {}, got = [];
-        if(f.sugar != null) got.push("Sugar " + f.sugar + "g");
-        if(f.sat != null) got.push("Saturated fat " + f.sat + "g");
-        if(f.sodium != null) got.push("Sodium " + Math.round(f.sodium) + "mg");
-        if(f.fiber != null) got.push("Fibre " + f.fiber + "g");
-        if(f.protein != null) got.push("Protein " + f.protein + "g");
-        $("pmpOut").innerHTML =
-          "<section class=\"pmp-card\" aria-live=\"polite\">" +
-            "<div class=\"pmp-top\">" +
-              (p.image ? "<img class=\"pmp-img\" src=\"" + esc(p.image) + "\" alt=\"\">" : "") +
-              "<div>" +
-                "<div style=\"font-size:18px;font-weight:700;\">" + esc(p.name) + "</div>" +
-                (p.brand ? "<div style=\"color:#94a3b8;font-size:14px;\">" + esc(p.brand) + "</div>" : "") +
-                "<span class=\"pmp-badge\">Barcode " + esc(code) + "</span>" +
-              "</div>" +
-            "</div>" +
-            "<h3 style=\"margin:14px 0 4px;font-size:15px;\">Ingredients</h3>" +
-            "<p class=\"pmp-lead\" style=\"margin:0;\">" + (p.ingredients ? esc(p.ingredients) : "Not listed for this product yet.") + "</p>" +
-            (got.length ? "<h3 style=\"margin:14px 0 4px;font-size:15px;\">Nutrition found (per 100g)</h3><p class=\"pmp-lead\" style=\"margin:0;\">" + esc(got.join(", ")) + "</p>" : "") +
-            "<p class=\"pmp-note\">We can't give a score yet because the full nutrition table is missing. Add it from the pack label and the score appears instantly.</p>" +
-            "<div class=\"pmp-links\"><button type=\"button\" id=\"pmpPartialAdd\" class=\"pmp-scan-btn\" style=\"flex:0 1 auto;padding:10px 16px;font-size:14px;\">Add label details</button><button type=\"button\" id=\"pmpPartialPhoto\" class=\"pmp-btn-dark\">Add from photos</button></div>" +
-            linkButtons(code) +
-            "<p class=\"pmp-note\">Source: " + esc(p.source || "") + ". General info only, not medical advice.</p>" +
-          "</section>";
-        $("pmpPartialAdd").addEventListener("click", function(){
-          showAdd(code, p);
-          $("pmpAddWrap").scrollIntoView({ behavior: "smooth", block: "start" });
-        });
-        $("pmpPartialPhoto").addEventListener("click", function(){
-          showAdd(code, p);
-          $("pmpLabelPhotos").click();
-        });
-      }
-
-      function renderNotFound(code){
-        hideAdd();
-        $("pmpOut").innerHTML =
-          "<section class=\"pmp-card\" aria-live=\"polite\">" +
-            "<div style=\"font-size:18px;font-weight:700;\">We don't have this product yet</div>" +
-            "<span class=\"pmp-badge\">Barcode " + esc(code) + "</span>" +
-            "<p class=\"pmp-lead\" style=\"margin:10px 0 0;\">No name, ingredients or nutrition found for this barcode. Check what it is below, or add the details from the pack label.</p>" +
-            "<div class=\"pmp-links\"><button type=\"button\" id=\"pmpNfAdd\" class=\"pmp-scan-btn\" style=\"flex:0 1 auto;padding:10px 16px;font-size:14px;\">Add label details</button><button type=\"button\" id=\"pmpNfPhoto\" class=\"pmp-btn-dark\">Add from photos</button></div>" +
-            linkButtons(code) +
-          "</section>";
-        $("pmpNfAdd").addEventListener("click", function(){
-          showAdd(code);
-          $("pmpAddWrap").scrollIntoView({ behavior: "smooth", block: "start" });
-        });
-        $("pmpNfPhoto").addEventListener("click", function(){
-          showAdd(code);
-          $("pmpLabelPhotos").click();
-        });
-      }
-
-      async function lookup(raw){
-        var code = String(raw || "").replace(/\D/g, "");
-        if(!code){ msg("Enter the digits printed under the barcode."); return; }
-        msg("Looking up " + code + "...");
-        var p = await fetchProduct(code);
-        msg("");
-        if(!p){ renderNotFound(code); return; }
-        if(p.partial){ renderPartial(p, code); return; }
-        render(p, code);
-      }
-
-      var stream = null, active = false;
-      function stopCam(){
-        active = false;
-        if(stream){ stream.getTracks().forEach(function(t){ t.stop(); }); stream = null; }
-        if($("pmpCam")) $("pmpCam").style.display = "none";
-      }
-
-      async function startCam(){
-        stopCam();
-        msg("Opening camera...");
-        if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
-          msg("Live camera is not available in this browser. Tap Upload photo or type the barcode number.");
-          return;
-        }
-        try{
-          stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
-        } catch(e){
-          msg("Camera blocked or unavailable. Allow camera access, tap Upload photo, or type the barcode.");
-          return;
-        }
-        var vid = $("pmpVideo");
-        vid.srcObject = stream;
-        try{ await vid.play(); } catch(e){}
-        $("pmpCam").style.display = "block";
-
-        if(!("BarcodeDetector" in window)){
-          msg("Camera opened. Live barcode auto-scan is not supported in this browser; tap Upload photo or type the number.");
-          return;
-        }
-        msg("Point the barcode inside the orange guide box.");
-        active = true;
-        var det;
-        try{ det = new BarcodeDetector({ formats: ["ean_13","ean_8","upc_a","upc_e","code_128"] }); } catch(e){ det = new BarcodeDetector(); }
-
-        async function scanLoop(){
-          if(!active) return;
-          try{
-            var hits = await det.detect(vid);
-            if(hits && hits.length && hits[0].rawValue){
-              stopCam();
-              lookup(hits[0].rawValue);
-              return;
-            }
-          } catch(e){}
-          requestAnimationFrame(scanLoop);
-        }
-        scanLoop();
-      }
-
-      function loadScript(src){
-        return new Promise(function(res, rej){
-          var sc = document.createElement("script");
-          sc.src = src; sc.onload = res; sc.onerror = function(){ rej(new Error("load")); };
-          document.head.appendChild(sc);
-        });
-      }
-      function scaledFile(file, max){
-        return new Promise(function(resolve, reject){
-          var url = URL.createObjectURL(file), img = new Image();
-          img.onload = function(){
-            var sc = Math.min(1, max / Math.max(img.width, img.height));
-            var c = document.createElement("canvas");
-            c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
-            c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-            URL.revokeObjectURL(url);
-            c.toBlob(function(b){ b ? resolve(new File([b], "scan.jpg", { type: "image/jpeg" })) : reject(new Error("blob")); }, "image/jpeg", 0.92);
-          };
-          img.onerror = function(){ URL.revokeObjectURL(url); reject(new Error("bad image")); };
-          img.src = url;
-        });
-      }
-      async function detectFromFile(file){
-        if("BarcodeDetector" in window){
-          try{
-            var det = new BarcodeDetector();
-            var bmp = await createImageBitmap(file);
-            var hits = await det.detect(bmp);
-            if(hits && hits.length && hits[0].rawValue) return hits[0].rawValue;
-            var sc = Math.min(1, 1280 / Math.max(bmp.width, bmp.height));
-            var c = document.createElement("canvas");
-            c.width = Math.round(bmp.width * sc); c.height = Math.round(bmp.height * sc);
-            c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
-            hits = await det.detect(c);
-            if(hits && hits.length && hits[0].rawValue) return hits[0].rawValue;
-          } catch(e){}
-        }
-        try{
-          if(!window.Html5Qrcode) await loadScript("https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js");
-          var sizes = [0, 1600, 900];
-          for(var i = 0; i < sizes.length; i++){
-            try{
-              var f = sizes[i] ? await scaledFile(file, sizes[i]) : file;
-              var q = new Html5Qrcode("pmpReader");
-              var txt = await q.scanFile(f, false);
-              try{ q.clear(); }catch(e){}
-              if(txt) return txt;
-            } catch(e){}
-          }
-        } catch(e){}
-        return null;
-      }
-
-      if($("pmpPhotoInput")){
-        $("pmpPhotoInput").addEventListener("change", async function(e){
-          var input = e.target, file = input.files && input.files[0];
-          if(!file) return;
-          msg("Reading barcode from photo...");
-          var code = await detectFromFile(file);
-          input.value = "";
-          if(code){
-            $("pmpCodeInput").value = code;
-            lookup(code);
-          } else {
-            msg("No barcode found in the photo. Fill the frame with just the barcode, hold the phone flat and steady, avoid glare, or type the number printed under the bars.");
-            if($("pmpCodeInput")) $("pmpCodeInput").focus();
-          }
-        });
-      }
-
-      function shrink(file){
-        return new Promise(function(resolve, reject){
-          var url = URL.createObjectURL(file), img = new Image();
-          img.onload = function(){
-            var sc = Math.min(1, 1600 / Math.max(img.width, img.height));
-            var c = document.createElement("canvas");
-            c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
-            c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-            URL.revokeObjectURL(url);
-            resolve({ type: "image/jpeg", data: c.toDataURL("image/jpeg", 0.85).split(",")[1] });
-          };
-          img.onerror = function(){ URL.revokeObjectURL(url); reject(new Error("bad image")); };
-          img.src = url;
-        });
-      }
-      function numOrNull(id){ var v = ($(id).value || "").trim(); return v === "" ? null : +v; }
-      function setVal(id, v){ if(v != null && v !== "") $(id).value = v; }
-      function setNum(id, v){ if(typeof v === "number" && isFinite(v)) $(id).value = v; }
-
-      if($("pmpPhotoNote")){
-        $("pmpPhotoNote").textContent = WORKER_URL
-          ? "Photograph the front, ingredients and nutrition table. Photos are sent to an AI service to read the text, and we don't store them. Always check the values against the pack."
-          : "Photograph the ingredients and the nutrition table in good light. Photos are read on your phone and are not uploaded. This is a best guess, so always check every value against the pack.";
-      }
-
-      function loadOcr(){
-        if(window.Tesseract) return Promise.resolve();
-        return new Promise(function(res, rej){
-          var sc = document.createElement("script");
-          sc.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";
-          sc.onload = res;
-          sc.onerror = function(){ rej(new Error("load")); };
-          document.head.appendChild(sc);
-        });
-      }
-
-      function parseLabel(text){
-        var t = String(text || "").replace(/\r/g, "");
-        var lines = t.split("\n").map(function(l){ return l.trim(); }).filter(Boolean);
-        var out = { ingredients: "", per100: {}, found: [] };
-
-        var im = t.match(/ingredients?\s*[:\-]?\s*([\s\S]{10,700}?)(?=\n\s*(?:nutrition|nutritional|allergen|contains|manufactured|marketed|storage|best before|net\s*(?:wt|weight|qty|quantity)|mfd|fssai|directions|how to)|$)/i);
-        if(im){ out.ingredients = im[1].replace(/\s+/g, " ").trim(); out.found.push("ingredients"); }
-
-        var iServ = t.search(/per\s*(serv|scoop|portion|pack)/i);
-        var i100 = t.search(/per\s*100\s*(g|ml)|100\s*(g|ml)/i);
-        var servFirst = iServ >= 0 && i100 >= 0 && iServ < i100;
-
-        function pick(re){
-          for(var i = 0; i < lines.length; i++){
-            if(re.test(lines[i])){
-              var after = lines[i].replace(re, "");
-              var nums = (after.match(/\d+(?:[.,]\d+)?/g) || []).map(function(x){ return parseFloat(x.replace(",", ".")); });
-              if(nums.length) return (servFirst && nums.length > 1) ? nums[1] : nums[0];
-            }
-          }
-          return null;
-        }
-
-        var sv = t.match(/serving\s*size[^0-9\n]{0,20}(\d+(?:[.,]\d+)?)\s*(g|ml)/i);
-        var servG = sv ? parseFloat(sv[1].replace(",", ".")) : null;
-        var hasPer100 = /per\s*100\s*(g|ml)|100\s*(g|ml)/i.test(t);
-        var factor = (!hasPer100 && servG && servG > 0) ? 100 / servG : 1;
-        out.scaled = factor !== 1 ? servG : 0;
-        function sc(v){ return v == null ? null : Math.round(v * factor * 100) / 100; }
-
-        var sugar = pick(/total\s*sugars?/i); if(sugar == null) sugar = pick(/sugars?/i);
-        sugar = sc(sugar);
-        var sat = sc(pick(/saturated(\s*fat)?|sat\.?\s*fat/i));
-        var sodium = pick(/sodium/i);
-        if(sodium != null){ sodium = sc(sodium); }
-        else { var salt = pick(/\bsalt\b/i); if(salt != null) sodium = Math.round(sc(salt) * 400); }
-        var fiber = sc(pick(/fib(?:er|re)/i));
-        var protein = sc(pick(/protein/i));
-
-        var map = { sugar: sugar, sat: sat, sodium_mg: sodium, fiber: fiber, protein: protein };
-        for(var k in map){ if(map[k] != null && isFinite(map[k])){ out.per100[k] = map[k]; out.found.push(k === "sodium_mg" ? "sodium" : k); } }
-        out.supp = /creatine|whey/i.test(t);
-        return out;
-      }
-
-      function pmsg(t){ msg(t); if($("pmpPhotoStatus")) $("pmpPhotoStatus").textContent = t; }
-
-      function prepOcr(file){
-        return new Promise(function(resolve, reject){
-          var url = URL.createObjectURL(file), img = new Image();
-          img.onload = function(){
-            var sc = Math.min(2, 2200 / Math.max(img.width, img.height));
-            var c = document.createElement("canvas");
-            c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
-            var x = c.getContext("2d");
-            x.drawImage(img, 0, 0, c.width, c.height);
-            URL.revokeObjectURL(url);
-            var d = x.getImageData(0, 0, c.width, c.height), a = d.data, n = a.length / 4, i;
-            var hist = new Array(256);
-            for(i = 0; i < 256; i++) hist[i] = 0;
-            for(i = 0; i < a.length; i += 4){
-              var g = 0.299 * a[i] + 0.587 * a[i + 1] + 0.114 * a[i + 2];
-              a[i] = a[i + 1] = a[i + 2] = g; hist[g | 0]++;
-            }
-            var acc = 0, lo = 0, hi = 255;
-            for(i = 0; i < 256; i++){ acc += hist[i]; if(acc >= n * 0.01){ lo = i; break; } }
-            acc = 0;
-            for(i = 255; i >= 0; i--){ acc += hist[i]; if(acc >= n * 0.01){ hi = i; break; } }
-            var range = Math.max(1, hi - lo);
-            for(i = 0; i < a.length; i += 4){
-              var v = (a[i] - lo) * 255 / range;
-              v = v < 0 ? 0 : (v > 255 ? 255 : v);
-              a[i] = a[i + 1] = a[i + 2] = v;
-            }
-            x.putImageData(d, 0, 0);
-            var normal = c.toDataURL("image/png");
-            for(i = 0; i < a.length; i += 4){ a[i] = a[i + 1] = a[i + 2] = 255 - a[i]; }
-            x.putImageData(d, 0, 0);
-            resolve({ normal: normal, inverted: c.toDataURL("image/png") });
-          };
-          img.onerror = function(){ URL.revokeObjectURL(url); reject(new Error("bad image")); };
-          img.src = url;
-        });
-      }
-
-      async function readLocally(files){
-        pmsg("Reading the label on your phone. The first time it downloads a small reading tool, so this can take a minute...");
-        try{
-          await loadOcr();
-          var texts = [];
-          for(var i = 0; i < files.length; i++){
-            var pair = await prepOcr(files[i]);
-            var best = "", bestScore = -1;
-            for(var k = 0; k < 2; k++){
-              pmsg("Reading photo " + (i + 1) + " of " + files.length + (k ? " (second pass)" : "") + "...");
-              var r = await Tesseract.recognize(k ? pair.inverted : pair.normal, "eng");
-              var tx = (r && r.data && r.data.text) || "";
-              var scr = parseLabel(tx).found.length * 100 + tx.replace(/\s/g, "").length / 10;
-              if(scr > bestScore){ bestScore = scr; best = tx; }
-            }
-            texts.push(best);
-          }
-          $("pmpOcrText").textContent = texts.join("\n---\n");
-          $("pmpOcrDebug").style.display = "block";
-          var d = parseLabel(texts.join("\n"));
-          window.__pmpScaled = d.scaled || 0;
-          if(!d.found.length){ pmsg("Couldn't find any label text. Retake the photos flat, in daylight and close up, or type the values." + (window.__pmpAiWhy ? " WHY THE AI READER FAILED: " + window.__pmpAiWhy : "")); return; }
-          setVal("pmpPIng", d.ingredients);
-          var n = d.per100;
-          setNum("pmpPSugar", n.sugar); setNum("pmpPSat", n.sat); setNum("pmpPSodium", n.sodium_mg);
-          setNum("pmpPFiber", n.fiber); setNum("pmpPProtein", n.protein);
-          if(d.supp) $("pmpPCat").value = "supp";
-          var haveName = ($("pmpPName").value || "").trim().length > 0;
-          var cat2 = $("pmpPCat").value;
-          var enough = cat2 === "food" ? (n.sugar != null && n.sat != null && n.sodium_mg != null) : !!d.ingredients;
-          if(haveName && enough){
-            $("pmpAddForm").querySelector("button[type=submit]").click();
-          } else {
-            pmsg("Found: " + d.found.join(", ") + ". Some values are missing or the name is empty. Check the form, fill the gaps, then tap Save & Score.");
-          }
-        } catch(err){
-          pmsg("Couldn't run the reading tool. Check your connection, or type the values from the pack.");
-        }
-      }
-
-      var AI_PROMPT = "You read packaged food and supplement labels from photos.\nReturn ONLY one JSON object, no other text, with these keys:\n{\n \"name\": string or null,\n \"brand\": string or null,\n \"category\": \"food\" | \"fat\" | \"supp\",\n \"ingredients\": string or null (exactly as printed, comma separated),\n \"per100\": { \"sugar\": number|null, \"sat\": number|null, \"sodium_mg\": number|null, \"fiber\": number|null, \"protein\": number|null },\n \"serving_size_g\": number|null,\n \"unclear\": [list of field names you could not read confidently]\n}\nRules:\n- Values must be per 100 g (or per 100 ml). If the label only shows per-serving values and the serving size in grams or ml is printed, convert to per 100 g. If the serving size is missing, use null.\n- sat means saturated fat in grams. If only salt is shown, sodium_mg = salt in grams x 400.\n- Never guess. If a value is blurry, cut off or missing, use null and list the field in \"unclear\".\n- category: \"fat\" for ghee, oils and butter; \"supp\" for protein powders, creatine and similar supplements; otherwise \"food\".";
-
-      async function aiRead(imgs){
-        var key = "";
-        try{ key = localStorage.getItem("pmp_gemini_key") || ""; }catch(e){}
-        if(key){
-          var parts = imgs.map(function(i){ return { inline_data: { mime_type: i.type, data: i.data } }; });
-          parts.push({ text: AI_PROMPT });
-          var model = "gemini-3.5-flash-lite";
-          try{ model = localStorage.getItem("pmp_gemini_model") || model; }catch(e){}
-          var r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
-            method: "POST",
-            headers: { "content-type": "application/json", "x-goog-api-key": key },
-            body: JSON.stringify({ contents: [{ parts: parts }], generationConfig: { responseMimeType: "application/json", temperature: 0 } })
-          });
-          if(!r.ok){
-            var em = "";
-            try{ var ej = await r.json(); em = (ej && ej.error && ej.error.message) ? ej.error.message : ""; }catch(e){}
-            var er = new Error("Gemini " + r.status + (em ? ": " + em.slice(0, 140) : ""));
-            er.status = r.status;
-            throw er;
-          }
-          var j = await r.json();
-          var cand = j.candidates && j.candidates[0];
-          var text = cand && cand.content && cand.content.parts ? cand.content.parts.map(function(p){ return p.text || ""; }).join("") : "";
-          var m = text.match(/\{[\s\S]*\}/);
-          if(!m) throw new Error("no json");
-          return JSON.parse(m[0]);
-        }
-        if(!WORKER_URL) throw new Error("no ai");
-        var res = await fetch(WORKER_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ images: imgs }) });
-        var d = await res.json();
-        if(!res.ok || d.error) throw new Error("worker " + res.status);
-        return d;
-      }
-
-      if($("pmpLabelPhotos")){
-        $("pmpLabelPhotos").addEventListener("change", async function(e){
-          var input = e.target;
-          var files = Array.prototype.slice.call(input.files || [], 0, 3);
-          if(!files.length) return;
-          pmsg("Reading the label with AI...");
-          var d = null, why = "";
-          try{
-            var imgs = await Promise.all(files.map(shrink));
-            d = await aiRead(imgs);
-          } catch(err){ d = null; why = (err && err.message) ? err.message : "error"; }
-          if(!d){
-            window.__pmpAiWhy = why;
-            pmsg("AI reading unavailable (" + why + "). Trying the phone reader...");
-            await readLocally(files);
-            input.value = "";
-            return;
-          }
-          setVal("pmpPName", d.name);
-          setVal("pmpPBrand", d.brand);
-          if(d.category === "food" || d.category === "fat" || d.category === "supp") $("pmpPCat").value = d.category;
-          setVal("pmpPIng", d.ingredients);
-          var n = d.per100 || {};
-          setNum("pmpPSugar", n.sugar); setNum("pmpPSat", n.sat); setNum("pmpPSodium", n.sodium_mg);
-          setNum("pmpPFiber", n.fiber); setNum("pmpPProtein", n.protein);
-          var un = (d.unclear && d.unclear.length) ? " Unclear: " + d.unclear.join(", ") + "." : "";
-          var haveName2 = ($("pmpPName").value || "").trim().length > 0;
-          var enough2 = $("pmpPCat").value === "food" ? (n.sugar != null && n.sat != null && n.sodium_mg != null) : !!d.ingredients;
-          if(haveName2 && enough2){ $("pmpAddForm").querySelector("button[type=submit]").click(); }
-          else { pmsg("Label read. Some values are missing or the name is empty. Check the form, fill the gaps, then tap Save & Score." + un); }
-          input.value = "";
-        });
-      }
-
-      if($("pmpKeySave")) $("pmpKeySave").addEventListener("click", function(){
-        var v = ($("pmpKeyInput").value || "").trim();
-        var mdl = ($("pmpModelInput").value || "").trim();
-        if(!v && !mdl) return;
-        try{
-          if(v) localStorage.setItem("pmp_gemini_key", v);
-          if(mdl) localStorage.setItem("pmp_gemini_model", mdl);
-        }catch(e){}
-        $("pmpKeyInput").value = "";
-        $("pmpModelInput").value = "";
-        pmsg("Saved on this phone.");
-        checkReader();
-      });
-      if($("pmpKeyClear")) $("pmpKeyClear").addEventListener("click", function(){
-        try{ localStorage.removeItem("pmp_gemini_key"); localStorage.removeItem("pmp_gemini_model"); }catch(e){}
-        pmsg("Owner key and model removed.");
-        checkReader();
-      });
-
-      if($("pmpPresetCreatine")){
-        $("pmpPresetCreatine").addEventListener("click", function(){
-          if(!$("pmpPName").value) $("pmpPName").value = "Creatine Monohydrate";
-          $("pmpPCat").value = "supp";
-          $("pmpPSugar").value = 0; $("pmpPSat").value = 0; $("pmpPSodium").value = 0; $("pmpPFiber").value = 0; $("pmpPProtein").value = 0;
-          if(!$("pmpPIng").value) $("pmpPIng").value = "100% Creatine Monohydrate";
-        });
-      }
-      if($("pmpPresetGhee")){
-        $("pmpPresetGhee").addEventListener("click", function(){
-          if(!$("pmpPName").value) $("pmpPName").value = "Pure Ghee";
-          $("pmpPCat").value = "fat";
-          $("pmpPSugar").value = 0; $("pmpPSat").value = 62; $("pmpPSodium").value = 0; $("pmpPFiber").value = 0; $("pmpPProtein").value = 0;
-          if(!$("pmpPIng").value) $("pmpPIng").value = "Milk fat (Ghee)";
-        });
-      }
-      if($("pmpAddForm")){
-        $("pmpAddForm").addEventListener("submit", function(e){
-          e.preventDefault();
-          if(!pendingCode) return;
-          var pname = ($("pmpPName").value || "").trim() || ("Product " + pendingCode);
-          var entry = {
-            name: pname,
-            brand: ($("pmpPBrand").value || "").trim(),
-            cat: $("pmpPCat").value || guessCat(pname),
-            ingredients: ($("pmpPIng").value || "").trim(),
-            per100: {
-              sugar: numOrNull("pmpPSugar"),
-              sat: numOrNull("pmpPSat"),
-              sodium: numOrNull("pmpPSodium"),
-              fiber: numOrNull("pmpPFiber"),
-              protein: numOrNull("pmpPProtein")
-            }
-          };
-          var custom = loadCustom();
-          custom[pendingCode] = entry;
-          saveCustom(custom);
-          msg("Saved " + entry.name + " for barcode " + pendingCode + "." + (window.__pmpScaled ? " The label showed per-serve values, so they were converted to per 100 g (serving " + window.__pmpScaled + " g)." : "") + " Check the values against the pack and tap Edit details to fix anything.");
-          window.__pmpScaled = 0;
-          render(Object.assign({ source: "Saved product" }, entry), pendingCode);
-        });
-      }
-      if($("pmpCancelAdd")){
-        $("pmpCancelAdd").addEventListener("click", function(){ hideAdd(); msg(""); });
-      }
-      if($("pmpScanBtn")) $("pmpScanBtn").addEventListener("click", startCam);
-      if($("pmpStopBtn")) $("pmpStopBtn").addEventListener("click", function(){ stopCam(); msg(""); });
-      if($("pmpManualForm")) $("pmpManualForm").addEventListener("submit", function(e){ e.preventDefault(); lookup($("pmpCodeInput").value); });
-      if($("pmpExport")) $("pmpExport").addEventListener("click", async function(){
-        var merged = Object.assign({}, await loadShared(), loadCustom());
-        var count = Object.keys(merged).length;
-        var text = JSON.stringify(merged, null, 2);
-        var box = $("pmpExportBox");
-        box.value = text; box.style.display = "block";
-        var copied = false;
-        try{ await navigator.clipboard.writeText(text); copied = true; }catch(e){}
-        if(!copied){ box.focus(); box.select(); }
-        pmsg((copied ? "Copied " : "Showing ") + count + " product(s). On GitHub open products.json, select all, paste this text, and commit." + (copied ? "" : " Copy the text in the box first."));
-      });
-
-      async function checkReader(){
-        var el = $("pmpReaderState");
-        if(!el) return;
-        var tag = "Page version 20. ";
-        var ok = "", mm = "gemini-3.5-flash-lite";
-        try{ ok = localStorage.getItem("pmp_gemini_key") || ""; mm = localStorage.getItem("pmp_gemini_model") || mm; }catch(e){}
-        if(ok){ el.textContent = tag + "AI reader: using your owner Gemini key (model " + mm + ")."; return; }
-        if(!WORKER_URL){ el.textContent = tag + "AI reader: off (using phone reader)."; return; }
-        try{
-          var r = await fetch(WORKER_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
-          var j = null;
-          try{ j = await r.json(); }catch(e){}
-          if(r.status === 400 && j && j.error === "No images") el.textContent = tag + "AI reader: ready.";
-          else if(r.status === 503) el.textContent = tag + "AI reader: key missing, using the weaker phone reader.";
-          else el.textContent = tag + "AI reader: not deployed (status " + r.status + "), using the weaker phone reader.";
-        } catch(e){
-          el.textContent = tag + "AI reader: unreachable, using the weaker phone reader.";
-        }
-      }
-      checkReader();
-      checkDb();
-    })();
-    </script>
-</body>
-</html>
+    /* Product Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(285px, 1fr));
+      gap: 1.25rem;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.35rem;
+      display: flex
