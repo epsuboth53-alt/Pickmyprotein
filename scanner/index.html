@@ -29,20 +29,25 @@
       <div class="section-header">
         <div>
           <h1>Protein Label & Barcode Scanner</h1>
-          <p>Look up a barcode via Open Food Facts or enter nutrition panel numbers from any tub to calculate protein density and cost per gram.</p>
+          <p>Scan a barcode with your camera, enter a barcode number to look up Open Food Facts, or enter nutrition label numbers manually.</p>
         </div>
       </div>
 
       <div class="tool-grid">
         <div class="panel">
           <div class="form-group" style="padding-bottom:16px;border-bottom:1px solid var(--border);margin-bottom:20px;">
-            <label for="barcodeInput">1. Quick Barcode Lookup (Open Food Facts)</label>
-            <div style="display:flex;gap:8px;">
-              <input id="barcodeInput" class="input" type="text" placeholder="Enter EAN/UPC barcode (e.g. 8906067023452)" />
+            <label for="barcodeInput">1. Scan or Enter Barcode (Open Food Facts)</label>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <input id="barcodeInput" class="input" type="text" placeholder="Enter barcode (e.g. 8906067023452)" style="flex:1;min-width:180px;" />
               <button id="barcodeLookupBtn" type="button" class="btn btn-secondary">Lookup</button>
+              <button id="startCameraBtn" type="button" class="btn btn-secondary">Scan Camera</button>
             </div>
-            <small id="barcodeStatus" style="display:block;color:var(--muted);margin-top:6px;">
-              Barcode lookup uses Open Food Facts data (ODbL). Or fill in the nutrition label below:
+            <div id="cameraScannerBox" style="display:none;margin-top:12px;">
+              <video id="barcodeVideo" playsinline style="width:100%;max-height:240px;border-radius:10px;background:#000;"></video>
+              <button id="stopCameraBtn" type="button" class="btn btn-secondary" style="margin-top:8px;">Stop Camera</button>
+            </div>
+            <small id="barcodeStatus" style="display:block;color:var(--muted);margin-top:8px;">
+              Uses Open Food Facts product data (ODbL). If a product isn't found, type the back-of-tub values below.
             </small>
           </div>
 
@@ -111,11 +116,7 @@
           </form>
         </div>
 
-        <div class="panel">
-          <div id="scannerResult" class="result-box">
-            Loading label audit...
-          </div>
-        </div>
+        <div id="scannerOutput" class="panel"></div>
       </div>
     </div>
   </section>
@@ -134,7 +135,7 @@
         </div>
       </div>
       <div class="disclosure">
-        As an Amazon Associate I earn from qualifying purchases. Barcode lookup data (when used) is sourced from Open Food Facts under the Open Database License (ODbL).
+        As an Amazon Associate I earn from qualifying purchases. Barcode product data (when used) is sourced from Open Food Facts under the Open Database License (ODbL).
       </div>
     </div>
   </footer>
