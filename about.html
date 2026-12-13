@@ -1,83 +1,82 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Methodology & Trust Score Rules | Pick My Protein</title>
-  <meta name="description" content="Learn how Pick My Protein evaluates Indian protein supplements using label math, cost per gram of protein, and lab testing.">
-  <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
-  <link rel="stylesheet" href="css/style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About PickMyProtein | Label Math & Supplement Comparison</title>
+  <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
   <header class="navbar">
     <div class="container nav-inner">
-      <a href="index.html" aria-label="Pick My Protein Home">
-        <img src="assets/logo.svg" alt="Pick My Protein Logo" height="40">
-      </a>
+      <a href="index.html" class="badge" style="margin:0;">PickMyProtein</a>
       <button id="mobileMenuBtn" class="mobile-menu-btn" aria-label="Toggle Menu">Menu</button>
       <nav id="navLinks" class="nav-links">
-        <a href="index.html" >Catalog</a>
-        <a href="compare.html" >Compare</a>
-        <a href="scanner.html" >Label Scanner</a>
-        <a href="calculator.html" >Intake Calculator</a>
-        <a href="about.html" class="active">Methodology</a>
-        <a href="calculator.html" class="nav-cta">Find My Protein</a>
+        <a href="index.html">Catalog</a>
+        <a href="compare.html">Compare</a>
+        <a href="scanner.html">Label Scanner</a>
+        <a href="calculator.html">Calculator</a>
+        <a href="methodology.html">Methodology</a>
+        <a href="about.html" class="active">About</a>
+        <a href="contact.html">Contact</a>
+        <a href="privacy.html">Privacy</a>
       </nav>
     </div>
   </header>
 
-  <main>
-    <section class="section">
-      <div class="container">
-        <div class="section-header">
-          <div>
-            <h1>Our Label Math & Trust Score Methodology</h1>
-            <p>How Pick My Protein audits Indian supplements without brand sponsorships or paid placements.</p>
-          </div>
-        </div>
-
-        <div class="tool-grid">
-          <div class="panel">
-            <h3>1. True Protein Purity (%)</h3>
-            <p style="color:var(--muted);">Many brands advertise "25g protein" while quietly inflating the scoop size from 30g to 38g with maltodextrin, cocoa solids, and thickeners. We divide actual protein per scoop by total serving weight so you see exact protein concentration.</p>
-
-            <h3>2. Normalized Cost per Gram of Protein (₹)</h3>
-            <p style="color:var(--muted);">Imported tubs frequently sell 907g (2 lbs) while Indian brands sell 1000g (1 kg). We compute total pure protein inside the entire container and divide the selling price by total pure grams.</p>
-          </div>
-
-          <div class="panel">
-            <h3>3. Trust Score (0 – 100)</h3>
-            <ul class="verdict-list">
-              <li><strong>Third-Party Lab Testing (+20 pts):</strong> Verified batch testing by Eurofins, Trustified, Informed Choice, or Cologne List.</li>
-              <li><strong>Heavy Metal & Contaminant Clearance (+10 pts):</strong> Screened for lead, arsenic, mercury, and cadmium.</li>
-              <li><strong>Amino-Spiking Protection (+10 pts):</strong> Full amino acid profile disclosure preventing cheap glycine/taurine nitrogen inflation.</li>
-              <li><strong>Protein Concentration & Zero Added Sugar (+10 pts):</strong> Rewards ≥75% protein density and zero added table sugar.</li>
-            </ul>
-          </div>
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="badge">About the Project</span>
+          <h1>Why PickMyProtein Exists</h1>
+          <p>Evaluating protein supplements by actual protein per scoop and cost per gram of protein—not front-of-tub marketing.</p>
         </div>
       </div>
-    </section>
-  </main>
+
+      <div class="tool-grid">
+        <div class="panel">
+          <h2>How We Evaluate Supplements</h2>
+          <p style="color:var(--muted);">
+            Marketing claims on supplement tubs often highlight big scoop sizes, flashy front-label callouts, or bundle discounts while obscuring how much actual protein you get per rupee spent.
+          </p>
+          <ul class="verdict-list">
+            <li><strong>Protein Density (%):</strong> Compares declared protein grams against actual scoop weight in grams.</li>
+            <li><strong>Estimated Cost per Gram:</strong> Divides tub price by total protein grams across the entire tub so different tub weights and scoop sizes can be compared on equal footing.</li>
+            <li><strong>Label Transparency Score:</strong> Scores published nutrition disclosure, macro consistency, added sugar, and ingredient clarity on a 0–100 scale.</li>
+          </ul>
+        </div>
+
+        <div class="panel">
+          <h2>Independence & Data Sources</h2>
+          <p style="color:var(--muted);">
+            PickMyProtein is an independent comparison and label-math tool built for buyers who read nutrition labels and check ingredient lists carefully.
+          </p>
+          <ul class="verdict-list">
+            <li><strong>Published Nutrition Panels:</strong> Calculations use nutrition facts and pricing data entered or cataloged from published labels and listings.</li>
+            <li><strong>Open Food Facts Attribution:</strong> When barcode lookup returns product or nutrition data from Open Food Facts, that data is made available under the Open Database License (ODbL).</li>
+            <li><strong>Affiliate Funding:</strong> Outbound retailer links may use an Amazon Associate tag to help support hosting and ongoing tool updates at no extra cost to you.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <footer class="footer">
     <div class="container">
       <div class="footer-grid">
         <div>
-          <img src="assets/logo.svg" alt="Pick My Protein" height="36">
-          <p style="max-width:46ch;margin-top:10px;">Independent Indian protein supplement comparison powered by transparent nutrition label math, true cost-per-gram rankings, and third-party lab verification.</p>
+          <strong>PickMyProtein</strong> — Label math and comparison tools for protein supplements.
         </div>
         <div>
-          <strong style="color:var(--text);display:block;margin-bottom:8px;">Tools</strong>
-          <div style="display:flex;flex-direction:column;gap:6px;">
-            <a href="index.html">Protein Catalog</a>
-            <a href="compare.html">Side-by-Side Compare</a>
-            <a href="scanner.html">Nutrition Label Scanner</a>
-            <a href="calculator.html">Daily Protein Calculator</a>
-          </div>
+          <a href="index.html">Catalog</a> ·
+          <a href="contact.html">Contact</a> ·
+          <a href="privacy.html">Privacy</a> ·
+          <a href="methodology.html">Methodology</a>
         </div>
       </div>
       <div class="disclosure">
-        <strong>Affiliate & Independence Disclosure:</strong> Pick My Protein participates in the Amazon Associates Program. When you buy through links on our site, we may earn an affiliate commission at zero extra cost to you. Rankings are calculated strictly from nutrition labels and third-party lab results—brands cannot pay to alter scores.
+        As an Amazon Associate I earn from qualifying purchases. Prices and nutrition panels can change; verify current packaging and retailer prices before purchasing.
       </div>
     </div>
   </footer>
