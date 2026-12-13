@@ -24,102 +24,104 @@
     </div>
   </header>
 
-  <section class="section">
-    <div class="container">
-      <div class="section-header">
-        <div>
-          <h1>Protein Label & Barcode Scanner</h1>
-          <p>Scan a barcode with your camera, enter a barcode number to look up Open Food Facts, or enter nutrition label numbers manually.</p>
-        </div>
-      </div>
-
-      <div class="tool-grid">
-        <div class="panel">
-          <div class="form-group" style="padding-bottom:16px;border-bottom:1px solid var(--border);margin-bottom:20px;">
-            <label for="barcodeInput">1. Scan or Enter Barcode (Open Food Facts)</label>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <input id="barcodeInput" class="input" type="text" placeholder="Enter barcode (e.g. 8906067023452)" style="flex:1;min-width:180px;" />
-              <button id="barcodeLookupBtn" type="button" class="btn btn-secondary">Lookup</button>
-              <button id="startCameraBtn" type="button" class="btn btn-secondary">Scan Camera</button>
-            </div>
-            <div id="cameraScannerBox" style="display:none;margin-top:12px;">
-              <video id="barcodeVideo" playsinline style="width:100%;max-height:240px;border-radius:10px;background:#000;"></video>
-              <button id="stopCameraBtn" type="button" class="btn btn-secondary" style="margin-top:8px;">Stop Camera</button>
-            </div>
-            <small id="barcodeStatus" style="display:block;color:var(--muted);margin-top:8px;">
-              Uses Open Food Facts product data (ODbL). If a product isn't found, type the back-of-tub values below.
-            </small>
+  <main>
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h1>Protein Label & Barcode Scanner</h1>
+            <p>Scan a barcode with your camera, enter a barcode number to look up Open Food Facts, or enter nutrition label numbers manually.</p>
           </div>
+        </div>
 
-          <form id="scannerForm">
-            <div class="form-group">
-              <label for="scanName">Supplement Name</label>
-              <input id="scanName" class="input" type="text" value="Sample Whey Concentrate 1kg" />
+        <div class="tool-grid">
+          <div class="panel">
+            <div class="form-group" style="padding-bottom:16px;border-bottom:1px solid var(--border);margin-bottom:20px;">
+              <label for="barcodeInput">1. Scan or Enter Barcode (Open Food Facts)</label>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <input id="barcodeInput" class="input" type="text" placeholder="Enter barcode (e.g. 8906067023452)" style="flex:1;min-width:180px;" />
+                <button id="barcodeLookupBtn" type="button" class="btn btn-secondary">Lookup</button>
+                <button id="startCameraBtn" type="button" class="btn btn-secondary">Scan Camera</button>
+              </div>
+              <div id="cameraScannerBox" style="display:none;margin-top:12px;">
+                <video id="barcodeVideo" playsinline style="width:100%;max-height:240px;border-radius:10px;background:#000;"></video>
+                <button id="stopCameraBtn" type="button" class="btn btn-secondary" style="margin-top:8px;">Stop Camera</button>
+              </div>
+              <small id="barcodeStatus" style="display:block;color:var(--muted);margin-top:8px;">
+                Uses Open Food Facts product data (ODbL). If a product isn't found, type the back-of-tub values below.
+              </small>
             </div>
 
-            <div class="form-row">
+            <form id="scannerForm">
               <div class="form-group">
-                <label for="scanPrice">Tub Price (₹)</label>
-                <input id="scanPrice" class="input" type="number" value="2299" min="0" step="1" />
+                <label for="scanName">Supplement Name</label>
+                <input id="scanName" class="input" type="text" value="Sample Whey Concentrate 1kg" />
               </div>
-              <div class="form-group">
-                <label for="scanWeight">Net Weight (g)</label>
-                <input id="scanWeight" class="input" type="number" value="1000" min="1" step="1" />
-              </div>
-            </div>
 
-            <div class="form-row">
-              <div class="form-group">
-                <label for="scanScoop">Serving / Scoop Size (g)</label>
-                <input id="scanScoop" class="input" type="number" value="33" min="1" step="0.1" />
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="scanPrice">Tub Price (₹)</label>
+                  <input id="scanPrice" class="input" type="number" value="2299" min="0" step="1" />
+                </div>
+                <div class="form-group">
+                  <label for="scanWeight">Net Weight (g)</label>
+                  <input id="scanWeight" class="input" type="number" value="1000" min="1" step="1" />
+                </div>
               </div>
-              <div class="form-group">
-                <label for="scanProtein">Protein per Scoop (g)</label>
-                <input id="scanProtein" class="input" type="number" value="24" min="0" step="0.1" />
-              </div>
-            </div>
 
-            <div class="form-row">
-              <div class="form-group">
-                <label for="scanCarbs">Carbs per Scoop (g)</label>
-                <input id="scanCarbs" class="input" type="number" value="4.2" min="0" step="0.1" />
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="scanScoop">Serving / Scoop Size (g)</label>
+                  <input id="scanScoop" class="input" type="number" value="33" min="1" step="0.1" />
+                </div>
+                <div class="form-group">
+                  <label for="scanProtein">Protein per Scoop (g)</label>
+                  <input id="scanProtein" class="input" type="number" value="24" min="0" step="0.1" />
+                </div>
               </div>
-              <div class="form-group">
-                <label for="scanFat">Fat per Scoop (g)</label>
-                <input id="scanFat" class="input" type="number" value="1.8" min="0" step="0.1" />
-              </div>
-            </div>
 
-            <div class="form-row">
-              <div class="form-group">
-                <label for="scanSugar">Added Sugar per Scoop (g)</label>
-                <input id="scanSugar" class="input" type="number" value="0" min="0" step="0.1" />
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="scanCarbs">Carbs per Scoop (g)</label>
+                  <input id="scanCarbs" class="input" type="number" value="4.2" min="0" step="0.1" />
+                </div>
+                <div class="form-group">
+                  <label for="scanFat">Fat per Scoop (g)</label>
+                  <input id="scanFat" class="input" type="number" value="1.8" min="0" step="0.1" />
+                </div>
               </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="scanSugar">Added Sugar per Scoop (g)</label>
+                  <input id="scanSugar" class="input" type="number" value="0" min="0" step="0.1" />
+                </div>
+                <div class="form-group">
+                  <label for="scanLab">Batch COA / Lab Report Published?</label>
+                  <select id="scanLab">
+                    <option value="yes">Yes — Batch COA Available</option>
+                    <option value="no">No / Not Published</option>
+                  </select>
+                </div>
+              </div>
+
               <div class="form-group">
-                <label for="scanLab">Batch COA / Lab Report Published?</label>
-                <select id="scanLab">
-                  <option value="yes">Yes — Batch COA Available</option>
-                  <option value="no">No / Not Published</option>
+                <label for="scanAmino">Amino Acid Profile Disclosed?</label>
+                <select id="scanAmino">
+                  <option value="yes">Yes — Full Amino Profile Disclosed</option>
+                  <option value="no">No — Proprietary Blend / Undisclosed</option>
                 </select>
               </div>
-            </div>
 
-            <div class="form-group">
-              <label for="scanAmino">Amino Acid Profile Disclosed?</label>
-              <select id="scanAmino">
-                <option value="yes">Yes — Full Amino Profile Disclosed</option>
-                <option value="no">No — Proprietary Blend / Undisclosed</option>
-              </select>
-            </div>
+              <button type="submit" class="btn btn-primary" style="width:100%;">Run Label Audit</button>
+            </form>
+          </div>
 
-            <button type="submit" class="btn btn-primary" style="width:100%;">Run Label Audit</button>
-          </form>
+          <div id="scannerOutput" class="panel"></div>
         </div>
-
-        <div id="scannerOutput" class="panel"></div>
       </div>
-    </div>
-  </section>
+    </section>
+  </main>
 
   <footer class="footer">
     <div class="container">
