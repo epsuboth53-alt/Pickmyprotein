@@ -6,11 +6,11 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   const form = document.getElementById('scannerForm');
-  const output = document.getElementById('scannerResult');
+  const output = document.getElementById('scannerOutput') || document.getElementById('scannerResult');
   const barcodeInput = document.getElementById('barcodeInput');
   const barcodeBtn = document.getElementById('barcodeLookupBtn');
   const barcodeStatus = document.getElementById('barcodeStatus');
-  if (!form || !output) return;
+  if (!form || !output || !window.TrustScoreEngine) return;
 
   function evaluateLabel() {
     const brandName = document.getElementById('scanName')?.value.trim() || 'Custom Protein Tub';
@@ -21,8 +21,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const carbs = Number(document.getElementById('scanCarbs')?.value) || 0;
     const fat = Number(document.getElementById('scanFat')?.value) || 0;
     const addedSugar = Number(document.getElementById('scanSugar')?.value) || 0;
-    const labTested = document.getElementById('scanLab')?.value === 'yes';
-    const aminoDisclosed = document.getElementById('scanAmino')?.value === 'yes';
+    const labVal = (document.getElementById('scanLab')?.value || '').toLowerCase();
+    const labTested = labVal === 'yes' || labVal === 'true' || labVal.startsWith('yes');
+    const aminoVal = (document.getElementById('scanAmino')?.value || '').toLowerCase();
+    const aminoDisclosed = aminoVal === 'yes' || aminoVal === 'true' || aminoVal.startsWith('yes');
 
     const metrics = window.TrustScoreEngine.computeMetrics({
       name: brandName,
@@ -43,29 +45,31 @@ document.addEventListener('DOMContentLoaded', () => {
       metrics.trustScore >= 85 ? 'var(--green)' : metrics.trustScore >= 70 ? 'var(--amber)' : 'var(--red)';
 
     output.innerHTML = `
-      <span class="pill">Audit Complete • ${brandName}</span>
-      <div class="score-ring" style="color:${verdictColor};">${metrics.trustScore} / 100</div>
-      <div class="math-grid" style="margin:16px 0;">
-        <div class="math-item">
-          <span>Protein Density</span>
-          <strong>${metrics.proteinPct}%</strong>
+      <div class="result-box">
+        <span class="pill">Audit Complete • ${brandName}</span>
+        <div class="score-ring" style="color:${verdictColor};">${metrics.trustScore} / 100</div>
+        <div class="math-grid" style="margin:16px 0;">
+          <div class="math-item">
+            <span>Protein Density</span>
+            <strong>${metrics.proteinPct}%</strong>
+          </div>
+          <div class="math-item">
+            <span>Est. Cost / g</span>
+            <strong>₹${metrics.costPerGramProtein}</strong>
+          </div>
+          <div class="math-item">
+            <span>Protein / Tub</span>
+            <strong>${metrics.totalProteinTub}g</strong>
+          </div>
         </div>
-        <div class="math-item">
-          <span>Est. Cost / g</span>
-          <strong>₹${metrics.costPerGramProtein}</strong>
-        </div>
-        <div class="math-item">
-          <span>Protein / Tub</span>
-          <strong>${metrics.totalProteinTub}g</strong>
-        </div>
+        <h4 style="margin-bottom:8px;">Label Audit Notes</h4>
+        <ul class="verdict-list">
+          ${metrics.auditNotes.map((n) => `<li>${n}</li>`).join('')}
+        </ul>
+        <p style="color:var(--muted);font-size:0.8rem;margin-top:12px;">
+          Barcode data (when used) is sourced from Open Food Facts under the Open Database License (ODbL).
+        </p>
       </div>
-      <h4 style="margin-bottom:8px;">Label Audit Notes</h4>
-      <ul class="verdict-list">
-        ${metrics.auditNotes.map((n) => `<li>${n}</li>`).join('')}
-      </ul>
-      <p style="color:var(--muted);font-size:0.8rem;margin-top:12px;">
-        Barcode data (when used) is sourced from Open Food Facts under the ODbL license.
-      </p>
     `;
   }
 
