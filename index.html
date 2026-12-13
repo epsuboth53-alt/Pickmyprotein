@@ -1,3 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pick My Protein — Compare Indian Protein Powders by Label</title>
+<meta name="description" content="Compare Indian protein powders by label protein yield, ingredients, and price per gram of protein. Includes a side-by-side comparator, daily intake calculator, and barcode/label scanner.">
+<style>
+:root{
+  --primary:#f36c21; --primary-hover:#d95a14;
+  --bg-dark:#0f172a; --surface:#1e293b; --surface-2:#162032; --border:#334155;
+  --text:#f8fafc; --muted:#94a3b8; --nav-text:#cbd5e1;
+  --good:#4ade80; --ok:#fbbf24; --poor:#f87171; --sky:#38bdf8;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg-dark);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.55;-webkit-text-size-adjust:100%;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+a{color:var(--primary)}
+img{max-width:100%}
+.container{max-width:1120px;margin:0 auto;padding:0 18px}
+.skip{position:absolute;left:-999px}
+.skip:focus{left:8px;top:8px;background:#fff;color:#000;padding:8px 12px;border-radius:6px;z-index:100}
+
+/* header */
+.site-header{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;background:rgba(15,23,42,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--surface)}
+.header-inner{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 18px;max-width:1120px;margin:0 auto}
+.brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--text)}
+.brand svg{flex:none}
+.brand-text{font-weight:800;font-size:1.25rem;letter-spacing:-.02em;line-height:1}
+.brand-text b{color:var(--primary);font-weight:800}
+.nav-btn{display:none;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px 14px;font-weight:600;cursor:pointer;font-family:inherit}
+.main-nav{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.main-nav a{color:var(--nav-text);text-decoration:none;font-size:.95rem;font-weight:600;padding:8px 12px;border-radius:8px}
+.main-nav a:hover{background:var(--surface);color:var(--text)}
+.main-nav a[aria-current="page"]{color:var(--primary);background:rgba(243,108,33,.1)}
+@media (max-width:760px){
+  .nav-btn{display:inline-block}
+  .main-nav{display:none;position:absolute;left:0;right:0;top:100%;background:var(--bg-dark);border-bottom:1px solid var(--border);flex-direction:column;align-items:stretch;padding:8px 18px 14px}
+  .main-nav.open{display:flex}
+}
+
+/* hero */
+.hero{text-align:center;padding:48px 0 28px;max-width:820px;margin:0 auto}
+.eyebrow{display:inline-block;font-size:.8rem;font-weight:700;color:var(--primary);background:rgba(243,108,33,.12);border:1px solid rgba(243,108,33,.35);border-radius:999px;padding:4px 12px;margin-bottom:14px}
+.hero h1{font-size:clamp(1.9rem,5vw,2.9rem);line-height:1.15;margin:0 0 14px;letter-spacing:-.02em}
+.hero p{color:var(--muted);font-size:1.08rem;margin:0 auto 22px;max-width:660px}
+.btn{display:inline-block;background:var(--primary);color:#fff;border:0;border-radius:10px;padding:11px 20px;font-weight:700;font-size:.95rem;text-decoration:none;cursor:pointer;font-family:inherit}
+.btn:hover{background:var(--primary-hover)}
+.btn-ghost{background:transparent;border:1px solid var(--border);color:var(--text)}
+.btn-ghost:hover{background:var(--surface)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.btn-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin:8px 0 32px}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;text-align:center}
+.stat strong{display:block;font-size:1.5rem;color:var(--primary)}
+.stat span{color:var(--muted);font-size:.85rem}
+
+/* notices */
+.notice{border:1px solid rgba(251,191,36,.4);background:rgba(251,191,36,.08);color:#fde68a;border-radius:12px;padding:12px 16px;font-size:.9rem;margin:0 0 22px}
+.error{border:1px solid rgba(248,113,113,.45);background:rgba(248,113,113,.1);color:#fecaca;border-radius:12px;padding:14px 16px;font-size:.95rem}
+
+/* filters */
+.toolbar{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:10px;margin:14px 0 8px}
+@media (max-width:820px){.toolbar{grid-template-columns:1fr 1fr}.toolbar .search{grid-column:1/-1}}
+input,select,textarea{font-family:inherit;font-size:.95rem;color:var(--text);background:var(--bg-dark);border:1px solid var(--border);border-radius:10px;padding:10px 12px;width:100%}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+label{display:block;font-size:.88rem;color:var(--nav-text)}
+label input,label select{margin-top:5px}
+.count{color:var(--muted);font-size:.82rem;font-weight:600;margin:6px 0 14px}
+
+/* cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:18px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px;display:flex;flex-direction:column;justify-content:space-between}
+.card-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:.7rem;font-weight:700;border-radius:999px;padding:3px 10px;background:rgba(243,108,33,.14);color:var(--primary)}
+.tag.good{background:rgba(74,222,128,.14);color:var(--good)}
+.tag.warn{background:rgba(251,191,36,.14);color:var(--ok)}
+.ring{flex:none;width:54px;height:54px;border-radius:50%;border:4px solid currentColor;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.05rem}
+.ring.good{color:var(--good)}.ring.ok{color:var(--ok)}.ring.poor{color:var(--poor)}
+.brand-name{color:var(--muted);font-size:.82rem;margin:10px 0 0}
+.card h3{margin:2px 0 12px;font-size:1.05rem;line-height:1.3}
+.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:var(--bg-dark);border-radius:12px;padding:10px;text-align:center;margin-bottom:12px}
+.facts span{display:block;font-size:.66rem;color:var(--muted)}
+.facts strong{font-size:.88rem}
+.facts .y{color:var(--good)}
+.ing{border-left:2px solid var(--sky);background:rgba(15,23,42,.7);border-radius:0 10px 10px 0;padding:8px 10px;font-size:.78rem;color:var(--nav-text);margin-bottom:12px}
+.ing b{color:var(--sky)}
+.pricebox{background:var(--bg-dark);border:1px dashed var(--border);border-radius:12px;padding:10px;margin-bottom:12px;font-size:.82rem}
+.pricebox label{font-size:.78rem}
+.pricebox .val{margin-top:6px;color:var(--nav-text)}
+.pricebox .val strong{color:var(--good)}
+details.parts{margin-bottom:12px;font-size:.8rem;color:var(--nav-text)}
+details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
+.parts table{width:100%;border-collapse:collapse;margin-top:6px}
+.parts td{padding:4px 0;border-bottom:1px solid var(--border);vertical-align:top}
+.parts td:last-child{text-align:right;font-weight:700;white-space:nowrap}
+.status{font-size:.74rem;color:var(--muted);background:var(--bg-dark);border:1px solid var(--border);border-radius:10px;padding:8px 10px;margin-bottom:12px}
+.status em{color:var(--ok);font-style:normal;display:block;margin-top:4px}
+.card-actions{display:flex;gap:8px;align-items:center}
+.card-actions .btn{flex:1;text-align:center;padding:10px 12px}
+.cmp-btn{flex:none;background:var(--bg-dark);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-weight:700;font-size:.85rem;cursor:pointer;font-family:inherit}
+.cmp-btn[aria-pressed="true"]{background:var(--primary);border-color:var(--primary);color:#fff}
+.fine{font-size:.7rem;color:var(--muted);text-align:center;margin:6px 0 0}
+
+/* compare bar */
+.cmp-bar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(94%,640px);background:rgba(30,41,59,.97);border:1px solid var(--primary);border-radius:16px;padding:10px 14px;display:none;align-items:center;justify-content:space-between;gap:10px;z-index:40;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.cmp-bar.show{display:flex}
+.cmp-bar .names{font-size:.82rem;color:var(--nav-text)}
+
+/* generic sections */
+.section{margin:0 0 36px}
+.section h2{font-size:1.5rem;margin:0 0 6px}
+.section .sub{color:var(--muted);margin:0 0 16px;font-size:.95rem}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.result{background:var(--bg-dark);border-radius:12px;padding:14px;margin-top:14px;color:var(--nav-text)}
+.result strong{color:var(--text)}
+.big{font-size:1.5rem;color:var(--primary);font-weight:800}
+.flags{margin:8px 0 0;padding-left:18px}
+.page-title{font-size:clamp(1.7rem,4vw,2.3rem);margin:34px 0 8px;letter-spacing:-.02em}
+.lead{color:var(--muted);font-size:1.05rem;max-width:720px;margin:0 0 26px}
+
+/* compare table */
+.table-wrap{overflow-x:auto}
+.cmp-table{width:100%;border-collapse:collapse;min-width:520px}
+.cmp-table th,.cmp-table td{padding:10px 10px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top;font-size:.9rem}
+.cmp-table th{color:var(--muted);font-weight:600;width:28%}
+.cmp-table td small{color:var(--muted)}
+
+/* prose */
+.prose{max-width:760px}
+.prose h2{margin:34px 0 8px;font-size:1.35rem}
+.prose h3{margin:20px 0 6px;font-size:1.05rem}
+.prose p,.prose li{color:var(--nav-text)}
+.prose ul{padding-left:20px}
+.prose code{background:var(--surface);padding:2px 6px;border-radius:6px}
+
+/* footer */
+.site-footer{border-top:1px solid var(--surface);margin-top:48px;padding:28px 0 90px;color:var(--muted);font-size:.84rem}
+.site-footer a{color:var(--nav-text)}
+.footer-links{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0 0 12px}
+.site-footer p{margin:6px 0;max-width:760px}
+
+/* barcode scanner tool */
+#pmp-scanner-wrap{max-width:640px;margin:24px auto 48px;padding:0 16px;color:var(--text)}
+#pmp-scanner-wrap .pmp-box{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px}
+#pmp-scanner-wrap h2{margin:0 0 6px;font-size:22px;color:var(--text)}
+#pmp-scanner-wrap .pmp-lead{margin:0 0 16px;color:var(--muted);font-size:14px;line-height:1.5}
+#pmp-scanner-wrap .pmp-top-actions{display:flex;gap:10px;flex-wrap:wrap}
+#pmp-scanner-wrap .pmp-scan-btn{flex:1 1 200px;padding:14px 18px;border:0;border-radius:10px;background:var(--primary);color:#fff;font-size:16px;font-weight:700;cursor:pointer}
+#pmp-scanner-wrap .pmp-scan-btn:hover{background:var(--primary-hover)}
+#pmp-scanner-wrap .pmp-btn-dark{padding:12px 16px;border-radius:10px;border:1px solid var(--border);background:var(--bg-dark);color:var(--text);font-size:14px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+#pmp-scanner-wrap .pmp-cam{display:none;margin-top:12px;position:relative}
+#pmp-scanner-wrap .pmp-cam video{width:100%;border-radius:10px;background:#000;aspect-ratio:4/3;object-fit:cover}
+#pmp-scanner-wrap .pmp-guide{position:absolute;inset:30% 12%;border:3px solid var(--primary);border-radius:8px;pointer-events:none}
+#pmp-scanner-wrap .pmp-manual{display:flex;gap:8px;margin-top:12px}
+#pmp-scanner-wrap input,#pmp-scanner-wrap select,#pmp-scanner-wrap textarea{flex:1;min-width:0;padding:11px 12px;border-radius:8px;border:1px solid var(--border);background:var(--bg-dark);color:var(--text);font-size:15px;font-family:inherit}
+#pmp-scanner-wrap .pmp-chip{padding:6px 12px;border-radius:999px;border:1px solid var(--border);background:var(--bg-dark);color:var(--nav-text);font-size:13px;cursor:pointer}
+#pmp-scanner-wrap .pmp-chip:hover{border-color:var(--primary);color:var(--text)}
+#pmp-scanner-wrap .pmp-msg{margin:10px 0 0;color:var(--muted);font-size:14px;min-height:1.4em}
+#pmp-scanner-wrap .pmp-add-wrap{display:none;margin-top:14px;padding:14px;border-radius:10px;border:1px solid var(--border);background:var(--bg-dark)}
+#pmp-scanner-wrap .pmp-add-wrap h3{margin:0 0 6px;font-size:16px;color:var(--text)}
+#pmp-scanner-wrap .pmp-add-form{display:grid;gap:10px;margin-top:10px}
+#pmp-scanner-wrap .pmp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#pmp-scanner-wrap .pmp-span2{grid-column:1/-1}
+#pmp-scanner-wrap .pmp-card{background:var(--bg-dark);border:1px solid var(--border);border-radius:12px;padding:16px;margin-top:16px}
+#pmp-scanner-wrap .pmp-top{display:flex;gap:14px;align-items:center}
+#pmp-scanner-wrap .pmp-score{flex:none;width:68px;height:68px;border-radius:50%;border:5px solid currentColor;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700}
+#pmp-scanner-wrap .good{color:var(--good)}
+#pmp-scanner-wrap .ok{color:var(--ok)}
+#pmp-scanner-wrap .poor{color:var(--poor)}
+#pmp-scanner-wrap table{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+#pmp-scanner-wrap td{padding:6px 0;border-bottom:1px solid var(--surface)}
+#pmp-scanner-wrap td:last-child{text-align:right;font-weight:700}
+#pmp-scanner-wrap .pos{color:var(--good)}
+#pmp-scanner-wrap .neg{color:var(--poor)}
+#pmp-scanner-wrap .pmp-note{font-size:12px;color:var(--muted);margin:12px 0 0}
+#pmp-scanner-wrap .pmp-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#pmp-scanner-wrap .pmp-link{padding:8px 14px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);text-decoration:none;font-size:14px}
+#pmp-scanner-wrap .pmp-link:hover{border-color:var(--primary)}
+
+.page{display:none}.page.active{display:block}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="#home" aria-label="Pick My Protein home">
+      <svg viewBox="0 0 64 64" width="36" height="36" aria-hidden="true">
+        <rect width="64" height="64" rx="15" fill="#f36c21"/>
+        <path d="M24 17V49" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
+        <path d="M24 17H37a10.5 10.5 0 0 1 0 21H24" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M31.5 28l3.3 3.3 5.2-5.7" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span class="brand-text">Pick My <b>Protein</b></span>
+    </a>
+    <button type="button" class="nav-btn" id="navBtn" aria-expanded="false" aria-controls="mainNav">Menu</button>
+    <nav class="main-nav" id="mainNav" aria-label="Primary">
+      <a href="#home">Catalog</a>
+      <a href="#compare">Compare</a>
+      <a href="#scanner">Label Scanner</a>
+      <a href="#calculator">Intake Calculator</a>
+      <a href="#about">About &amp; Methodology</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="container">
+  <section class="page" id="page-home">
+    <section class="hero">
+      <span class="eyebrow">Independent. Label-based. No paid rankings.</span>
+      <h1>Compare Indian protein powders by what is on the label</h1>
+      <p>See how much of each scoop is really protein, what the ingredient list adds, and what you pay per gram of protein at today's shop price.</p>
+      <div class="btn-row">
+        <a class="btn" href="#home/catalog">Browse the catalogue</a>
+        <a class="btn btn-ghost" href="#scanner">Check any label</a>
+      </div>
+    </section>
+
+    <section class="stats" aria-label="Catalogue facts">
+      <div class="stat"><strong id="statCount">-</strong><span>Products compared</span></div>
+      <div class="stat"><strong id="statYield">-</strong><span>Protein yield per scoop, lowest to highest</span></div>
+      <div class="stat"><strong>0</strong><span>Paid rankings. Brands cannot buy a score.</span></div>
+    </section>
+
+    <div class="notice"><strong>Draft figures.</strong> Product figures come from a working draft and should be verified against the pack in your hand. No shop prices are stored—type the price you see to calculate protein per ₹100 and cost per 25 g of protein.</div>
+
+    <section id="catalog" class="section" aria-label="Protein catalogue">
+      <h2>Protein catalogue</h2>
+      <p class="sub">Ranked by what the label says. The score is out of 100 and explained on each card.</p>
+      <div class="toolbar">
+        <input id="fSearch" class="search" type="search" placeholder="Search brand, product or ingredient" aria-label="Search">
+        <select id="fCategory" aria-label="Category">
+          <option value="All">All types</option>
+          <option>Whey Concentrate</option>
+          <option>Whey Isolate</option>
+          <option>Unflavoured</option>
+          <option>Plant Protein</option>
+          <option>Mass Gainer</option>
+        </select>
+        <select id="fGoal" aria-label="Filter">
+          <option value="All">No filter</option>
+          <option value="nosweet">No artificial sweetener</option>
+          <option value="yield80">Yield 80% or more</option>
+          <option value="plant">Plant-based</option>
+        </select>
+        <select id="fSort" aria-label="Sort by">
+          <option value="yield">Sort: highest protein yield</option>
+          <option value="score">Sort: highest score</option>
+          <option value="value">Sort: best value (needs your price)</option>
+          <option value="name">Sort: A to Z</option>
+        </select>
+      </div>
+      <p class="count" id="catalogCount" aria-live="polite">Loading products...</p>
+      <div class="grid" id="catalogGrid"></div>
+    </section>
+
+    <div class="cmp-bar" id="cmpBar" role="region" aria-label="Compare selection">
+      <div class="names" id="cmpNames"></div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button type="button" class="btn btn-ghost" id="cmpClear" style="padding:8px 12px">Clear</button>
+        <a class="btn" id="cmpGo" href="#compare" style="padding:8px 16px">Compare</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="page" id="page-compare">
+    <h1 class="page-title">Compare protein powders</h1>
+    <p class="lead">Pick two or three products. Type today's shop price to see which gives more protein for your money.</p>
+    <div class="panel">
+      <div class="form-grid">
+        <label>First product<select id="sel0"></select></label>
+        <label>Second product<select id="sel1"></select></label>
+        <label>Third product (optional)<select id="sel2"></select></label>
+      </div>
+    </div>
+    <div id="cmpTable" class="section" style="margin-top:22px" aria-live="polite"><p class="lead">Loading products...</p></div>
+  </section>
+
+  <section class="page" id="page-scanner">
+    <h1 class="page-title">Label scanner</h1>
+    <p class="lead">Two tools. The first turns the numbers on a protein tub into protein yield and cost. The second checks packaged food barcodes or manual label entries.</p>
+
+    <section class="section" aria-label="Tub label math">
+      <h2>1. Protein tub label math</h2>
+      <p class="sub">Type the numbers from the back of the tub. Nothing is stored.</p>
+      <div class="panel">
+        <form id="tmForm">
+          <div class="form-grid">
+            <label>Product name<input id="tmName" type="text" placeholder="Optional"></label>
+            <label>Tub price today (₹)<input id="tmPrice" type="number" min="1" inputmode="numeric" required></label>
+            <label>Net weight (g)<input id="tmNet" type="number" min="1" inputmode="numeric" placeholder="e.g. 1000" required></label>
+            <label>Scoop size (g)<input id="tmScoop" type="number" min="1" step="any" inputmode="decimal" required></label>
+            <label>Protein per scoop (g)<input id="tmProtein" type="number" min="0" step="any" inputmode="decimal" required></label>
+            <label>Added sugar per scoop (g)<input id="tmSugar" type="number" min="0" step="any" inputmode="decimal" placeholder="Optional"></label>
+          </div>
+          <p style="margin:14px 0 0"><button class="btn" type="submit">Work it out</button></p>
+        </form>
+        <div class="result" id="tmOut" aria-live="polite">Fill in the form to see protein yield and cost per gram.</div>
+      </div>
+    </section>
+
+    <section class="section" aria-label="Barcode scanner">
+      <h2>2. Packaged food barcode checker</h2>
+      <p class="sub">Type a barcode to check a saved product or add label values manually on your device.</p>
+      <div class="notice"><strong>Offline / browser mode.</strong> Uses built-in sample barcodes (such as <code>8904525400265</code> or <code>8906067021618</code>) and any products you add locally in this browser.</div>
+      <section id="pmp-scanner-wrap" aria-label="Barcode and label scanner">
+        <div class="pmp-box">
+          <h2>Barcode &amp; Label Checker</h2>
+          <p class="pmp-lead">Enter a barcode number below to check nutrition and ingredients, or add a product from its label.</p>
+
+          <form id="pmpManualForm" class="pmp-manual">
+            <input type="text" id="pmpCodeInput" inputmode="numeric" pattern="[0-9]*" placeholder="Type the barcode number" aria-label="Barcode number">
+            <button type="submit" class="pmp-btn-dark">Check</button>
+          </form>
+
+          <p id="pmpMsg" class="pmp-msg" role="status" aria-live="polite"></p>
+
+          <div id="pmpAddWrap" class="pmp-add-wrap">
+            <h3>Add product for barcode <span id="pmpAddCodeLabel"></span></h3>
+            <p class="pmp-lead" style="margin-bottom:8px;">Not in the local list. Enter per-100g label values or fill a preset (saved in this browser).</p>
+            <div class="pmp-top-actions">
+              <button type="button" id="pmpPresetCreatine" class="pmp-chip">Fill Creatine Monohydrate</button>
+              <button type="button" id="pmpPresetGhee" class="pmp-chip">Fill Pure Ghee</button>
+            </div>
+            <form id="pmpAddForm" class="pmp-add-form">
+              <input type="text" id="pmpPName" required placeholder="Product name (e.g., Creatine Monohydrate)">
+              <input type="text" id="pmpPBrand" placeholder="Brand (e.g., MuscleBlaze, Amul, Nandini)">
+              <select id="pmpPCat" aria-label="Product category">
+                <option value="food">Packed food</option>
+                <option value="fat">Ghee, oil or butter</option>
+                <option value="supp">Supplement (creatine, protein, etc.)</option>
+              </select>
+              <div class="pmp-grid">
+                <input type="number" step="any" min="0" id="pmpPSugar" placeholder="Sugar / 100g (g)">
+                <input type="number" step="any" min="0" id="pmpPSat" placeholder="Sat. fat / 100g (g)">
+                <input type="number" step="any" min="0" id="pmpPSodium" placeholder="Sodium / 100g (mg)">
+                <input type="number" step="any" min="0" id="pmpPFiber" placeholder="Fibre / 100g (g)">
+                <input type="number" step="any" min="0" id="pmpPProtein" placeholder="Protein / 100g (g)" class="pmp-span2">
+              </div>
+              <input type="text" id="pmpPIng" placeholder="Ingredients (e.g., 100% Creatine Monohydrate)">
+              <div class="pmp-top-actions">
+                <button type="submit" class="pmp-scan-btn" style="flex:0 1 auto;padding:10px 16px;font-size:14px;">Save &amp; Score</button>
+                <button type="button" id="pmpCancelAdd" class="pmp-btn-dark">Cancel</button>
+              </div>
+            </form>
+          </div>
+
+          <div id="pmpOut"></div>
+        </div>
+      </section>
+    </section>
+  </section>
+
+  <section class="page" id="page-calculator">
+    <h1 class="page-title">Daily protein calculator</h1>
+    <p class="lead">Work out a target for your weight and activity, then see how much of it is left after your food. General guidance for healthy adults, not medical advice.</p>
+    <div class="panel">
+      <div class="form-grid">
+        <label>Body weight (kg)<input id="cWeight" type="number" min="30" max="250" value="60" inputmode="numeric"></label>
+        <label>Activity
+          <select id="cActivity">
+            <option value="sed">Mostly sedentary (0.8 to 1.0 g/kg)</option>
+            <option value="light">Light activity (1.0 to 1.4 g/kg)</option>
+            <option value="regular" selected>Regular training, 3+ sessions a week (1.4 to 1.8 g/kg)</option>
+            <option value="heavy">Heavy training or cutting (1.6 to 2.0 g/kg)</option>
+          </select>
+        </label>
+        <label>Protein you already eat in a day (g)<input id="cFood" type="number" min="0" max="400" placeholder="e.g. 60" inputmode="numeric"></label>
+        <label>Powder to use for the scoop estimate<select id="cProduct"><option value="0">A typical powder (24 g per scoop)</option></select></label>
+      </div>
+      <div class="result" id="calcOut" aria-live="polite"></div>
+      <p class="fine" style="text-align:left">If you have kidney disease, are pregnant, or are buying for a child, ask a doctor before changing your protein intake. <a href="#home/catalog">See the catalogue</a>.</p>
+    </div>
+  </section>
+
+  <section class="page" id="page-about">
+    <div class="prose">
+      <h1 class="page-title">About Pick My Protein</h1>
+      <p class="lead">We help people in India choose protein products, and check packaged food, using what is actually printed on the label.</p>
+
+      <h2 id="about">What this site does</h2>
+      <ul>
+        <li>Compares protein powders by how much of each scoop is protein, what the ingredient list adds, and the value at the price you see in the shop.</li>
+        <li>Scores packaged food barcodes and label data out of 100 with transparent reasons.</li>
+        <li>Works out a daily protein target and the gap left after your food.</li>
+      </ul>
+
+      <h2 id="method">Methodology</h2>
+      <h3>Protein powder score (0 to 100)</h3>
+      <ul>
+        <li><strong>Protein yield, up to 40 points.</strong> Protein per scoop divided by scoop weight. 40% protein or less scores 0 and 90% or more scores the full 40. Mass gainers are scored on a 10% to 40% scale.</li>
+        <li><strong>Additives, up to 30 points.</strong> Starts at 30 and deducts 10 per artificial sweetener (sucralose, acesulfame potassium, aspartame, saccharin, up to 20), 5 for maltodextrin or dextrose, and 5 for added free-form amino acids such as glycine, taurine, or glutamine.</li>
+        <li><strong>Transparency, up to 30 points.</strong> 10 when no proprietary blend is listed, 10 when a third-party test report URL is linked, and 10 when a full amino acid profile is disclosed.</li>
+      </ul>
+
+      <h3>Cost per gram of protein</h3>
+      <p>Shop prices change frequently, so we do not store them. Enter the price you see, and we divide it by total protein in the pack (servings × protein per scoop) to show protein per ₹100 and cost per 25 g of protein.</p>
+
+      <h2 id="independence">Independence and affiliate links</h2>
+      <p>Brands cannot pay to change a score or a ranking. Some links to Amazon.in use Associate tag <code>pickmyprote03-21</code>. <strong>As an Amazon Associate I earn from qualifying purchases.</strong></p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-links">
+      <a href="#home">Catalog</a><a href="#compare">Compare</a><a href="#scanner">Label Scanner</a><a href="#calculator">Intake Calculator</a>
+      <a href="#about">About &amp; Methodology</a>
+    </div>
+    <p>As an Amazon Associate I earn from qualifying purchases. Scores are calculated from label data and cannot be bought.</p>
+    <p>General information only, not medical advice.</p>
+  </div>
+</footer>
+
 <script>
 (function(){
   const AFFILIATE_TAG = "pickmyprote03-21";
@@ -723,3 +1142,4 @@
 </script>
 </body>
 </html>
+```[cite: 10]
