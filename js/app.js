@@ -18,7 +18,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   function renderCards(list) {
     if (resultCount) {
-      resultCount.textContent = `Showing ${list.length} verified Indian protein supplements`;
+      resultCount.textContent = `Showing ${list.length} Indian protein supplements`;
     }
 
     if (!list.length) {
@@ -37,7 +37,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           <div>
             <div class="card-top">
               <span class="pill">${p.tier} • ${p.category}</span>
-              <span class="trust-pill ${badgeClass}">Trust ${m.trustScore}/100</span>
+              <span class="trust-pill ${badgeClass}">Score ${m.trustScore}/100</span>
             </div>
             <h3>${p.name}</h3>
             <div class="card-meta">${p.brand} • ${p.net_weight_g}g tub (${m.totalServings} scoops)</div>
@@ -52,7 +52,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 <strong>${p.protein_per_scoop_g}g / ${p.scoop_size_g}g</strong>
               </div>
               <div class="math-item">
-                <span>Real Cost / g</span>
+                <span>Est. Cost / g</span>
                 <strong class="highlight">₹${m.costPerGramProtein}</strong>
               </div>
             </div>
