@@ -148,16 +148,17 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
 #pmp-scanner-wrap .pmp-box{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px}
 #pmp-scanner-wrap h2{margin:0 0 6px;font-size:22px;color:var(--text)}
 #pmp-scanner-wrap .pmp-lead{margin:0 0 16px;color:var(--muted);font-size:14px;line-height:1.5}
-#pmp-scanner-wrap .pmp-top-actions{display:flex;gap:10px;flex-wrap:wrap}
+#pmp-scanner-wrap .pmp-top-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 #pmp-scanner-wrap .pmp-scan-btn{flex:1 1 200px;padding:14px 18px;border:0;border-radius:10px;background:var(--primary);color:#fff;font-size:16px;font-weight:700;cursor:pointer}
 #pmp-scanner-wrap .pmp-scan-btn:hover{background:var(--primary-hover)}
 #pmp-scanner-wrap .pmp-btn-dark{padding:12px 16px;border-radius:10px;border:1px solid var(--border);background:var(--bg-dark);color:var(--text);font-size:14px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+#pmp-scanner-wrap .pmp-btn-dark:hover{border-color:var(--primary)}
 #pmp-scanner-wrap .pmp-cam{display:none;margin-top:12px;position:relative}
 #pmp-scanner-wrap .pmp-cam video{width:100%;border-radius:10px;background:#000;aspect-ratio:4/3;object-fit:cover}
 #pmp-scanner-wrap .pmp-guide{position:absolute;inset:30% 12%;border:3px solid var(--primary);border-radius:8px;pointer-events:none}
 #pmp-scanner-wrap .pmp-manual{display:flex;gap:8px;margin-top:12px}
 #pmp-scanner-wrap input,#pmp-scanner-wrap select,#pmp-scanner-wrap textarea{flex:1;min-width:0;padding:11px 12px;border-radius:8px;border:1px solid var(--border);background:var(--bg-dark);color:var(--text);font-size:15px;font-family:inherit}
-#pmp-scanner-wrap .pmp-chip{padding:6px 12px;border-radius:999px;border:1px solid var(--border);background:var(--bg-dark);color:var(--nav-text);font-size:13px;cursor:pointer}
+#pmp-scanner-wrap .pmp-chip{padding:6px 12px;border-radius:999px;border:1px solid var(--border);background:var(--bg-dark);color:var(--nav-text);font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
 #pmp-scanner-wrap .pmp-chip:hover{border-color:var(--primary);color:var(--text)}
 #pmp-scanner-wrap .pmp-msg{margin:10px 0 0;color:var(--muted);font-size:14px;min-height:1.4em}
 #pmp-scanner-wrap .pmp-add-wrap{display:none;margin-top:14px;padding:14px;border-radius:10px;border:1px solid var(--border);background:var(--bg-dark)}
@@ -165,8 +166,10 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
 #pmp-scanner-wrap .pmp-add-form{display:grid;gap:10px;margin-top:10px}
 #pmp-scanner-wrap .pmp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 #pmp-scanner-wrap .pmp-span2{grid-column:1/-1}
+#pmp-scanner-wrap .pmp-photo-preview{width:100%;max-height:220px;object-fit:cover;border-radius:8px;border:1px solid var(--border);margin-top:8px;display:none}
+#pmp-scanner-wrap .pmp-card-photo{width:84px;height:84px;object-fit:cover;border-radius:10px;border:1px solid var(--border);flex:none}
 #pmp-scanner-wrap .pmp-card{background:var(--bg-dark);border:1px solid var(--border);border-radius:12px;padding:16px;margin-top:16px}
-#pmp-scanner-wrap .pmp-top{display:flex;gap:14px;align-items:center}
+#pmp-scanner-wrap .pmp-top{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
 #pmp-scanner-wrap .pmp-score{flex:none;width:68px;height:68px;border-radius:50%;border:5px solid currentColor;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700}
 #pmp-scanner-wrap .good{color:var(--good)}
 #pmp-scanner-wrap .ok{color:var(--ok)}
@@ -282,7 +285,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
 
   <section class="page" id="page-scanner">
     <h1 class="page-title">Label scanner</h1>
-    <p class="lead">Two tools. The first turns the numbers on a protein tub into protein yield and cost. The second checks packaged food barcodes or manual label entries.</p>
+    <p class="lead">Two tools. The first turns the numbers on a protein tub into protein yield and cost. The second checks packaged food barcodes.</p>
 
     <section class="section" aria-label="Tub label math">
       <h2>1. Protein tub label math</h2>
@@ -305,11 +308,14 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
 
     <section class="section" aria-label="Barcode scanner">
       <h2>2. Packaged food barcode checker</h2>
-      <p class="sub">Scan with your camera or type a barcode to fetch label data from Open Food Facts, check built-in samples, or save products locally.</p>
+      <p class="sub">Scan or type a barcode to check nutrition and ingredients.</p>
       <section id="pmp-scanner-wrap" aria-label="Barcode and label scanner">
         <div class="pmp-box">
-          <h2>Barcode &amp; Label Checker</h2>
-          <p class="pmp-lead">Scan a pack barcode or type the digits below (try <code>8904525400265</code>, <code>8906067021618</code>, or any grocery barcode).</p>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+            <h2 style="margin:0">Barcode &amp; Label Checker</h2>
+            <button type="button" id="pmpAdminBtn" class="pmp-btn-dark" style="padding:7px 12px;font-size:12px">Admin</button>
+          </div>
+          <p class="pmp-lead">Scan a pack barcode or type the digits below (try <code>8904525400265</code> or <code>8906067021618</code>).</p>
 
           <div class="pmp-top-actions">
             <button type="button" id="pmpCamBtn" class="pmp-scan-btn">Scan Barcode with Camera</button>
@@ -328,13 +334,14 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
           <p id="pmpMsg" class="pmp-msg" role="status" aria-live="polite"></p>
 
           <div id="pmpAddWrap" class="pmp-add-wrap">
-            <h3>Add product for barcode <span id="pmpAddCodeLabel"></span></h3>
-            <p class="pmp-lead" style="margin-bottom:8px;">Not found online or locally. Enter per-100g label values or fill a preset (saved in this browser).</p>
+            <h3>Admin: Add product &amp; photo for barcode <span id="pmpAddCodeLabel"></span></h3>
+            <p class="pmp-lead" style="margin-bottom:8px;">Visible only in Admin mode. Take a photo with camera/device or choose an image file, enter per-100g values, and save to the scanner database.</p>
             <div class="pmp-top-actions">
               <button type="button" id="pmpPresetCreatine" class="pmp-chip">Fill Creatine Monohydrate</button>
               <button type="button" id="pmpPresetGhee" class="pmp-chip">Fill Pure Ghee</button>
             </div>
             <form id="pmpAddForm" class="pmp-add-form">
+              <input type="text" id="pmpPBarcode" placeholder="Barcode number (auto-filled if scanned/typed)">
               <input type="text" id="pmpPName" required placeholder="Product name (e.g., Creatine Monohydrate)">
               <input type="text" id="pmpPBrand" placeholder="Brand (e.g., MuscleBlaze, Amul, Nandini)">
               <select id="pmpPCat" aria-label="Product category">
@@ -350,8 +357,13 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
                 <input type="number" step="any" min="0" id="pmpPProtein" placeholder="Protein / 100g (g)" class="pmp-span2">
               </div>
               <input type="text" id="pmpPIng" placeholder="Ingredients (e.g., 100% Creatine Monohydrate)">
+              <label style="font-size:13px;color:var(--nav-text)">
+                Take photo or pick image from device / internet download
+                <input type="file" id="pmpPPhoto" accept="image/*" capture="environment">
+              </label>
+              <img id="pmpPhotoPreview" class="pmp-photo-preview" alt="Selected product photo preview">
               <div class="pmp-top-actions">
-                <button type="submit" class="pmp-scan-btn" style="flex:0 1 auto;padding:10px 16px;font-size:14px;">Save &amp; Score</button>
+                <button type="submit" class="pmp-scan-btn" style="flex:0 1 auto;padding:10px 16px;font-size:14px;">Save to Database</button>
                 <button type="button" id="pmpCancelAdd" class="pmp-btn-dark">Cancel</button>
               </div>
             </form>
@@ -429,6 +441,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
 <script>
 (function(){
   const AFFILIATE_TAG = "pickmyprote03-21";
+  const ADMIN_PIN = "1234";
 
   const INITIAL_PROTEINS = [
     {id:1,brand:"AS-IT-IS Nutrition",name:"ATOM Whey Protein (Double Rich Chocolate, 1 kg)",category:"Whey Concentrate",scoop:36,protein:27,servings:27,packG:1000,ingredients:"WPC 80%, Cocoa, Digestive Enzymes, Sucralose",query:"AS-IT-IS ATOM Whey Protein 1kg",verified:false,note:"",reportUrl:null,aminoDisclosed:false},
@@ -460,7 +473,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
       fiber: 0,
       protein: 80,
       ingredients: "100% Whey Protein Concentrate",
-      source: "Built-in sample"
+      photo: ""
     },
     "8906067021618": {
       code: "8906067021618",
@@ -473,7 +486,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
       fiber: 1.5,
       protein: 69.4,
       ingredients: "Whey Protein Concentrate, Cocoa Powder, Enzyme Blend, Sodium Chloride, Sucralose",
-      source: "Built-in sample"
+      photo: ""
     }
   };
 
@@ -940,12 +953,16 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
     });
   }
 
-  // Tool 2: Packaged Food Barcode Checker (Open Food Facts + Camera + Local Storage)
+  // Tool 2: Packaged Food Barcode Checker (Admin-Only Add + Photo + Local DB)
+  const pmpAdminBtn = document.getElementById("pmpAdminBtn");
   const pmpManualForm = document.getElementById("pmpManualForm");
   const pmpCodeInput = document.getElementById("pmpCodeInput");
   const pmpMsg = document.getElementById("pmpMsg");
   const pmpAddWrap = document.getElementById("pmpAddWrap");
   const pmpAddCodeLabel = document.getElementById("pmpAddCodeLabel");
+  const pmpPBarcode = document.getElementById("pmpPBarcode");
+  const pmpPPhoto = document.getElementById("pmpPPhoto");
+  const pmpPhotoPreview = document.getElementById("pmpPhotoPreview");
   const pmpAddForm = document.getElementById("pmpAddForm");
   const pmpOut = document.getElementById("pmpOut");
   const pmpSavedList = document.getElementById("pmpSavedList");
@@ -953,9 +970,100 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
   const pmpCamWrap = document.getElementById("pmpCamWrap");
   const pmpVideo = document.getElementById("pmpVideo");
 
+  let isAdmin = false;
+  let pendingPhotoDataUrl = "";
   let activeBarcode = "";
   let camStream = null;
   let scanTimer = null;
+
+  function updateAdminButton() {
+    if (!pmpAdminBtn) return;
+    pmpAdminBtn.textContent = isAdmin ? "Admin (Unlocked)" : "Admin";
+    pmpAdminBtn.style.borderColor = isAdmin ? "var(--primary)" : "var(--border)";
+    pmpAdminBtn.style.color = isAdmin ? "var(--primary)" : "var(--text)";
+  }
+
+  if (pmpAdminBtn) {
+    pmpAdminBtn.addEventListener("click", () => {
+      if (isAdmin) {
+        isAdmin = false;
+        pmpAddWrap.style.display = "none";
+        updateAdminButton();
+        renderSavedBarcodes();
+        pmpMsg.textContent = "Admin mode locked.";
+        return;
+      }
+      const pin = prompt("Enter Admin PIN:");
+      if (pin === ADMIN_PIN) {
+        isAdmin = true;
+        updateAdminButton();
+        renderSavedBarcodes();
+        pmpMsg.textContent = "Admin mode unlocked. Missing barcodes or the Admin form let you add product details and photos.";
+        if (activeBarcode) {
+          pmpAddCodeLabel.textContent = activeBarcode;
+          if (pmpPBarcode) pmpPBarcode.value = activeBarcode;
+          pmpAddWrap.style.display = "block";
+        }
+      } else if (pin !== null) {
+        pmpMsg.textContent = "Incorrect Admin PIN.";
+      }
+    });
+  }
+
+  function compressImageToDataUrl(file, maxSize = 640, quality = 0.72) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          let w = img.width;
+          let h = img.height;
+          if (w > maxSize || h > maxSize) {
+            if (w >= h) {
+              h = Math.round((h * maxSize) / w);
+              w = maxSize;
+            } else {
+              w = Math.round((w * maxSize) / h);
+              h = maxSize;
+            }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL("image/jpeg", quality));
+        };
+        img.onerror = reject;
+        img.src = reader.result;
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  if (pmpPPhoto) {
+    pmpPPhoto.addEventListener("change", async () => {
+      const file = pmpPPhoto.files && pmpPPhoto.files[0];
+      if (!file) {
+        pendingPhotoDataUrl = "";
+        if (pmpPhotoPreview) {
+          pmpPhotoPreview.src = "";
+          pmpPhotoPreview.style.display = "none";
+        }
+        return;
+      }
+      try {
+        pendingPhotoDataUrl = await compressImageToDataUrl(file);
+        if (pmpPhotoPreview) {
+          pmpPhotoPreview.src = pendingPhotoDataUrl;
+          pmpPhotoPreview.style.display = "block";
+        }
+      } catch (_) {
+        pmpMsg.textContent = "Could not load that image file.";
+      }
+    });
+  }
 
   function stopCamera() {
     if (scanTimer) {
@@ -968,40 +1076,6 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
     }
     if (pmpCamWrap) pmpCamWrap.style.display = "none";
     if (pmpCamBtn) pmpCamBtn.textContent = "Scan Barcode with Camera";
-  }
-
-  function detectCategory(p) {
-    const tags = ((p.categories_tags || []).join(" ") + " " + (p.product_name || "")).toLowerCase();
-    if (/(protein|creatine|supplement|whey|mass-gainer|bcaa|amino)/i.test(tags)) return "supp";
-    if (/(ghee|butter|cooking-oil|vegetable-oil|coconut-oil|mustard-oil|olive-oil)/i.test(tags)) return "fat";
-    return "food";
-  }
-
-  async function fetchOpenFoodFacts(code) {
-    const url = "https://world.openfoodfacts.org/api/v2/product/" + encodeURIComponent(code) + ".json?fields=code,product_name,brands,nutriments,ingredients_text,categories_tags";
-    const res = await fetch(url);
-    if (!res.ok) return null;
-    const data = await res.json();
-    if (!data || data.status !== 1 || !data.product) return null;
-    const pr = data.product;
-    const n = pr.nutriments || {};
-    const sodiumMg = n.sodium_100g != null
-      ? Math.round(Number(n.sodium_100g) * 1000)
-      : (n.salt_100g != null ? Math.round(Number(n.salt_100g) * 400) : 0);
-
-    return {
-      code: String(pr.code || code),
-      name: (pr.product_name || "").trim() || ("Product " + code),
-      brand: (pr.brands || "").split(",")[0].trim(),
-      cat: detectCategory(pr),
-      sugar: Number(n.sugars_100g || 0),
-      sat: Number(n["saturated-fat_100g"] || 0),
-      sodium: sodiumMg,
-      fiber: Number(n.fiber_100g || 0),
-      protein: Number(n.proteins_100g || 0),
-      ingredients: (pr.ingredients_text || "").trim(),
-      source: "Open Food Facts"
-    };
   }
 
   function scoreFoodItem(item) {
@@ -1057,26 +1131,28 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
   function renderBarcodeResult(item) {
     const res = scoreFoodItem(item);
     pmpAddWrap.style.display = "none";
-    const offLink = "https://world.openfoodfacts.org/product/" + encodeURIComponent(item.code);
     const amzLink = amazonUrl((item.brand ? item.brand + " " : "") + item.name);
+    const photoHtml = item.photo
+      ? '<img src="' + item.photo + '" alt="' + esc(item.name) + '" class="pmp-card-photo">'
+      : "";
 
     pmpOut.innerHTML =
       '<div class="pmp-card">' +
         '<div class="pmp-top">' +
+          photoHtml +
           '<div class="pmp-score ' + res.cls + '">' + res.score + '</div>' +
           '<div>' +
-            '<div style="font-size:12px;color:var(--muted)">Barcode: ' + esc(item.code) + (item.brand ? ' · ' + esc(item.brand) : '') + (item.source ? ' · ' + esc(item.source) : '') + '</div>' +
+            '<div style="font-size:12px;color:var(--muted)">Barcode: ' + esc(item.code) + (item.brand ? ' · ' + esc(item.brand) : '') + '</div>' +
             '<h3 style="margin:2px 0 4px;font-size:18px">' + esc(item.name) + '</h3>' +
             '<div style="font-size:13px;color:var(--nav-text)">Per 100g: <b>' + (item.protein || 0) + 'g</b> protein · <b>' + (item.sugar || 0) + 'g</b> sugar · <b>' + (item.sat || 0) + 'g</b> sat. fat · <b>' + (item.sodium || 0) + 'mg</b> sodium</div>' +
           '</div>' +
         '</div>' +
-        (item.ingredients ? '<p style="font-size:13px;color:var(--nav-text);margin:12px 0 6px"><b>Ingredients:</b> ' + esc(item.ingredients) + '</p>' : '<p style="font-size:13px;color:var(--muted);margin:12px 0 6px">No ingredient list recorded for this entry.</p>') +
+        (item.ingredients ? '<p style="font-size:13px;color:var(--nav-text);margin:12px 0 6px"><b>Ingredients:</b> ' + esc(item.ingredients) + '</p>' : '') +
         '<table>' +
           res.reasons.map(r => '<tr><td>' + esc(r[0]) + '</td><td class="' + r[2] + '">' + esc(r[1]) + '</td></tr>').join("") +
         '</table>' +
         '<div class="pmp-links">' +
           '<a class="pmp-link" href="' + amzLink + '" target="_blank" rel="nofollow sponsored noopener">Search on Amazon.in</a>' +
-          '<a class="pmp-link" href="' + offLink + '" target="_blank" rel="noopener">View on Open Food Facts</a>' +
         '</div>' +
         '<p class="pmp-note">Label-based heuristic score out of 100. Always verify against the physical pack.</p>' +
       '</div>';
@@ -1090,11 +1166,14 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
       return;
     }
     pmpSavedList.innerHTML =
-      '<div style="font-size:13px;color:var(--muted);margin-bottom:6px">Saved on this device:</div>' +
+      '<div style="font-size:13px;color:var(--muted);margin-bottom:6px">Added products in database:</div>' +
       '<div class="pmp-top-actions">' +
         keys.map(k => {
           const it = customFoods[k];
-          return '<button type="button" class="pmp-chip" data-load-code="' + esc(k) + '">' + esc(it.name) + ' (' + esc(k) + ')</button>';
+          const delBtn = isAdmin
+            ? '<button type="button" data-del-code="' + esc(k) + '" title="Delete" style="background:none;border:0;color:var(--poor);font-weight:700;cursor:pointer;padding:0 2px">×</button>'
+            : "";
+          return '<span class="pmp-chip"><button type="button" data-load-code="' + esc(k) + '" style="background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:0">' + esc(it.name) + ' (' + esc(k) + ')</button>' + delBtn + '</span>';
         }).join("") +
       '</div>';
 
@@ -1105,9 +1184,19 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
         lookupBarcode(c);
       });
     });
+
+    pmpSavedList.querySelectorAll("button[data-del-code]").forEach(btn => {
+      btn.addEventListener("click", e => {
+        e.stopPropagation();
+        const c = btn.getAttribute("data-del-code");
+        delete customFoods[c];
+        saveCustomFoods();
+        renderSavedBarcodes();
+      });
+    });
   }
 
-  async function lookupBarcode(rawCode) {
+  function lookupBarcode(rawCode) {
     const code = (rawCode || "").replace(/\D/g, "");
     if (!code) {
       pmpMsg.textContent = "Please enter a numeric barcode.";
@@ -1116,30 +1205,22 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
     activeBarcode = code;
     pmpAddWrap.style.display = "none";
 
-    const localMatch = customFoods[code] || SAMPLE_BARCODES[code];
-    if (localMatch) {
-      pmpMsg.textContent = "Loaded from saved labels for barcode " + code + ".";
-      renderBarcodeResult(localMatch);
+    const found = customFoods[code] || SAMPLE_BARCODES[code];
+    if (found) {
+      pmpMsg.textContent = "Product found for barcode " + code + ".";
+      renderBarcodeResult(found);
       return;
     }
 
-    pmpMsg.textContent = "Checking Open Food Facts for barcode " + code + "...";
     pmpOut.innerHTML = "";
-
-    try {
-      const remote = await fetchOpenFoodFacts(code);
-      if (remote) {
-        pmpMsg.textContent = "Found on Open Food Facts (" + code + ").";
-        renderBarcodeResult(remote);
-        return;
-      }
-    } catch (_) {
-      // Network unavailable or blocked; fall through to manual entry
+    if (isAdmin) {
+      pmpMsg.textContent = "Barcode " + code + " not in database. Add product details and photo below:";
+      pmpAddCodeLabel.textContent = code;
+      if (pmpPBarcode) pmpPBarcode.value = code;
+      pmpAddWrap.style.display = "block";
+    } else {
+      pmpMsg.textContent = "Product not found for barcode " + code + ". Try another barcode or check the label manually.";
     }
-
-    pmpMsg.textContent = "Barcode " + code + " not found. Add its label values below:";
-    pmpAddCodeLabel.textContent = code;
-    pmpAddWrap.style.display = "block";
   }
 
   if (pmpManualForm) {
@@ -1185,7 +1266,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
             }
           } catch (_) {}
         }, 350);
-      } catch (err) {
+      } catch (_) {
         stopCamera();
         pmpMsg.textContent = "Camera access denied or unavailable. Type the barcode digits above instead.";
       }
@@ -1225,8 +1306,10 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
   if (pmpAddForm) {
     pmpAddForm.addEventListener("submit", e => {
       e.preventDefault();
+      if (!isAdmin) return;
+      const enteredCode = ((pmpPBarcode?.value || activeBarcode || String(Date.now()))).replace(/\D/g, "") || String(Date.now());
       const item = {
-        code: activeBarcode || String(Date.now()),
+        code: enteredCode,
         name: document.getElementById("pmpPName").value.trim(),
         brand: document.getElementById("pmpPBrand").value.trim(),
         cat: document.getElementById("pmpPCat").value,
@@ -1236,12 +1319,19 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
         fiber: Number(document.getElementById("pmpPFiber").value || 0),
         protein: Number(document.getElementById("pmpPProtein").value || 0),
         ingredients: document.getElementById("pmpPIng").value.trim(),
-        source: "Saved locally"
+        photo: pendingPhotoDataUrl || ""
       };
       customFoods[item.code] = item;
       saveCustomFoods();
+      pendingPhotoDataUrl = "";
+      if (pmpPPhoto) pmpPPhoto.value = "";
+      if (pmpPhotoPreview) {
+        pmpPhotoPreview.src = "";
+        pmpPhotoPreview.style.display = "none";
+      }
+      pmpAddForm.reset();
       renderSavedBarcodes();
-      pmpMsg.textContent = "Saved locally and scored.";
+      pmpMsg.textContent = "Saved product & photo to database for barcode " + item.code + ".";
       renderBarcodeResult(item);
     });
   }
