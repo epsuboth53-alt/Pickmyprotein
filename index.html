@@ -1,126 +1,102 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Pick My Protein | Compare Indian Protein Powders by Real Label Math</title>
-  <meta name="description" content="Compare Indian whey and plant protein powders by real protein percentage, true cost per gram of protein, and lab-tested Trust Scores.">
-  <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
-  <link rel="stylesheet" href="css/style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PickMyProtein | Protein Label Math, Comparison & Calculator</title>
+  <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
   <header class="navbar">
     <div class="container nav-inner">
-      <a href="index.html" aria-label="Pick My Protein Home">
-        <img src="assets/logo.svg" alt="Pick My Protein Logo" height="40">
-      </a>
+      <a href="index.html" class="badge" style="margin:0;">PickMyProtein</a>
       <button id="mobileMenuBtn" class="mobile-menu-btn" aria-label="Toggle Menu">Menu</button>
       <nav id="navLinks" class="nav-links">
         <a href="index.html" class="active">Catalog</a>
-        <a href="compare.html" >Compare</a>
-        <a href="scanner.html" >Label Scanner</a>
-        <a href="calculator.html" >Intake Calculator</a>
-        <a href="about.html" >Methodology</a>
-        <a href="calculator.html" class="nav-cta">Find My Protein</a>
+        <a href="compare.html">Compare</a>
+        <a href="scanner.html">Label Scanner</a>
+        <a href="calculator.html">Calculator</a>
+        <a href="methodology.html">Methodology</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+        <a href="privacy.html">Privacy</a>
       </nav>
     </div>
   </header>
 
-  <main>
-    <section class="hero">
-      <div class="container hero-grid">
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <span class="badge">Label Math • Cost per Gram Protein</span>
+        <h1>Compare Protein by <span>Real Protein Grams</span>, Not Tub Hype</h1>
+        <p>
+          Calculate protein density, estimated cost per gram of protein, and label transparency scores from published nutrition panels.
+        </p>
+        <div class="hero-actions">
+          <a href="#catalog" class="btn btn-primary">Browse Catalog</a>
+          <a href="scanner.html" class="btn btn-secondary">Scan / Audit Label</a>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <img src="assets/hero.webp" alt="Protein supplement comparison and nutrition label analysis" />
+      </div>
+    </div>
+  </section>
+
+  <section id="catalog" class="section">
+    <div class="container">
+      <div class="section-header">
         <div>
-          <span class="badge">100% Independent • Zero Brand Sponsorships</span>
-          <h1>Compare Indian Protein Powders by <span>Real Label Math</span></h1>
-          <p>Stop judging protein tubs by front-label hype. We calculate true protein percentage per scoop, actual cost per gram of pure protein in ₹, and third-party lab Trust Scores across India's top whey and plant supplements.</p>
-          <div class="hero-actions">
-            <a href="#catalog" class="btn btn-primary">Explore Ranked Catalog</a>
-            <a href="scanner.html" class="btn btn-secondary">Audit Any Label</a>
-          </div>
+          <h2>Protein Supplement Catalog</h2>
+          <p id="resultCount">Loading protein supplements...</p>
         </div>
-        <div class="hero-visual">
-          <img src="assets/hero.webp" alt="Pick My Protein Real Label Math Dashboard" width="960" height="560">
-        </div>
+        <a href="compare.html" class="btn btn-secondary">Open Side-by-Side Table →</a>
       </div>
 
-      <div class="container metrics-strip">
-        <div class="metric-box">
-          <strong>₹1.98 – ₹3.70</strong>
-          <span>True Cost / Gram Protein Range</span>
-        </div>
-        <div class="metric-box">
-          <strong>66% – 83.3%</strong>
-          <span>Verified Protein Density</span>
-        </div>
-        <div class="metric-box">
-          <strong>Lab Verified</strong>
-          <span>Eurofins, Trustified & Informed Choice</span>
-        </div>
-        <div class="metric-box">
-          <strong>Zero Paid Ranks</strong>
-          <span>Sorted Purely by Label Math</span>
-        </div>
+      <div class="filter-bar">
+        <input id="searchInput" class="input" type="search" placeholder="Search brand, flavor, isolate, plant..." />
+        <select id="goalFilter">
+          <option value="all">All Fitness Goals</option>
+          <option value="Weight Gain">Weight Gain</option>
+          <option value="Muscle Building">Muscle Building</option>
+          <option value="Lean Muscle">Lean Muscle</option>
+          <option value="Weight Loss">Weight Loss</option>
+          <option value="General Fitness">General Fitness</option>
+          <option value="Dairy-Free">Dairy-Free</option>
+        </select>
+        <select id="tierFilter">
+          <option value="all">All Price Tiers</option>
+          <option value="Budget">Budget</option>
+          <option value="Mid-Range">Mid-Range</option>
+          <option value="Premium">Premium</option>
+        </select>
+        <select id="sortSelect">
+          <option value="value">Sort: Best ₹ / Gram Protein</option>
+          <option value="purity">Sort: Highest Protein %</option>
+          <option value="trust">Sort: Highest Label Score</option>
+          <option value="price_asc">Sort: Lowest Tub Price</option>
+        </select>
       </div>
-    </section>
 
-    <section id="catalog" class="section">
-      <div class="container">
-        <div class="section-header">
-          <div>
-            <h2>Verified Indian Protein Catalog</h2>
-            <p id="resultCount">Loading verified supplements...</p>
-          </div>
-          <a href="compare.html" class="btn btn-secondary">Open Side-by-Side Table →</a>
-        </div>
-
-        <div class="filter-bar">
-          <input id="searchInput" class="input" type="search" placeholder="Search brand, flavor, isolate, plant...">
-          <select id="goalFilter" aria-label="Filter by Goal">
-            <option value="all">All Fitness Goals</option>
-            <option value="Weight Gain">Weight Gain</option>
-            <option value="Muscle Building">Muscle Building</option>
-            <option value="Lean Muscle">Lean Muscle</option>
-            <option value="Weight Loss">Weight Loss</option>
-            <option value="General Fitness">General Fitness</option>
-          </select>
-          <select id="tierFilter" aria-label="Filter by Budget Tier">
-            <option value="all">All Price Tiers</option>
-            <option value="Budget">Budget (Under ₹2,000)</option>
-            <option value="Mid-Range">Mid-Range (₹2,000 – ₹2,800)</option>
-            <option value="Premium">Premium (₹2,800+)</option>
-          </select>
-          <select id="sortSelect" aria-label="Sort Supplements">
-            <option value="value">Sort: Best ₹ / Gram Protein</option>
-            <option value="purity">Sort: Highest Protein %</option>
-            <option value="trust">Sort: Highest Trust Score</option>
-            <option value="price_asc">Sort: Tub Price (Low to High)</option>
-          </select>
-        </div>
-
-        <div id="catalogGrid" class="product-grid"></div>
-      </div>
-    </section>
-  </main>
+      <div id="catalogGrid" class="product-grid"></div>
+    </div>
+  </section>
 
   <footer class="footer">
     <div class="container">
       <div class="footer-grid">
         <div>
-          <img src="assets/logo.svg" alt="Pick My Protein" height="36">
-          <p style="max-width:46ch;margin-top:10px;">Independent Indian protein supplement comparison powered by transparent nutrition label math, true cost-per-gram rankings, and third-party lab verification.</p>
+          <strong>PickMyProtein</strong> — Label math and comparison tools for protein supplements.
         </div>
         <div>
-          <strong style="color:var(--text);display:block;margin-bottom:8px;">Tools</strong>
-          <div style="display:flex;flex-direction:column;gap:6px;">
-            <a href="index.html">Protein Catalog</a>
-            <a href="compare.html">Side-by-Side Compare</a>
-            <a href="scanner.html">Nutrition Label Scanner</a>
-            <a href="calculator.html">Daily Protein Calculator</a>
-          </div>
+          <a href="about.html">About</a> ·
+          <a href="contact.html">Contact</a> ·
+          <a href="privacy.html">Privacy</a> ·
+          <a href="methodology.html">Methodology</a>
         </div>
       </div>
       <div class="disclosure">
-        <strong>Affiliate & Independence Disclosure:</strong> Pick My Protein participates in the Amazon Associates Program. When you buy through links on our site, we may earn an affiliate commission at zero extra cost to you. Rankings are calculated strictly from nutrition labels and third-party lab results—brands cannot pay to alter scores.
+        As an Amazon Associate I earn from qualifying purchases. Prices and nutrition panels vary by batch and retailer; verify current packaging before buying.
       </div>
     </div>
   </footer>
