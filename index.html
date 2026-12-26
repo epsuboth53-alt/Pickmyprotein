@@ -353,6 +353,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
 
             <div class="pmp-top-actions" style="margin-top:10px">
               <button type="button" id="pmpRunAiBtn" class="pmp-scan-btn" style="flex:1 1 200px;padding:10px 14px;font-size:14px;">Auto-Fill with AI from Photos</button>
+              <button type="button" id="pmpStudioBtn" class="pmp-btn-dark" style="padding:10px 14px;font-size:14px;">Make Studio Product Photo (Free AI)</button>
               <button type="button" id="pmpPresetCreatine" class="pmp-chip">Fill Creatine</button>
               <button type="button" id="pmpPresetGhee" class="pmp-chip">Fill Pure Ghee</button>
             </div>
@@ -960,6 +961,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
   const pmpProductPreview = document.getElementById("pmpProductPreview");
   const pmpLabelPreview = document.getElementById("pmpLabelPreview");
   const pmpRunAiBtn = document.getElementById("pmpRunAiBtn");
+  const pmpStudioBtn = document.getElementById("pmpStudioBtn");
   const pmpPresetCreatine = document.getElementById("pmpPresetCreatine");
   const pmpPresetGhee = document.getElementById("pmpPresetGhee");
   const pmpAddForm = document.getElementById("pmpAddForm");
@@ -1123,6 +1125,68 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
         if (pmpMsg) pmpMsg.textContent = "AI extraction failed (" + (err?.message || "network error") + ") — check Worker code and secrets.";
       } finally {
         pmpRunAiBtn.disabled = false;
+      }
+    });
+  }
+
+  if (pmpStudioBtn) {
+    pmpStudioBtn.addEventListener("click", async () => {
+      if (!productPhotoDataUrl) {
+        if (pmpMsg) pmpMsg.textContent = "Upload (1) Product Photo first.";
+        return;
+      }
+      pmpStudioBtn.disabled = true;
+      const origText = pmpStudioBtn.textContent;
+      pmpStudioBtn.textContent = "Removing background...";
+      if (pmpMsg) pmpMsg.textContent = "Loading free AI background remover (first time takes ~15–30s, then cached)...";
+
+      try {
+        const mod = await import("https://esm.sh/@imgly/background-removal@1.7.0");
+        const removeBg = mod.removeBackground || mod.default;
+
+        const cutoutBlob = await removeBg(productPhotoDataUrl, {
+          model: "isnet_quint8",
+          output: { format: "image/png" }
+        });
+
+        const imgUrl = URL.createObjectURL(cutoutBlob);
+        const img = new Image();
+        await new Promise((resolve, reject) => {
+          img.onload = resolve;
+          img.onerror = reject;
+          img.src = imgUrl;
+        });
+
+        const canvas = document.createElement("canvas");
+        const size = 600;
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext("2d");
+
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, size, size);
+
+        const pad = 48;
+        const maxDim = size - pad * 2;
+        const scale = Math.min(maxDim / img.width, maxDim / img.height);
+        const drawW = img.width * scale;
+        const drawH = img.height * scale;
+        ctx.drawImage(img, (size - drawW) / 2, (size - drawH) / 2, drawW, drawH);
+
+        URL.revokeObjectURL(imgUrl);
+
+        const studioUrl = canvas.toDataURL("image/jpeg", 0.85);
+        productPhotoDataUrl = studioUrl;
+        if (pmpProductPreview) {
+          pmpProductPreview.src = studioUrl;
+          pmpProductPreview.style.display = "block";
+        }
+        if (pmpMsg) pmpMsg.textContent = "Studio product photo ready! Click Save to Database.";
+      } catch (err) {
+        if (pmpMsg) pmpMsg.textContent = "Studio AI failed (" + (err?.message || "browser error") + "). You can still save the original photo.";
+      } finally {
+        pmpStudioBtn.disabled = false;
+        pmpStudioBtn.textContent = origText;
       }
     });
   }
