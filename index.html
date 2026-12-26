@@ -358,7 +358,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
             </div>
 
             <form id="pmpAddForm" class="pmp-add-form">
-              <input type="text" id="pmpPBarcode" placeholder="Barcode number (auto-filled if scanned/typed)">
+              <input type="text" id="pmpPBarcode" placeholder="Barcode number (auto-filled if scanned/typed, or auto-generated)">
               <input type="text" id="pmpPName" required placeholder="Product name">
               <input type="text" id="pmpPBrand" placeholder="Brand">
               <select id="pmpPCat" aria-label="Product category">
@@ -386,6 +386,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
           <div id="pmpAdminDbTools" style="display:none;margin-top:12px">
             <div class="pmp-top-actions">
               <button type="button" id="pmpExportDb" class="pmp-chip">Export DB (JSON)</button>
+              <button type="button" id="pmpExportCsv" class="pmp-chip">Export CSV (Excel / OpenFoodFacts)</button>
               <label class="pmp-chip" style="margin:0">
                 Import DB (JSON)
                 <input type="file" id="pmpImportDb" accept="application/json,.json" style="display:none">
@@ -526,7 +527,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
   let customFoods = {};
   try { customFoods = JSON.parse(localStorage.getItem(LS_CUSTOM_FOODS_KEY) || "{}"); } catch (_) {}
   function saveCustomFoods() {
-    try { localStorage.setItem(LS_CUSTOM_FOODS_KEY, JSON.stringify(customFoods)); } catch (_) {}
+    localStorage.setItem(LS_CUSTOM_FOODS_KEY, JSON.stringify(customFoods));
   }
 
   let compareIds = [];
@@ -575,17 +576,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
     const total = Math.round(yieldPts + additivePts + transPts);
     const tier = total >= 70 ? "good" : total >= 45 ? "ok" : "poor";
 
-    return {
-      yieldPct,
-      yieldPts: Math.round(yieldPts * 10) / 10,
-      additivePts,
-      transPts,
-      total,
-      tier,
-      swPenalty,
-      hasMalto,
-      hasFreeAmino
-    };
+    return { yieldPct, yieldPts: Math.round(yieldPts * 10) / 10, additivePts, transPts, total, tier };
   }
 
   function valueMetrics(p, priceVal) {
@@ -662,7 +653,6 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
 
   window.addEventListener("hashchange", route);
 
-  // Stats
   function initStats() {
     const yields = INITIAL_PROTEINS.map(p => (p.protein / p.scoop) * 100);
     const minY = Math.min(...yields).toFixed(0);
@@ -673,7 +663,6 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
     if (statYield) statYield.textContent = minY + "% – " + maxY + "%";
   }
 
-  // Catalog Rendering
   const fSearch = document.getElementById("fSearch");
   const fCategory = document.getElementById("fCategory");
   const fGoal = document.getElementById("fGoal");
@@ -695,16 +684,10 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
         (p.brand + " " + p.name + " " + p.category + " " + p.ingredients).toLowerCase().includes(q)
       );
     }
-    if (cat !== "All") {
-      list = list.filter(({ p }) => p.category === cat);
-    }
-    if (goal === "nosweet") {
-      list = list.filter(({ p }) => !hasArtificialSweetener(p.ingredients));
-    } else if (goal === "yield80") {
-      list = list.filter(({ s }) => s.yieldPct >= 80);
-    } else if (goal === "plant") {
-      list = list.filter(({ p }) => p.category === "Plant Protein");
-    }
+    if (cat !== "All") list = list.filter(({ p }) => p.category === cat);
+    if (goal === "nosweet") list = list.filter(({ p }) => !hasArtificialSweetener(p.ingredients));
+    else if (goal === "yield80") list = list.filter(({ s }) => s.yieldPct >= 80);
+    else if (goal === "plant") list = list.filter(({ p }) => p.category === "Plant Protein");
 
     list.sort((a, b) => {
       if (sort === "score") return b.s.total - a.s.total || b.s.yieldPct - a.s.yieldPct;
@@ -718,12 +701,9 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
       return b.s.yieldPct - a.s.yieldPct;
     });
 
-    if (catalogCount) {
-      catalogCount.textContent = "Showing " + list.length + " of " + INITIAL_PROTEINS.length + " products";
-    }
-
+    if (catalogCount) catalogCount.textContent = "Showing " + list.length + " of " + INITIAL_PROTEINS.length + " products";
     if (!list.length) {
-      catalogGrid.innerHTML = '<div class="panel" style="grid-column:1/-1">No products match your current filters. Try clearing the search box or changing the filter dropdown.</div>';
+      catalogGrid.innerHTML = '<div class="panel" style="grid-column:1/-1">No products match your current filters.</div>';
       return;
     }
 
@@ -789,10 +769,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
     const bar = document.getElementById("cmpBar");
     const names = document.getElementById("cmpNames");
     if (!bar || !names) return;
-    if (!compareIds.length) {
-      bar.classList.remove("show");
-      return;
-    }
+    if (!compareIds.length) { bar.classList.remove("show"); return; }
     const labels = compareIds
       .map(id => INITIAL_PROTEINS.find(p => p.id === id))
       .filter(Boolean)
@@ -807,11 +784,8 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
       if (!inp) return;
       const id = Number(inp.getAttribute("data-price-id"));
       const val = inp.value.trim();
-      if (val && Number(val) > 0) {
-        prices[id] = Number(val);
-      } else {
-        delete prices[id];
-      }
+      if (val && Number(val) > 0) prices[id] = Number(val);
+      else delete prices[id];
       savePrices();
       const p = INITIAL_PROTEINS.find(x => x.id === id);
       const box = document.getElementById("val-" + id);
@@ -828,9 +802,8 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
       if (!btn) return;
       const id = Number(btn.getAttribute("data-cmp-id"));
       const idx = compareIds.indexOf(id);
-      if (idx >= 0) {
-        compareIds.splice(idx, 1);
-      } else {
+      if (idx >= 0) compareIds.splice(idx, 1);
+      else {
         if (compareIds.length >= 3) compareIds.shift();
         compareIds.push(id);
       }
@@ -850,7 +823,6 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
     el?.addEventListener("change", renderCatalog);
   });
 
-  // Compare Page
   function initCompareSelects() {
     const sels = [document.getElementById("sel0"), document.getElementById("sel1"), document.getElementById("sel2")];
     if (!sels[0]) return;
@@ -860,11 +832,9 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
     sels[0].innerHTML = opts;
     sels[1].innerHTML = opts;
     sels[2].innerHTML = '<option value="">None</option>' + opts;
-
     sels[0].value = String(INITIAL_PROTEINS[0].id);
     sels[1].value = String(INITIAL_PROTEINS[4].id);
     sels[2].value = "";
-
     sels.forEach(s => s?.addEventListener("change", renderCompare));
   }
 
@@ -881,19 +851,13 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
       updateCompareBar();
     }
 
-    const selected = sels
-      .map(s => Number(s?.value))
-      .filter(Boolean)
-      .map(id => INITIAL_PROTEINS.find(p => p.id === id))
-      .filter(Boolean);
-
+    const selected = sels.map(s => Number(s?.value)).filter(Boolean).map(id => INITIAL_PROTEINS.find(p => p.id === id)).filter(Boolean);
     if (selected.length < 2) {
       wrap.innerHTML = '<div class="panel">Select at least two products above to compare side by side.</div>';
       return;
     }
 
     const scored = selected.map(p => ({ p, s: scoreProtein(p), v: valueMetrics(p, prices[p.id]) }));
-
     function row(label, fn) {
       return '<tr><th>' + label + '</th>' + scored.map(item => '<td>' + fn(item) + '</td>').join("") + '</tr>';
     }
@@ -946,7 +910,6 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
       const scoop = Number(document.getElementById("tmScoop").value);
       const protein = Number(document.getElementById("tmProtein").value);
       const sugar = Number(document.getElementById("tmSugar").value || 0);
-
       if (!price || !net || !scoop || protein < 0) return;
 
       const yieldPct = (protein / scoop) * 100;
@@ -977,7 +940,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
     });
   }
 
-  // Tool 2: Packaged Food Barcode Checker (Camera + Manual + Admin Photo AI + Local DB)
+  // Tool 2: Packaged Food Barcode Checker
   const pmpAdminBtn = document.getElementById("pmpAdminBtn");
   const pmpAdminDbTools = document.getElementById("pmpAdminDbTools");
   const pmpCamBtn = document.getElementById("pmpCamBtn");
@@ -1010,6 +973,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
   const pmpOut = document.getElementById("pmpOut");
   const pmpSavedList = document.getElementById("pmpSavedList");
   const pmpExportDb = document.getElementById("pmpExportDb");
+  const pmpExportCsv = document.getElementById("pmpExportCsv");
   const pmpImportDb = document.getElementById("pmpImportDb");
 
   let isAdminUnlocked = false;
@@ -1018,34 +982,41 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
   let camStream = null;
   let camTimer = null;
 
+  function shrinkDataUrl(dataUrl, maxDim = 640, quality = 0.72) {
+    return new Promise(resolve => {
+      if (!dataUrl || !dataUrl.startsWith("data:image/")) return resolve("");
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+        const w = Math.max(1, Math.round(img.width * scale));
+        const h = Math.max(1, Math.round(img.height * scale));
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL("image/jpeg", quality));
+      };
+      img.onerror = () => resolve("");
+      img.src = dataUrl;
+    });
+  }
+
   function stopCamera() {
-    if (camTimer) {
-      clearInterval(camTimer);
-      camTimer = null;
-    }
-    if (camStream) {
-      camStream.getTracks().forEach(t => t.stop());
-      camStream = null;
-    }
+    if (camTimer) { clearInterval(camTimer); camTimer = null; }
+    if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
     if (pmpCamWrap) pmpCamWrap.style.display = "none";
     if (pmpCamBtn) pmpCamBtn.textContent = "Scan Barcode with Camera";
   }
 
   pmpCamBtn?.addEventListener("click", async () => {
-    if (camStream) {
-      stopCamera();
-      return;
-    }
+    if (camStream) { stopCamera(); return; }
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       if (pmpMsg) pmpMsg.textContent = "Camera access is not supported in this browser. Type the barcode number below.";
       return;
     }
     try {
       camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
-      if (pmpVideo) {
-        pmpVideo.srcObject = camStream;
-        await pmpVideo.play();
-      }
+      if (pmpVideo) { pmpVideo.srcObject = camStream; await pmpVideo.play(); }
       if (pmpCamWrap) pmpCamWrap.style.display = "block";
       if (pmpCamBtn) pmpCamBtn.textContent = "Stop Camera";
       if (pmpMsg) pmpMsg.textContent = "Point camera at the pack barcode...";
@@ -1125,18 +1096,12 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
       try {
         const resp = await fetch(WORKER_URL, {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "X-Admin-Pin": ADMIN_PIN
-          },
-          body: JSON.stringify({
-            productPhoto: productPhotoDataUrl,
-            labelPhoto: labelPhotoDataUrl
-          })
+          headers: { "Content-Type": "application/json", "X-Admin-Pin": ADMIN_PIN },
+          body: JSON.stringify({ productPhoto: productPhotoDataUrl, labelPhoto: labelPhotoDataUrl })
         });
-        if (!resp.ok) throw new Error("Worker HTTP " + resp.status);
-        const parsed = await resp.json();
-        applyParsedLabelData(parsed);
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok) throw new Error(data?.error || ("Worker HTTP " + resp.status));
+        applyParsedLabelData(data);
         if (pmpMsg) pmpMsg.textContent = "Done! Fields auto-filled from photos. Review and click Save to Database.";
       } catch (err) {
         if (pmpMsg) pmpMsg.textContent = "AI extraction failed (" + (err?.message || "network error") + ") — check Worker code and secrets.";
@@ -1149,10 +1114,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
   function renderSavedList() {
     if (!pmpSavedList) return;
     const keys = Object.keys(customFoods);
-    if (!keys.length) {
-      pmpSavedList.innerHTML = "";
-      return;
-    }
+    if (!keys.length) { pmpSavedList.innerHTML = ""; return; }
     pmpSavedList.innerHTML =
       '<div style="font-size:13px;font-weight:700;color:var(--muted);margin-bottom:6px">Saved custom barcodes (' + keys.length + ')</div>' +
       keys.map(code => {
@@ -1171,15 +1133,12 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
 
   pmpSavedList?.addEventListener("click", e => {
     const viewBtn = e.target.closest("button[data-view-code]");
-    if (viewBtn) {
-      lookupBarcode(viewBtn.getAttribute("data-view-code"));
-      return;
-    }
+    if (viewBtn) { lookupBarcode(viewBtn.getAttribute("data-view-code")); return; }
     const delBtn = e.target.closest("button[data-del-code]");
     if (delBtn && isAdminUnlocked) {
       const code = delBtn.getAttribute("data-del-code");
       delete customFoods[code];
-      saveCustomFoods();
+      try { saveCustomFoods(); } catch (_) {}
       renderSavedList();
       if (pmpMsg) pmpMsg.textContent = "Deleted barcode " + code + ".";
     }
@@ -1222,16 +1181,12 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
 
     if (protein >= 25) { score += 12; reasons.push({ text: "High protein (" + protein + "g/100g)", pos: true }); }
     else if (protein >= 12) { score += 6; reasons.push({ text: "Moderate protein (" + protein + "g/100g)", pos: true }); }
-
     if (fiber >= 5) { score += 6; reasons.push({ text: "Good fibre (" + fiber + "g/100g)", pos: true }); }
-
     if (sugar > 15) { score -= 18; reasons.push({ text: "High sugar (" + sugar + "g/100g)", pos: false }); }
     else if (sugar > 5) { score -= 8; reasons.push({ text: "Moderate sugar (" + sugar + "g/100g)", pos: false }); }
     else { score += 5; reasons.push({ text: "Low sugar (" + sugar + "g/100g)", pos: true }); }
-
     if (sat > 8 && item.cat !== "fat") { score -= 14; reasons.push({ text: "High saturated fat (" + sat + "g/100g)", pos: false }); }
     if (sodium > 600) { score -= 12; reasons.push({ text: "High sodium (" + sodium + "mg/100g)", pos: false }); }
-
     if (/(sucralose|acesulfame|aspartame|saccharin|maltodextrin|palm oil|hydrogenated)/i.test(ing)) {
       score -= 10;
       reasons.push({ text: "Contains additive/sweetener/oil flag in ingredients", pos: false });
@@ -1245,15 +1200,9 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
   function renderBarcodeItem(item) {
     if (!pmpOut) return;
     const { score, cls, reasons } = scoreFoodItem(item);
-    const photoHtml = item.photo
-      ? '<img src="' + esc(item.photo) + '" alt="' + esc(item.name) + '" class="pmp-card-photo">'
-      : '';
-    const labelHtml = item.labelPhoto
-      ? '<div style="margin-top:10px"><img src="' + esc(item.labelPhoto) + '" alt="Label photo" style="max-width:220px;border-radius:8px;border:1px solid var(--border)"></div>'
-      : '';
-    const reasonsHtml = reasons.map(r =>
-      '<li class="' + (r.pos ? "pos" : "neg") + '">' + esc(r.text) + '</li>'
-    ).join("");
+    const photoHtml = item.photo ? '<img src="' + esc(item.photo) + '" alt="' + esc(item.name) + '" class="pmp-card-photo">' : '';
+    const labelHtml = item.labelPhoto ? '<div style="margin-top:10px"><img src="' + esc(item.labelPhoto) + '" alt="Label photo" style="max-width:220px;border-radius:8px;border:1px solid var(--border)"></div>' : '';
+    const reasonsHtml = reasons.map(r => '<li class="' + (r.pos ? "pos" : "neg") + '">' + esc(r.text) + '</li>').join("");
 
     pmpOut.innerHTML =
       '<div class="pmp-card">' +
@@ -1291,10 +1240,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
 
   function lookupBarcode(rawCode) {
     const code = String(rawCode || "").replace(/\D/g, "").trim();
-    if (!code) {
-      if (pmpMsg) pmpMsg.textContent = "Enter a valid barcode number.";
-      return;
-    }
+    if (!code) { if (pmpMsg) pmpMsg.textContent = "Enter a valid barcode number."; return; }
     if (pmpCodeInput) pmpCodeInput.value = code;
     const found = customFoods[code] || SAMPLE_BARCODES[code];
     if (found) {
@@ -1307,51 +1253,33 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
     }
   }
 
-  pmpManualForm?.addEventListener("submit", e => {
-    e.preventDefault();
-    lookupBarcode(pmpCodeInput?.value);
-  });
+  pmpManualForm?.addEventListener("submit", e => { e.preventDefault(); lookupBarcode(pmpCodeInput?.value); });
 
   pmpPresetCreatine?.addEventListener("click", () => {
-    applyParsedLabelData({
-      name: "Creatine Monohydrate",
-      brand: "Generic",
-      cat: "supp",
-      protein: 0,
-      sugar: 0,
-      sat: 0,
-      sodium: 0,
-      fiber: 0,
-      ingredients: "100% Creatine Monohydrate"
-    });
+    applyParsedLabelData({ name: "Creatine Monohydrate", brand: "Generic", cat: "supp", protein: 0, sugar: 0, sat: 0, sodium: 0, fiber: 0, ingredients: "100% Creatine Monohydrate" });
   });
 
   pmpPresetGhee?.addEventListener("click", () => {
-    applyParsedLabelData({
-      name: "Pure Cow Ghee",
-      brand: "Generic",
-      cat: "fat",
-      protein: 0,
-      sugar: 0,
-      sat: 62,
-      sodium: 0,
-      fiber: 0,
-      ingredients: "Milk Fat"
-    });
+    applyParsedLabelData({ name: "Pure Cow Ghee", brand: "Generic", cat: "fat", protein: 0, sugar: 0, sat: 62, sodium: 0, fiber: 0, ingredients: "Milk Fat" });
   });
 
-  pmpCancelAdd?.addEventListener("click", () => {
-    if (pmpAddWrap) pmpAddWrap.style.display = "none";
-  });
+  pmpCancelAdd?.addEventListener("click", () => { if (pmpAddWrap) pmpAddWrap.style.display = "none"; });
 
-  pmpAddForm?.addEventListener("submit", e => {
+  pmpAddForm?.addEventListener("submit", async e => {
     e.preventDefault();
-    const code = String((pmpPBarcode?.value || pmpCodeInput?.value || "")).replace(/\D/g, "").trim();
+    let code = String((pmpPBarcode?.value || pmpCodeInput?.value || "")).replace(/\D/g, "").trim();
     const name = (pmpPName?.value || "").trim();
-    if (!code || !name) {
-      if (pmpMsg) pmpMsg.textContent = "Enter both a barcode number and a product name before saving.";
+    if (!name) {
+      if (pmpMsg) pmpMsg.textContent = "Enter a product name before saving.";
       return;
     }
+    if (!code) {
+      code = "99" + String(Date.now()).slice(-11);
+      if (pmpPBarcode) pmpPBarcode.value = code;
+    }
+
+    const smallProductPhoto = await shrinkDataUrl(productPhotoDataUrl);
+    const smallLabelPhoto = await shrinkDataUrl(labelPhotoDataUrl);
 
     const entry = {
       code,
@@ -1364,15 +1292,28 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
       fiber: Number(pmpPFiber?.value || 0),
       protein: Number(pmpPProtein?.value || 0),
       ingredients: (pmpPIng?.value || "").trim(),
-      photo: productPhotoDataUrl,
-      labelPhoto: labelPhotoDataUrl
+      photo: smallProductPhoto,
+      labelPhoto: smallLabelPhoto
     };
 
     customFoods[code] = entry;
-    saveCustomFoods();
+    try {
+      saveCustomFoods();
+    } catch (_) {
+      entry.photo = "";
+      entry.labelPhoto = "";
+      customFoods[code] = entry;
+      try {
+        saveCustomFoods();
+      } catch (err2) {
+        if (pmpMsg) pmpMsg.textContent = "Browser storage full — export and clear old items first.";
+        return;
+      }
+    }
+
     renderSavedList();
     if (pmpAddWrap) pmpAddWrap.style.display = "none";
-    if (pmpMsg) pmpMsg.textContent = "Saved " + name + " (" + code + ") to local database.";
+    if (pmpMsg) pmpMsg.textContent = "Saved " + name + " (barcode " + code + ") to database.";
     renderBarcodeItem(entry);
   });
 
@@ -1384,6 +1325,48 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
     a.download = "pmp_custom_foods_v1.json";
     a.click();
     URL.revokeObjectURL(url);
+  });
+
+  function csvCell(val) {
+    const str = String(val == null ? "" : val).replace(/"/g, '""');
+    return '"' + str + '"';
+  }
+
+  pmpExportCsv?.addEventListener("click", () => {
+    const keys = Object.keys(customFoods);
+    if (!keys.length) {
+      if (pmpMsg) pmpMsg.textContent = "No saved products to export yet.";
+      return;
+    }
+    const headers = [
+      "code", "product_name", "brands", "categories_en",
+      "ingredients_text", "proteins_100g", "sugars_100g",
+      "saturated-fat_100g", "sodium_100g", "fiber_100g"
+    ];
+    const rows = [headers.join(",")];
+    keys.forEach(code => {
+      const it = customFoods[code];
+      rows.push([
+        csvCell(it.code || code),
+        csvCell(it.name),
+        csvCell(it.brand),
+        csvCell(it.cat === "supp" ? "Supplements" : it.cat === "fat" ? "Fats & Oils" : "Packaged Food"),
+        csvCell(it.ingredients),
+        csvCell(it.protein),
+        csvCell(it.sugar),
+        csvCell(it.sat),
+        csvCell(it.sodium),
+        csvCell(it.fiber)
+      ].join(","));
+    });
+    const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "pmp_openfoodfacts_export.csv";
+    a.click();
+    URL.revokeObjectURL(url);
+    if (pmpMsg) pmpMsg.textContent = "Downloaded " + keys.length + " products as CSV (opens in Excel).";
   });
 
   pmpImportDb?.addEventListener("change", () => {
@@ -1416,22 +1399,15 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
     if (!out || !cWeight || !cActivity) return;
 
     const w = Math.max(30, Math.min(250, Number(cWeight.value) || 60));
-    const ranges = {
-      sed: [0.8, 1.0],
-      light: [1.0, 1.4],
-      regular: [1.4, 1.8],
-      heavy: [1.6, 2.0]
-    };
+    const ranges = { sed: [0.8, 1.0], light: [1.0, 1.4], regular: [1.4, 1.8], heavy: [1.6, 2.0] };
     const [loM, hiM] = ranges[cActivity.value] || ranges.regular;
     const loG = Math.round(w * loM);
     const hiG = Math.round(w * hiM);
     const midG = Math.round((loG + hiG) / 2);
-
     const eaten = Math.max(0, Number(cFood?.value) || 0);
     const selectedId = Number(cProduct?.value || 0);
     const prod = INITIAL_PROTEINS.find(p => p.id === selectedId);
     const perScoop = prod ? prod.protein : 24;
-
     const gap = Math.max(0, midG - eaten);
     const scoopsNeeded = gap > 0 ? (gap / perScoop).toFixed(1) : "0";
 
@@ -1447,9 +1423,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
     if (!sel) return;
     sel.innerHTML =
       '<option value="0">A typical powder (24 g per scoop)</option>' +
-      INITIAL_PROTEINS.map(p =>
-        '<option value="' + p.id + '">' + esc(p.brand + " — " + p.protein + " g/scoop") + '</option>'
-      ).join("");
+      INITIAL_PROTEINS.map(p => '<option value="' + p.id + '">' + esc(p.brand + " — " + p.protein + " g/scoop") + '</option>').join("");
     ["cWeight", "cActivity", "cFood", "cProduct"].forEach(id => {
       document.getElementById(id)?.addEventListener("input", renderCalculator);
       document.getElementById(id)?.addEventListener("change", renderCalculator);
