@@ -336,7 +336,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
 
           <div id="pmpAddWrap" class="pmp-add-wrap">
             <h3>Admin: Add product &amp; two photos for barcode <span id="pmpAddCodeLabel"></span></h3>
-            <p class="pmp-lead" style="margin-bottom:8px;">Upload (1) the product photo and (2) the ingredient/nutrition label photo. AI reads them and fills all fields automatically. Only the product photo is kept in storage.</p>
+            <p class="pmp-lead" style="margin-bottom:8px;">Upload (1) the product photo and (2) the ingredient/nutrition label photo. AI reads them and fills all fields automatically. Only the product photo is kept.</p>
 
             <div class="pmp-photo-pair">
               <div class="pmp-photo-slot">
@@ -545,7 +545,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
   let customFoods = {};
   try { customFoods = JSON.parse(localStorage.getItem(LS_CUSTOM_FOODS_KEY) || "{}"); } catch (_) {}
   function saveCustomFoods() {
-    localStorage.setItem(LS_CUSTOM_FOODS_KEY, JSON.stringify(customFoods));
+    try { localStorage.setItem(LS_CUSTOM_FOODS_KEY, JSON.stringify(customFoods)); } catch (_) {}
   }
 
   let compareIds = [];
@@ -995,6 +995,42 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
   let camStream = null;
   let camTimer = null;
 
+  async function syncFoodsFromKv() {
+    try {
+      const resp = await fetch(WORKER_URL + "/foods");
+      if (!resp.ok) return;
+      const remoteFoods = await resp.json();
+      if (remoteFoods && typeof remoteFoods === "object") {
+        customFoods = { ...remoteFoods };
+        saveCustomFoods();
+        renderSavedList();
+      }
+    } catch (_) {}
+  }
+
+  async function saveFoodToKv(entry) {
+    const resp = await fetch(WORKER_URL + "/foods", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Admin-Pin": ADMIN_PIN },
+      body: JSON.stringify({ ...entry, labelPhoto: "" })
+    });
+    if (!resp.ok) {
+      const err = await resp.json().catch(() => ({}));
+      throw new Error(err?.error || ("KV HTTP " + resp.status));
+    }
+  }
+
+  async function deleteFoodFromKv(code) {
+    const resp = await fetch(WORKER_URL + "/foods?code=" + encodeURIComponent(code), {
+      method: "DELETE",
+      headers: { "X-Admin-Pin": ADMIN_PIN }
+    });
+    if (!resp.ok) {
+      const err = await resp.json().catch(() => ({}));
+      throw new Error(err?.error || ("KV HTTP " + resp.status));
+    }
+  }
+
   function shrinkDataUrl(dataUrl, maxDim = 640, quality = 0.72) {
     return new Promise(resolve => {
       if (!dataUrl || !dataUrl.startsWith("data:image/")) return resolve("");
@@ -1211,16 +1247,21 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
       }).join("");
   }
 
-  pmpSavedList?.addEventListener("click", e => {
+  pmpSavedList?.addEventListener("click", async e => {
     const viewBtn = e.target.closest("button[data-view-code]");
     if (viewBtn) { lookupBarcode(viewBtn.getAttribute("data-view-code")); return; }
     const delBtn = e.target.closest("button[data-del-code]");
     if (delBtn && isAdminUnlocked) {
       const code = delBtn.getAttribute("data-del-code");
       delete customFoods[code];
-      try { saveCustomFoods(); } catch (_) {}
+      saveCustomFoods();
       renderSavedList();
-      if (pmpMsg) pmpMsg.textContent = "Deleted barcode " + code + ".";
+      try {
+        await deleteFoodFromKv(code);
+        if (pmpMsg) pmpMsg.textContent = "Deleted barcode " + code + " from cloud & cache.";
+      } catch (err) {
+        if (pmpMsg) pmpMsg.textContent = "Deleted locally, KV sync failed (" + (err?.message || "network error") + ").";
+      }
     }
   });
 
@@ -1325,11 +1366,28 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
     if (pmpPBarcode) pmpPBarcode.value = code || "";
   }
 
-  function lookupBarcode(rawCode) {
+  async function lookupBarcode(rawCode) {
     const code = String(rawCode || "").replace(/\D/g, "").trim();
     if (!code) { if (pmpMsg) pmpMsg.textContent = "Enter a valid barcode number."; return; }
     if (pmpCodeInput) pmpCodeInput.value = code;
-    const found = customFoods[code] || SAMPLE_BARCODES[code];
+
+    let found = customFoods[code];
+    if (!found) {
+      try {
+        const resp = await fetch(WORKER_URL + "/foods?code=" + encodeURIComponent(code));
+        if (resp.ok) {
+          const remoteItem = await resp.json();
+          if (remoteItem && remoteItem.name) {
+            found = remoteItem;
+            customFoods[code] = remoteItem;
+            saveCustomFoods();
+            renderSavedList();
+          }
+        }
+      } catch (_) {}
+    }
+    if (!found) found = SAMPLE_BARCODES[code];
+
     if (found) {
       if (pmpMsg) pmpMsg.textContent = "Found: " + found.name;
       if (pmpAddWrap) pmpAddWrap.style.display = "none";
@@ -1388,23 +1446,17 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
     };
 
     customFoods[code] = entry;
-    try {
-      saveCustomFoods();
-    } catch (_) {
-      entry.photo = "";
-      customFoods[code] = entry;
-      try {
-        saveCustomFoods();
-      } catch (err2) {
-        if (pmpMsg) pmpMsg.textContent = "Browser storage full — export and clear old items first.";
-        return;
-      }
-    }
-
+    saveCustomFoods();
     renderSavedList();
     if (pmpAddWrap) pmpAddWrap.style.display = "none";
-    if (pmpMsg) pmpMsg.textContent = "Saved " + name + " (barcode " + code + ") to database (label photo not stored).";
     renderBarcodeItem(entry);
+
+    try {
+      await saveFoodToKv(entry);
+      if (pmpMsg) pmpMsg.textContent = "Saved " + name + " (barcode " + code + ") to Cloudflare KV.";
+    } catch (err) {
+      if (pmpMsg) pmpMsg.textContent = "Saved locally, KV sync failed (" + (err?.message || "network error") + ").";
+    }
   });
 
   pmpExportDb?.addEventListener("click", () => {
@@ -1487,18 +1539,20 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
     }
   });
 
-  pmpStripLabels?.addEventListener("click", () => {
+  pmpStripLabels?.addEventListener("click", async () => {
     let freed = 0;
-    Object.keys(customFoods).forEach(code => {
+    const keys = Object.keys(customFoods);
+    for (const code of keys) {
       if (customFoods[code]?.labelPhoto) {
         freed += customFoods[code].labelPhoto.length;
         customFoods[code].labelPhoto = "";
+        try { await saveFoodToKv(customFoods[code]); } catch (_) {}
       }
-    });
+    }
     saveCustomFoods();
     renderSavedList();
     if (pmpMsg) {
-      pmpMsg.textContent = "Removed label photos from storage (~" + Math.round(freed / 1024) + " KB freed).";
+      pmpMsg.textContent = "Removed label photos (~" + Math.round(freed / 1024) + " KB freed).";
     }
   });
 
@@ -1506,14 +1560,24 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
     const file = pmpImportDb.files?.[0];
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = () => {
+    reader.onload = async () => {
       try {
         const imported = JSON.parse(String(reader.result || "{}"));
         if (imported && typeof imported === "object") {
           customFoods = { ...customFoods, ...imported };
           saveCustomFoods();
           renderSavedList();
-          if (pmpMsg) pmpMsg.textContent = "Imported custom foods database.";
+          let synced = 0;
+          for (const code of Object.keys(imported)) {
+            const item = imported[code];
+            if (item && item.name) {
+              try {
+                await saveFoodToKv({ ...item, code: item.code || code });
+                synced += 1;
+              } catch (_) {}
+            }
+          }
+          if (pmpMsg) pmpMsg.textContent = "Imported database (" + synced + " synced to Cloudflare KV).";
         }
       } catch (_) {
         if (pmpMsg) pmpMsg.textContent = "Invalid JSON file.";
@@ -1569,6 +1633,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
   initCalculatorSelect();
   renderCalculator();
   renderSavedList();
+  syncFoodsFromKv();
   route();
 })();
 </script>
