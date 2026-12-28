@@ -316,7 +316,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
             <h2 style="margin:0">Barcode &amp; Label Checker</h2>
             <button type="button" id="pmpAdminBtn" class="pmp-btn-dark" style="padding:7px 12px;font-size:12px">Admin</button>
           </div>
-          <p class="pmp-lead">Scan a pack barcode or type the digits below (try <code>8904525400265</code> or <code>8906067021618</code>).</p>
+          <p class="pmp-lead">Scan a pack barcode or type the digits below (try <code>8906116953181</code>, <code>8904525400265</code>, or <code>8906067021618</code>).</p>
 
           <div class="pmp-top-actions">
             <button type="button" id="pmpCamBtn" class="pmp-scan-btn">Scan Barcode with Camera</button>
@@ -473,6 +473,8 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
   const AFFILIATE_TAG = "pickmyprote03-21";
   const ADMIN_PIN = "1234";
   const WORKER_URL = "https://pmp-label-ai.epsuboth53.workers.dev";
+  const ENRICHED_SEED_URL = "/pmp_protein_scanner_seed_enriched.json";
+  const OFF_API_URL = "https://world.openfoodfacts.org/api/v2/product/";
 
   const INITIAL_PROTEINS = [
     {id:1,brand:"AS-IT-IS Nutrition",name:"ATOM Whey Protein (Double Rich Chocolate, 1 kg)",category:"Whey Concentrate",scoop:36,protein:27,servings:27,packG:1000,ingredients:"WPC 80%, Cocoa, Digestive Enzymes, Sucralose",query:"AS-IT-IS ATOM Whey Protein 1kg",verified:false,note:"",reportUrl:null,aminoDisclosed:false},
@@ -548,6 +550,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
     try { localStorage.setItem(LS_CUSTOM_FOODS_KEY, JSON.stringify(customFoods)); } catch (_) {}
   }
 
+  let enrichedSeedCache = null;
   let compareIds = [];
 
   function esc(str) {
@@ -995,6 +998,94 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
   let camStream = null;
   let camTimer = null;
 
+  function parseServingGrams(servingText, fallback = 0) {
+    const match = String(servingText || "").match(/(\d+(?:\.\d+)?)\s*g/i);
+    const val = match ? parseFloat(match[1]) : NaN;
+    return Number.isFinite(val) && val > 0 ? val : fallback;
+  }
+
+  async function loadEnrichedSeed() {
+    if (Array.isArray(enrichedSeedCache)) return enrichedSeedCache;
+    try {
+      const resp = await fetch(ENRICHED_SEED_URL, { cache: "no-store" });
+      if (!resp.ok) {
+        enrichedSeedCache = [];
+        return enrichedSeedCache;
+      }
+      const data = await resp.json();
+      enrichedSeedCache = Array.isArray(data) ? data : (Array.isArray(data.products) ? data.products : []);
+      return enrichedSeedCache;
+    } catch (_) {
+      enrichedSeedCache = [];
+      return enrichedSeedCache;
+    }
+  }
+
+  function mapEnrichedSeedItem(item, code) {
+    const m = item.macros_per_100g || {};
+    const sodiumMg = m.sodium_g_100g != null
+      ? Math.round(Number(m.sodium_g_100g) * 1000)
+      : (m.salt_g_100g != null ? Math.round(Number(m.salt_g_100g) * 400) : 0);
+    return {
+      code,
+      name: item.name || item.brand || ("Product " + code),
+      brand: item.brand || "",
+      cat: "supp",
+      kcal: m.energy_kcal_100g ?? 0,
+      protein: m.protein_g_100g ?? 0,
+      carbs: m.carbs_g_100g ?? 0,
+      sugar: m.sugars_g_100g ?? 0,
+      addedSugar: 0,
+      sat: m.saturated_fat_g_100g ?? 0,
+      transFat: 0,
+      sodium: sodiumMg,
+      fiber: m.fiber_g_100g ?? 0,
+      servingG: parseServingGrams(item.serving_size, 0),
+      ingredients: item.ingredients_text || "",
+      sourceUrl: item.off_source_url || "",
+      sourceLabel: "Enriched JSON (Open Food Facts)",
+      photo: "",
+      labelPhoto: ""
+    };
+  }
+
+  async function fetchOpenFoodFactsItem(code) {
+    try {
+      const resp = await fetch(OFF_API_URL + encodeURIComponent(code) + ".json", { cache: "no-store" });
+      if (!resp.ok) return null;
+      const json = await resp.json();
+      if (json.status !== 1 || !json.product) return null;
+      const p = json.product;
+      const n = p.nutriments || {};
+      const sodiumMg = n.sodium_100g != null
+        ? Math.round(Number(n.sodium_100g) * 1000)
+        : (n.salt_100g != null ? Math.round(Number(n.salt_100g) * 400) : 0);
+      return {
+        code,
+        name: p.product_name || p.product_name_en || ("Product " + code),
+        brand: p.brands || "",
+        cat: "food",
+        kcal: n["energy-kcal_100g"] ?? 0,
+        protein: n.proteins_100g ?? 0,
+        carbs: n.carbohydrates_100g ?? 0,
+        sugar: n.sugars_100g ?? 0,
+        addedSugar: 0,
+        sat: n["saturated-fat_100g"] ?? 0,
+        transFat: n["trans-fat_100g"] ?? 0,
+        sodium: sodiumMg,
+        fiber: n.fiber_100g ?? 0,
+        servingG: Number(p.serving_quantity) || parseServingGrams(p.serving_size, 0),
+        ingredients: p.ingredients_text || p.ingredients_text_en || "",
+        sourceUrl: "https://world.openfoodfacts.org/product/" + encodeURIComponent(code),
+        sourceLabel: "Open Food Facts (Live)",
+        photo: p.image_front_small_url || "",
+        labelPhoto: ""
+      };
+    } catch (_) {
+      return null;
+    }
+  }
+
   async function syncFoodsFromKv() {
     try {
       const resp = await fetch(WORKER_URL + "/foods");
@@ -1327,6 +1418,9 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
     const { score, cls, reasons } = scoreFoodItem(item);
     const photoHtml = item.photo ? '<img src="' + esc(item.photo) + '" alt="' + esc(item.name) + '" class="pmp-card-photo">' : '';
     const reasonsHtml = reasons.map(r => '<li class="' + (r.pos ? "pos" : "neg") + '">' + esc(r.text) + '</li>').join("");
+    const sourceHtml = item.sourceUrl
+      ? '<p class="pmp-note"><strong>Source:</strong> ' + esc(item.sourceLabel || "Open Food Facts") + ' · <a href="' + esc(item.sourceUrl) + '" target="_blank" rel="noopener">View product</a></p>'
+      : (item.sourceLabel ? '<p class="pmp-note"><strong>Source:</strong> ' + esc(item.sourceLabel) + '</p>' : '');
 
     pmpOut.innerHTML =
       '<div class="pmp-card">' +
@@ -1351,6 +1445,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
           '<tr><td>Fibre / 100g</td><td>' + esc(item.fiber || 0) + ' g</td></tr>' +
         '</table>' +
         (item.ingredients ? '<p class="pmp-note"><strong>Ingredients:</strong> ' + esc(item.ingredients) + '</p>' : '') +
+        sourceHtml +
         (reasonsHtml ? '<ul class="flags">' + reasonsHtml + '</ul>' : '') +
       '</div>';
   }
@@ -1370,6 +1465,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
     const code = String(rawCode || "").replace(/\D/g, "").trim();
     if (!code) { if (pmpMsg) pmpMsg.textContent = "Enter a valid barcode number."; return; }
     if (pmpCodeInput) pmpCodeInput.value = code;
+    if (pmpMsg) pmpMsg.textContent = "Looking up barcode " + code + "...";
 
     let found = customFoods[code];
     if (!found) {
@@ -1386,7 +1482,21 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
         }
       } catch (_) {}
     }
+
+    if (!found) {
+      const seedList = await loadEnrichedSeed();
+      const seedMatch = seedList.find(it => {
+        const itemCode = String(it.barcode || it.ean || it.gtin || it.code || "").replace(/\D/g, "").trim();
+        return itemCode === code && it.off_status === "matched" && it.macros_per_100g;
+      });
+      if (seedMatch) found = mapEnrichedSeedItem(seedMatch, code);
+    }
+
     if (!found) found = SAMPLE_BARCODES[code];
+
+    if (!found) {
+      found = await fetchOpenFoodFactsItem(code);
+    }
 
     if (found) {
       if (pmpMsg) pmpMsg.textContent = "Found: " + found.name;
@@ -1633,6 +1743,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
   initCalculatorSelect();
   renderCalculator();
   renderSavedList();
+  loadEnrichedSeed();
   syncFoodsFromKv();
   route();
 })();
