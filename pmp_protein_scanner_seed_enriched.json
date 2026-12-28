@@ -1,0 +1,62 @@
+[
+  {
+    "id": "as-it-is-raw-whey-1kg",
+    "name": "AS-IT-IS Nutrition Pure Whey Protein Concentrate (Raw)",
+    "brand": "AS-IT-IS Nutrition",
+    "category": "Unflavored / Raw Protein",
+    "tier": "Budget",
+    "barcode": "",
+    "serving_size": "30g",
+    "amazon_tag": "pickmyprote03-21",
+    "notes": "Starter entry — add real EAN/UPC barcode from pack before running enrichment",
+    "off_status": "no_barcode"
+  },
+  {
+    "id": "muscleblaze-biozyme-whey",
+    "name": "MuscleBlaze BioEnzyme Performance Whey",
+    "brand": "MuscleBlaze",
+    "category": "General Fitness",
+    "tier": "Mid-Range",
+    "barcode": "",
+    "serving_size": "36g",
+    "amazon_tag": "pickmyprote03-21",
+    "notes": "Starter entry — add real EAN/UPC barcode from pack before running enrichment",
+    "off_status": "no_barcode"
+  },
+  {
+    "id": "optimum-nutrition-gold-standard-whey",
+    "name": "Optimum Nutrition Gold Standard 100% Whey",
+    "brand": "Optimum Nutrition",
+    "category": "General Fitness",
+    "tier": "Premium",
+    "barcode": "",
+    "serving_size": "30.4g",
+    "amazon_tag": "pickmyprote03-21",
+    "notes": "Starter entry — add real EAN/UPC barcode from pack before running enrichment",
+    "off_status": "no_barcode"
+  },
+  {
+    "id": "cosmix-no-nonsense-plant-protein",
+    "name": "Cosmix No Nonsense Plant Protein",
+    "brand": "Cosmix",
+    "category": "Plant Protein",
+    "tier": "Mid-Range",
+    "barcode": "",
+    "serving_size": "33g",
+    "amazon_tag": "pickmyprote03-21",
+    "notes": "Starter entry — add real EAN/UPC barcode from pack before running enrichment",
+    "off_status": "no_barcode"
+  },
+  {
+    "id": "yoga-bar-protein-bar-20g",
+    "name": "Yoga Bar 20g Protein Bar",
+    "brand": "Yoga Bar",
+    "category": "Weight Loss & Lean Muscle",
+    "tier": "Budget",
+    "barcode": "",
+    "serving_size": "60g",
+    "amazon_tag": "pickmyprote03-21",
+    "notes": "Starter entry — add real EAN/UPC barcode from pack before running enrichment",
+    "off_status": "no_barcode"
+  }
+]
