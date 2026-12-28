@@ -8,7 +8,7 @@
     "barcode": "",
     "serving_size": "30g",
     "amazon_tag": "pickmyprote03-21",
-    "notes": "Starter entry — add real EAN/UPC barcode from pack before running enrichment",
+    "notes": "Add real EAN/UPC barcode from pack before running enrichment",
     "off_status": "no_barcode"
   },
   {
@@ -17,11 +17,25 @@
     "brand": "MuscleBlaze",
     "category": "General Fitness",
     "tier": "Mid-Range",
-    "barcode": "",
+    "barcode": "8906116953181",
     "serving_size": "36g",
     "amazon_tag": "pickmyprote03-21",
-    "notes": "Starter entry — add real EAN/UPC barcode from pack before running enrichment",
-    "off_status": "no_barcode"
+    "notes": "Test barcode for Open Food Facts enrichment",
+    "off_status": "matched",
+    "off_source_url": "https://world.openfoodfacts.org/product/8906116953181",
+    "macros_per_100g": {
+      "energy_kcal_100g": 387.8,
+      "protein_g_100g": 70.0,
+      "carbs_g_100g": 15.7,
+      "sugars_g_100g": 7.75,
+      "fat_g_100g": 5.0,
+      "saturated_fat_g_100g": 3.09,
+      "fiber_g_100g": null,
+      "sodium_g_100g": 0.47,
+      "salt_g_100g": 1.18
+    },
+    "ingredients_text": "Protein blend (91%) (whey protein concentrate & whey powder), cocoa powder, nature identical flavouring substances, lecithin, MB EnzymePro, salt, bromelain (stabilizer) & sucralose (sweetener).",
+    "nutriscore_grade": "not-applicable"
   },
   {
     "id": "optimum-nutrition-gold-standard-whey",
@@ -32,7 +46,7 @@
     "barcode": "",
     "serving_size": "30.4g",
     "amazon_tag": "pickmyprote03-21",
-    "notes": "Starter entry — add real EAN/UPC barcode from pack before running enrichment",
+    "notes": "Add real EAN/UPC barcode from pack before running enrichment",
     "off_status": "no_barcode"
   },
   {
@@ -44,7 +58,7 @@
     "barcode": "",
     "serving_size": "33g",
     "amazon_tag": "pickmyprote03-21",
-    "notes": "Starter entry — add real EAN/UPC barcode from pack before running enrichment",
+    "notes": "Add real EAN/UPC barcode from pack before running enrichment",
     "off_status": "no_barcode"
   },
   {
@@ -56,7 +70,7 @@
     "barcode": "",
     "serving_size": "60g",
     "amazon_tag": "pickmyprote03-21",
-    "notes": "Starter entry — add real EAN/UPC barcode from pack before running enrichment",
+    "notes": "Add real EAN/UPC barcode from pack before running enrichment",
     "off_status": "no_barcode"
   }
 ]
