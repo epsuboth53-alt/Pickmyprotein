@@ -1,0 +1,32 @@
+name: Enrich Protein Macros
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  enrich:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install requests
+
+      - name: Run enrichment script
+        run: python scripts/enrich_off_macros.py
+
+      - name: Commit enriched JSON
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add pmp_protein_scanner_seed_enriched.json
+          git commit -m "Add enriched Open Food Facts macros" || echo "No changes to commit"
+          git push
