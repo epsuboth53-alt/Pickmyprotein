@@ -8,7 +8,7 @@
     "barcode": "",
     "serving_size": "30g",
     "amazon_tag": "pickmyprote03-21",
-    "notes": "Starter entry — add real EAN/UPC barcode from pack before running enrichment"
+    "notes": "Add real EAN/UPC barcode from pack before running enrichment"
   },
   {
     "id": "muscleblaze-biozyme-whey",
@@ -16,10 +16,10 @@
     "brand": "MuscleBlaze",
     "category": "General Fitness",
     "tier": "Mid-Range",
-    "barcode": "",
+    "barcode": "8906116953181",
     "serving_size": "36g",
     "amazon_tag": "pickmyprote03-21",
-    "notes": "Starter entry — add real EAN/UPC barcode from pack before running enrichment"
+    "notes": "Test barcode for Open Food Facts enrichment"
   },
   {
     "id": "optimum-nutrition-gold-standard-whey",
@@ -30,7 +30,7 @@
     "barcode": "",
     "serving_size": "30.4g",
     "amazon_tag": "pickmyprote03-21",
-    "notes": "Starter entry — add real EAN/UPC barcode from pack before running enrichment"
+    "notes": "Add real EAN/UPC barcode from pack before running enrichment"
   },
   {
     "id": "cosmix-no-nonsense-plant-protein",
@@ -41,7 +41,7 @@
     "barcode": "",
     "serving_size": "33g",
     "amazon_tag": "pickmyprote03-21",
-    "notes": "Starter entry — add real EAN/UPC barcode from pack before running enrichment"
+    "notes": "Add real EAN/UPC barcode from pack before running enrichment"
   },
   {
     "id": "yoga-bar-protein-bar-20g",
@@ -52,6 +52,6 @@
     "barcode": "",
     "serving_size": "60g",
     "amazon_tag": "pickmyprote03-21",
-    "notes": "Starter entry — add real EAN/UPC barcode from pack before running enrichment"
+    "notes": "Add real EAN/UPC barcode from pack before running enrichment"
   }
 ]
