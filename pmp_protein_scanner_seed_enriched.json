@@ -9,7 +9,20 @@
     "serving_size": "30g",
     "amazon_tag": "pickmyprote03-21",
     "notes": "Add real EAN/UPC barcode from pack before running enrichment",
-    "off_status": "no_barcode"
+    "off_status": "no_barcode",
+    "pack_and_serving": {
+      "net_weight_g": 1000,
+      "servings_per_container": 33,
+      "flavor": "Unflavored",
+      "form": "powder",
+      "protein_source": "whey_concentrate",
+      "country_of_sale": "IN"
+    },
+    "clean_label_flags": {
+      "artificial_sweeteners": [],
+      "contains_maltodextrin": false,
+      "allergens": ["milk"]
+    }
   },
   {
     "id": "muscleblaze-biozyme-whey",
@@ -35,7 +48,20 @@
       "salt_g_100g": 1.18
     },
     "ingredients_text": "Protein blend (91%) (whey protein concentrate & whey powder), cocoa powder, nature identical flavouring substances, lecithin, MB EnzymePro, salt, bromelain (stabilizer) & sucralose (sweetener).",
-    "nutriscore_grade": "not-applicable"
+    "nutriscore_grade": "not-applicable",
+    "pack_and_serving": {
+      "net_weight_g": 1000,
+      "servings_per_container": 27,
+      "flavor": "Chocolate",
+      "form": "powder",
+      "protein_source": "whey_concentrate",
+      "country_of_sale": "IN"
+    },
+    "clean_label_flags": {
+      "artificial_sweeteners": ["sucralose"],
+      "contains_maltodextrin": false,
+      "allergens": ["milk", "soy"]
+    }
   },
   {
     "id": "optimum-nutrition-gold-standard-whey",
@@ -47,7 +73,20 @@
     "serving_size": "30.4g",
     "amazon_tag": "pickmyprote03-21",
     "notes": "Add real EAN/UPC barcode from pack before running enrichment",
-    "off_status": "no_barcode"
+    "off_status": "no_barcode",
+    "pack_and_serving": {
+      "net_weight_g": 907,
+      "servings_per_container": 29,
+      "flavor": "Double Rich Chocolate",
+      "form": "powder",
+      "protein_source": "whey_isolate",
+      "country_of_sale": "IN"
+    },
+    "clean_label_flags": {
+      "artificial_sweeteners": [],
+      "contains_maltodextrin": false,
+      "allergens": ["milk", "soy"]
+    }
   },
   {
     "id": "cosmix-no-nonsense-plant-protein",
@@ -59,7 +98,20 @@
     "serving_size": "33g",
     "amazon_tag": "pickmyprote03-21",
     "notes": "Add real EAN/UPC barcode from pack before running enrichment",
-    "off_status": "no_barcode"
+    "off_status": "no_barcode",
+    "pack_and_serving": {
+      "net_weight_g": 500,
+      "servings_per_container": 15,
+      "flavor": "Unflavored",
+      "form": "powder",
+      "protein_source": "plant_blend",
+      "country_of_sale": "IN"
+    },
+    "clean_label_flags": {
+      "artificial_sweeteners": [],
+      "contains_maltodextrin": false,
+      "allergens": []
+    }
   },
   {
     "id": "yoga-bar-protein-bar-20g",
@@ -71,6 +123,19 @@
     "serving_size": "60g",
     "amazon_tag": "pickmyprote03-21",
     "notes": "Add real EAN/UPC barcode from pack before running enrichment",
-    "off_status": "no_barcode"
+    "off_status": "no_barcode",
+    "pack_and_serving": {
+      "net_weight_g": 60,
+      "servings_per_container": 1,
+      "flavor": "TBD",
+      "form": "bar",
+      "protein_source": "whey_concentrate",
+      "country_of_sale": "IN"
+    },
+    "clean_label_flags": {
+      "artificial_sweeteners": [],
+      "contains_maltodextrin": false,
+      "allergens": ["milk"]
+    }
   }
 ]
