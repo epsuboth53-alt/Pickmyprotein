@@ -58,7 +58,6 @@ img{max-width:100%}
 
 /* notices */
 .notice{border:1px solid rgba(251,191,36,.4);background:rgba(251,191,36,.08);color:#fde68a;border-radius:12px;padding:12px 16px;font-size:.9rem;margin:0 0 22px}
-.error{border:1px solid rgba(248,113,113,.45);background:rgba(248,113,113,.1);color:#fecaca;border-radius:12px;padding:14px 16px;font-size:.95rem}
 
 /* filters */
 .toolbar{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:10px;margin:14px 0 8px}
@@ -122,6 +121,12 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
 .page-title{font-size:clamp(1.7rem,4vw,2.3rem);margin:34px 0 8px;letter-spacing:-.02em}
 .lead{color:var(--muted);font-size:1.05rem;max-width:720px;margin:0 0 26px}
 
+/* photo gallery route */
+.photo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:14px}
+.photo-card{background:var(--bg-dark);border:1px solid var(--border);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.photo-card img{width:100%;max-height:420px;object-fit:contain;background:#fff;border-radius:8px}
+.photo-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.82rem;color:var(--muted)}
+
 /* compare table */
 .table-wrap{overflow-x:auto}
 .cmp-table{width:100%;border-collapse:collapse;min-width:520px}
@@ -168,7 +173,6 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
 #pmp-scanner-wrap .pmp-photo-slot{padding:10px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2)}
 #pmp-scanner-wrap .pmp-add-form{display:grid;gap:10px;margin-top:10px}
 #pmp-scanner-wrap .pmp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-#pmp-scanner-wrap .pmp-span2{grid-column:1/-1}
 #pmp-scanner-wrap .pmp-photo-preview{width:100%;max-height:170px;object-fit:cover;border-radius:8px;border:1px solid var(--border);margin-top:8px;display:none}
 #pmp-scanner-wrap .pmp-card-photo{width:84px;height:84px;object-fit:cover;border-radius:10px;border:1px solid var(--border);flex:none}
 #pmp-scanner-wrap .pmp-card{background:var(--bg-dark);border:1px solid var(--border);border-radius:12px;padding:16px;margin-top:16px}
@@ -282,6 +286,18 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
       </div>
     </div>
     <div id="cmpTable" class="section" style="margin-top:22px" aria-live="polite"><p class="lead">Loading products...</p></div>
+  </section>
+
+  <section class="page" id="page-photo-view">
+    <h1 class="page-title">Product photos — <span id="pvCode" style="color:var(--primary)">-</span></h1>
+    <p class="lead" id="pvStatus">Checking available photos...</p>
+    <div class="panel">
+      <div class="btn-row" style="justify-content:flex-start;margin-bottom:12px">
+        <a class="btn btn-ghost" href="#scanner">Back to Scanner</a>
+      </div>
+      <div id="pvGrid" class="photo-grid"></div>
+      <div id="pvEmpty" class="result" style="display:none"></div>
+    </div>
   </section>
 
   <section class="page" id="page-scanner">
@@ -630,6 +646,68 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
     return "https://www.amazon.in/s?k=" + encodeURIComponent(query) + "&tag=" + encodeURIComponent(AFFILIATE_TAG);
   }
 
+  function renderPhotoGallery(rawCode) {
+    const code = String(rawCode || "").replace(/[^0-9A-Za-z_-]/g, "").trim();
+    const codeEl = document.getElementById("pvCode");
+    const statusEl = document.getElementById("pvStatus");
+    const gridEl = document.getElementById("pvGrid");
+    const emptyEl = document.getElementById("pvEmpty");
+    if (!codeEl || !statusEl || !gridEl || !emptyEl) return;
+
+    codeEl.textContent = code || "(missing)";
+    gridEl.innerHTML = "";
+    emptyEl.style.display = "none";
+
+    if (!code) {
+      statusEl.textContent = "No barcode code provided.";
+      emptyEl.style.display = "block";
+      emptyEl.innerHTML = "Open <code>#photo-view?code=8905507133188</code> to view product photos.";
+      return;
+    }
+
+    const candidates = [
+      { label: "Front / Product Photo", url: "/photos/" + encodeURIComponent(code) + "_front.jpg" },
+      { label: "Second Photo", url: "/photos/" + encodeURIComponent(code) + "_2.jpg" },
+      { label: "Label Photo", url: "/photos/" + encodeURIComponent(code) + "_label.jpg" },
+      { label: "Front (PNG)", url: "/photos/" + encodeURIComponent(code) + "_front.png" },
+      { label: "Second (PNG)", url: "/photos/" + encodeURIComponent(code) + "_2.png" }
+    ];
+
+    const saved = customFoods[code];
+    if (saved?.photo && saved.photo.startsWith("data:image/")) {
+      candidates.unshift({ label: "Saved Browser Photo", url: saved.photo });
+    }
+
+    let loaded = 0;
+    let settled = 0;
+    statusEl.textContent = "Checking available photos...";
+
+    candidates.forEach(item => {
+      const img = new Image();
+      img.onload = () => {
+        loaded += 1;
+        settled += 1;
+        const card = document.createElement("div");
+        card.className = "photo-card";
+        card.innerHTML =
+          '<img src="' + esc(item.url) + '" alt="' + esc(item.label) + '">' +
+          '<div class="photo-meta"><span>' + esc(item.label) + '</span><a href="' + esc(item.url) + '" target="_blank" rel="noopener">Full size</a></div>';
+        gridEl.appendChild(card);
+        emptyEl.style.display = "none";
+        statusEl.textContent = loaded + " photo(s) available" + (settled < candidates.length ? " (checking...)" : "");
+      };
+      img.onerror = () => {
+        settled += 1;
+        if (loaded === 0 && settled === candidates.length) {
+          statusEl.textContent = "No photos found for this barcode.";
+          emptyEl.style.display = "block";
+          emptyEl.innerHTML = "Upload <code>/photos/" + esc(code) + "_front.jpg</code> (and optional <code>_2.jpg</code> or <code>_label.jpg</code>) to Cloudflare Pages.";
+        }
+      };
+      img.src = item.url;
+    });
+  }
+
   const navBtn = document.getElementById("navBtn");
   const mainNav = document.getElementById("mainNav");
   if (navBtn && mainNav) {
@@ -641,11 +719,11 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
 
   function route() {
     const rawHash = (location.hash || "#home").replace(/^#/, "");
-    const parts = rawHash.split("/");
-    let pageKey = parts[0] || "home";
-    const subAnchor = parts[1] || "";
+    const [routePart, subAnchor = ""] = rawHash.split("/");
+    const [baseKey, queryStr = ""] = routePart.split("?");
+    let pageKey = baseKey || "home";
 
-    const validPages = ["home", "compare", "scanner", "calculator", "about"];
+    const validPages = ["home", "compare", "scanner", "calculator", "about", "photo-view"];
     if (!validPages.includes(pageKey)) {
       if (pageKey === "catalog") {
         pageKey = "home";
@@ -677,6 +755,10 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
 
     if (pageKey === "compare") renderCompare();
     if (pageKey === "calculator") renderCalculator();
+    if (pageKey === "photo-view") {
+      const params = new URLSearchParams(queryStr);
+      renderPhotoGallery(params.get("code") || "");
+    }
   }
 
   window.addEventListener("hashchange", route);
