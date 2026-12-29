@@ -1772,11 +1772,9 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
     const tableRows = keys.map(code => {
       const it = customFoods[code];
       const safeCode = it.code || code;
-      const photoUrl = photoUrlForCode(safeCode, it);
       const photoFile = it.photo ? (safeCode + "_front.jpg") : "";
-      const linkFormula = photoUrl
-        ? '=HYPERLINK("' + esc(photoUrl.replace(/"/g, "")) + '","Open photo")'
-        : "";
+      const viewUrl = "https://pickmyprotein.com/photo-view.html?code=" + encodeURIComponent(safeCode);
+      const linkFormula = '=HYPERLINK("' + esc(viewUrl) + '","View photos")';
       return (
         '<tr>' +
           '<td style="mso-number-format:\\@;">' + esc(safeCode) + '</td>' +
@@ -1816,7 +1814,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
     a.download = "pmp_products_with_links.xls";
     a.click();
     URL.revokeObjectURL(url);
-    if (pmpMsg) pmpMsg.textContent = "Downloaded " + keys.length + " products as Excel-safe .xls (click photo_link to open images).";
+    if (pmpMsg) pmpMsg.textContent = "Downloaded " + keys.length + " products as Excel-safe .xls (click View photos to open gallery).";
   });
 
   pmpDownloadPhotos?.addEventListener("click", () => {
