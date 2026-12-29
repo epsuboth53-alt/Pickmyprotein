@@ -410,7 +410,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
             <div class="pmp-top-actions">
               <button type="button" id="pmpExportDb" class="pmp-chip">Export DB (JSON)</button>
               <button type="button" id="pmpExportCsv" class="pmp-chip">Export CSV (OpenFoodFacts)</button>
-              <button type="button" id="pmpExportXls" class="pmp-chip">Export Excel (.xls + Photos)</button>
+              <button type="button" id="pmpExportXls" class="pmp-chip">Export Excel (.xls + Links)</button>
               <button type="button" id="pmpDownloadPhotos" class="pmp-chip">Download Product Photos</button>
               <button type="button" id="pmpStripLabels" class="pmp-chip">Strip Saved Label Photos</button>
               <label class="pmp-chip" style="margin:0">
@@ -1394,6 +1394,10 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
 
   function renderSavedList() {
     if (!pmpSavedList) return;
+    if (!isAdminUnlocked) {
+      pmpSavedList.innerHTML = "";
+      return;
+    }
     const keys = Object.keys(customFoods);
     if (!keys.length) { pmpSavedList.innerHTML = ""; return; }
     pmpSavedList.innerHTML =
@@ -1405,7 +1409,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
             '<div><strong>' + esc(it.name) + '</strong> <span style="color:var(--muted)">(' + esc(code) + ')</span></div>' +
             '<div style="display:flex;gap:6px">' +
               '<button type="button" class="pmp-chip" data-view-code="' + esc(code) + '">View</button>' +
-              (isAdminUnlocked ? '<button type="button" class="pmp-chip" data-del-code="' + esc(code) + '">Delete</button>' : '') +
+              '<button type="button" class="pmp-chip" data-del-code="' + esc(code) + '">Delete</button>' +
             '</div>' +
           '</div>'
         );
@@ -1769,14 +1773,13 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
       const it = customFoods[code];
       const safeCode = it.code || code;
       const photoUrl = photoUrlForCode(safeCode, it);
-      const hasDataPhoto = it.photo && it.photo.startsWith("data:image/");
-      const imgCell = hasDataPhoto
-        ? '<img src="' + esc(it.photo) + '" width="72" height="72" alt="' + esc(it.name) + '">'
-        : (photoUrl ? esc(photoUrl) : "");
-      const formulaCell = photoUrl ? '=IMAGE("' + esc(photoUrl) + '")' : "";
+      const photoFile = it.photo ? (safeCode + "_front.jpg") : "";
+      const linkFormula = photoUrl
+        ? '=HYPERLINK("' + esc(photoUrl.replace(/"/g, "")) + '","Open photo")'
+        : "";
       return (
         '<tr>' +
-          '<td>' + esc(safeCode) + '</td>' +
+          '<td style="mso-number-format:\\@;">' + esc(safeCode) + '</td>' +
           '<td>' + esc(it.name) + '</td>' +
           '<td>' + esc(it.brand) + '</td>' +
           '<td>' + esc(it.cat === "supp" ? "Supplements" : it.cat === "fat" ? "Fats & Oils" : "Packaged Food") + '</td>' +
@@ -1790,8 +1793,8 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
           '<td>' + esc(it.sodium || 0) + '</td>' +
           '<td>' + esc(it.fiber || 0) + '</td>' +
           '<td>' + esc(it.ingredients || "") + '</td>' +
-          '<td>' + imgCell + '</td>' +
-          '<td>' + formulaCell + '</td>' +
+          '<td>' + esc(photoFile) + '</td>' +
+          '<td>' + linkFormula + '</td>' +
         '</tr>'
       );
     }).join("");
@@ -1803,17 +1806,17 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
       '<th>code</th><th>product_name</th><th>brands</th><th>category</th><th>serving_size</th>' +
       '<th>kcal_100g</th><th>protein_100g</th><th>carbs_100g</th><th>sugar_100g</th>' +
       '<th>sat_fat_100g</th><th>trans_fat_100g</th><th>sodium_mg_100g</th><th>fiber_100g</th>' +
-      '<th>ingredients</th><th>photo_preview</th><th>photo_url_formula</th>' +
+      '<th>ingredients</th><th>photo_filename</th><th>photo_link</th>' +
       '</tr></thead><tbody>' + tableRows + '</tbody></table></body></html>';
 
     const blob = new Blob([xlsHtml], { type: "application/vnd.ms-excel;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "pmp_products_with_photos.xls";
+    a.download = "pmp_products_with_links.xls";
     a.click();
     URL.revokeObjectURL(url);
-    if (pmpMsg) pmpMsg.textContent = "Downloaded " + keys.length + " products with photos as .xls (opens in Excel/LibreOffice).";
+    if (pmpMsg) pmpMsg.textContent = "Downloaded " + keys.length + " products as Excel-safe .xls (click photo_link to open images).";
   });
 
   pmpDownloadPhotos?.addEventListener("click", () => {
