@@ -409,7 +409,8 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
           <div id="pmpAdminDbTools" style="display:none;margin-top:12px">
             <div class="pmp-top-actions">
               <button type="button" id="pmpExportDb" class="pmp-chip">Export DB (JSON)</button>
-              <button type="button" id="pmpExportCsv" class="pmp-chip">Export CSV (Excel / OpenFoodFacts)</button>
+              <button type="button" id="pmpExportCsv" class="pmp-chip">Export CSV (OpenFoodFacts)</button>
+              <button type="button" id="pmpExportXls" class="pmp-chip">Export Excel (.xls + Photos)</button>
               <button type="button" id="pmpDownloadPhotos" class="pmp-chip">Download Product Photos</button>
               <button type="button" id="pmpStripLabels" class="pmp-chip">Strip Saved Label Photos</button>
               <label class="pmp-chip" style="margin:0">
@@ -1011,6 +1012,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
   const pmpSavedList = document.getElementById("pmpSavedList");
   const pmpExportDb = document.getElementById("pmpExportDb");
   const pmpExportCsv = document.getElementById("pmpExportCsv");
+  const pmpExportXls = document.getElementById("pmpExportXls");
   const pmpDownloadPhotos = document.getElementById("pmpDownloadPhotos");
   const pmpStripLabels = document.getElementById("pmpStripLabels");
   const pmpImportDb = document.getElementById("pmpImportDb");
@@ -1701,6 +1703,11 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
     URL.revokeObjectURL(url);
   });
 
+  function photoUrlForCode(code, item) {
+    if (item?.photo_url) return item.photo_url;
+    return item?.photo ? ("https://pickmyprotein.com/photos/" + encodeURIComponent(code) + "_front.jpg") : "";
+  }
+
   function csvCell(val) {
     const str = String(val == null ? "" : val).replace(/"/g, '""');
     return '"' + str + '"';
@@ -1716,13 +1723,14 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
       "code", "product_name", "brands", "categories_en", "serving_size",
       "ingredients_text", "energy-kcal_100g", "proteins_100g", "carbohydrates_100g",
       "sugars_100g", "added-sugars_100g", "saturated-fat_100g",
-      "trans-fat_100g", "sodium_100g", "fiber_100g", "photo_filename"
+      "trans-fat_100g", "sodium_100g", "fiber_100g", "photo_filename", "photo_url"
     ];
     const rows = [headers.join(",")];
     keys.forEach(code => {
       const it = customFoods[code];
+      const safeCode = it.code || code;
       rows.push([
-        csvCell(it.code || code),
+        csvCell(safeCode),
         csvCell(it.name),
         csvCell(it.brand),
         csvCell(it.cat === "supp" ? "Supplements" : it.cat === "fat" ? "Fats & Oils" : "Packaged Food"),
@@ -1737,7 +1745,8 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
         csvCell(it.transFat || 0),
         csvCell(it.sodium || 0),
         csvCell(it.fiber || 0),
-        csvCell(it.photo ? (it.code || code) + "_front.jpg" : "")
+        csvCell(it.photo ? safeCode + "_front.jpg" : ""),
+        csvCell(photoUrlForCode(safeCode, it))
       ].join(","));
     });
     const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8;" });
@@ -1748,6 +1757,63 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
     a.click();
     URL.revokeObjectURL(url);
     if (pmpMsg) pmpMsg.textContent = "Downloaded " + keys.length + " products as CSV (opens in Excel).";
+  });
+
+  pmpExportXls?.addEventListener("click", () => {
+    const keys = Object.keys(customFoods);
+    if (!keys.length) {
+      if (pmpMsg) pmpMsg.textContent = "No saved products to export yet.";
+      return;
+    }
+    const tableRows = keys.map(code => {
+      const it = customFoods[code];
+      const safeCode = it.code || code;
+      const photoUrl = photoUrlForCode(safeCode, it);
+      const hasDataPhoto = it.photo && it.photo.startsWith("data:image/");
+      const imgCell = hasDataPhoto
+        ? '<img src="' + esc(it.photo) + '" width="72" height="72" alt="' + esc(it.name) + '">'
+        : (photoUrl ? esc(photoUrl) : "");
+      const formulaCell = photoUrl ? '=IMAGE("' + esc(photoUrl) + '")' : "";
+      return (
+        '<tr>' +
+          '<td>' + esc(safeCode) + '</td>' +
+          '<td>' + esc(it.name) + '</td>' +
+          '<td>' + esc(it.brand) + '</td>' +
+          '<td>' + esc(it.cat === "supp" ? "Supplements" : it.cat === "fat" ? "Fats & Oils" : "Packaged Food") + '</td>' +
+          '<td>' + esc(it.servingG ? it.servingG + " g" : "") + '</td>' +
+          '<td>' + esc(it.kcal || 0) + '</td>' +
+          '<td>' + esc(it.protein || 0) + '</td>' +
+          '<td>' + esc(it.carbs || 0) + '</td>' +
+          '<td>' + esc(it.sugar || 0) + '</td>' +
+          '<td>' + esc(it.sat || 0) + '</td>' +
+          '<td>' + esc(it.transFat || 0) + '</td>' +
+          '<td>' + esc(it.sodium || 0) + '</td>' +
+          '<td>' + esc(it.fiber || 0) + '</td>' +
+          '<td>' + esc(it.ingredients || "") + '</td>' +
+          '<td>' + imgCell + '</td>' +
+          '<td>' + formulaCell + '</td>' +
+        '</tr>'
+      );
+    }).join("");
+
+    const xlsHtml =
+      '<!DOCTYPE html><html><head><meta charset="UTF-8">' +
+      '<style>table{border-collapse:collapse}th,td{border:1px solid #cbd5e1;padding:6px;vertical-align:middle}th{background:#f1f5f9}</style>' +
+      '</head><body><table><thead><tr>' +
+      '<th>code</th><th>product_name</th><th>brands</th><th>category</th><th>serving_size</th>' +
+      '<th>kcal_100g</th><th>protein_100g</th><th>carbs_100g</th><th>sugar_100g</th>' +
+      '<th>sat_fat_100g</th><th>trans_fat_100g</th><th>sodium_mg_100g</th><th>fiber_100g</th>' +
+      '<th>ingredients</th><th>photo_preview</th><th>photo_url_formula</th>' +
+      '</tr></thead><tbody>' + tableRows + '</tbody></table></body></html>';
+
+    const blob = new Blob([xlsHtml], { type: "application/vnd.ms-excel;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "pmp_products_with_photos.xls";
+    a.click();
+    URL.revokeObjectURL(url);
+    if (pmpMsg) pmpMsg.textContent = "Downloaded " + keys.length + " products with photos as .xls (opens in Excel/LibreOffice).";
   });
 
   pmpDownloadPhotos?.addEventListener("click", () => {
