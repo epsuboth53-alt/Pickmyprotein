@@ -352,7 +352,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
 
           <div id="pmpAddWrap" class="pmp-add-wrap">
             <h3>Admin: Add product &amp; two photos for barcode <span id="pmpAddCodeLabel"></span></h3>
-            <p class="pmp-lead" style="margin-bottom:8px;">Upload (1) the product photo and (2) the ingredient/nutrition label photo. AI reads them and fills all fields automatically. Only the product photo is kept.</p>
+            <p class="pmp-lead" style="margin-bottom:8px;">Upload (1) the product photo and (2) the ingredient/nutrition label photo. AI reads them and fills all fields automatically. Both photos are saved for new products you add.</p>
 
             <div class="pmp-photo-pair">
               <div class="pmp-photo-slot">
@@ -361,7 +361,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
                 <img id="pmpProductPreview" class="pmp-photo-preview" alt="Product photo preview">
               </div>
               <div class="pmp-photo-slot">
-                <label style="font-size:12px;font-weight:700;color:var(--sky)">2. Ingredient / Label Photo (OCR only)</label>
+                <label style="font-size:12px;font-weight:700;color:var(--sky)">2. Ingredient / Label Photo</label>
                 <input type="file" id="pmpLabelPhoto" accept="image/*" capture="environment" style="margin-top:6px">
                 <img id="pmpLabelPreview" class="pmp-photo-preview" alt="Ingredient label photo preview">
               </div>
@@ -675,7 +675,10 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
 
     const saved = customFoods[code];
     if (saved?.photo && saved.photo.startsWith("data:image/")) {
-      candidates.unshift({ label: "Saved Browser Photo", url: saved.photo });
+      candidates.unshift({ label: "Saved Product Photo", url: saved.photo });
+    }
+    if (saved?.labelPhoto && saved.labelPhoto.startsWith("data:image/")) {
+      candidates.splice(saved?.photo ? 1 : 0, 0, { label: "Saved Ingredient / Label Photo", url: saved.labelPhoto });
     }
 
     let loaded = 0;
@@ -701,7 +704,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
         if (loaded === 0 && settled === candidates.length) {
           statusEl.textContent = "No photos found for this barcode.";
           emptyEl.style.display = "block";
-          emptyEl.innerHTML = "Upload <code>/photos/" + esc(code) + "_front.jpg</code> (and optional <code>_2.jpg</code> or <code>_label.jpg</code>) to Cloudflare Pages.";
+          emptyEl.innerHTML = "Upload <code>/photos/" + esc(code) + "_front.jpg</code> (and optional <code>_2.jpg</code> or <code>_label.jpg</code>) to Cloudflare Pages, or add both photos in Admin.";
         }
       };
       img.src = item.url;
@@ -1259,7 +1262,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
     const resp = await fetch(WORKER_URL + "/foods", {
       method: "POST",
       headers: { "Content-Type": "application/json", "X-Admin-Pin": ADMIN_PIN },
-      body: JSON.stringify({ ...entry, labelPhoto: "" })
+      body: JSON.stringify(entry)
     });
     if (!resp.ok) {
       const err = await resp.json().catch(() => ({}));
@@ -1721,6 +1724,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
     }
 
     const smallProductPhoto = await shrinkDataUrl(productPhotoDataUrl);
+    const smallLabelPhoto = await shrinkDataUrl(labelPhotoDataUrl, 900, 0.72);
     const ingredients = (pmpPIng?.value || "").trim();
     const cat = pmpPCat?.value || "food";
     const isSupp = cat === "supp";
@@ -1754,7 +1758,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
       clean_label_flags: detectCleanLabelFlags(ingredients),
       sourceLabel: "Admin / Cloudflare KV",
       photo: smallProductPhoto,
-      labelPhoto: ""
+      labelPhoto: smallLabelPhoto
     };
 
     customFoods[code] = entry;
@@ -1773,7 +1777,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
 
     try {
       await saveFoodToKv(entry);
-      if (pmpMsg) pmpMsg.textContent = "Saved " + name + " (barcode " + code + ") to Cloudflare KV.";
+      if (pmpMsg) pmpMsg.textContent = "Saved " + name + " (barcode " + code + ") with photos to Cloudflare KV.";
     } catch (err) {
       if (pmpMsg) pmpMsg.textContent = "Saved locally, KV sync failed (" + (err?.message || "network error") + ").";
     }
