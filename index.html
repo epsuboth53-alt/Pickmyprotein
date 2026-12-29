@@ -380,6 +380,23 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
                 <input type="number" step="any" min="0" id="pmpPServing" placeholder="Serving size (g)">
               </div>
               <input type="text" id="pmpPIng" placeholder="Ingredients">
+              <div class="pmp-grid">
+                <input type="number" step="any" min="0" id="pmpPNetWeight" placeholder="Net weight (g, e.g. 1000)">
+                <input type="number" step="any" min="0" id="pmpPServings" placeholder="Servings / tub (e.g. 27)">
+                <input type="text" id="pmpPFlavor" placeholder="Flavor (e.g. Chocolate)">
+                <select id="pmpPForm" aria-label="Product form">
+                  <option value="powder">powder</option>
+                  <option value="bar">bar</option>
+                  <option value="rtd">rtd</option>
+                </select>
+                <select id="pmpPProteinSource" aria-label="Protein source">
+                  <option value="whey_concentrate">whey_concentrate</option>
+                  <option value="whey_isolate">whey_isolate</option>
+                  <option value="plant_blend">plant_blend</option>
+                  <option value="casein">casein</option>
+                </select>
+                <input type="text" id="pmpPCountry" value="IN" placeholder="Country (e.g. IN)">
+              </div>
               <div class="pmp-top-actions">
                 <button type="submit" class="pmp-scan-btn" style="flex:0 1 auto;padding:10px 16px;font-size:14px;">Save to Database</button>
                 <button type="button" id="pmpCancelAdd" class="pmp-btn-dark">Cancel</button>
@@ -983,6 +1000,12 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
   const pmpPFiber = document.getElementById("pmpPFiber");
   const pmpPServing = document.getElementById("pmpPServing");
   const pmpPIng = document.getElementById("pmpPIng");
+  const pmpPNetWeight = document.getElementById("pmpPNetWeight");
+  const pmpPServings = document.getElementById("pmpPServings");
+  const pmpPFlavor = document.getElementById("pmpPFlavor");
+  const pmpPForm = document.getElementById("pmpPForm");
+  const pmpPProteinSource = document.getElementById("pmpPProteinSource");
+  const pmpPCountry = document.getElementById("pmpPCountry");
   const pmpCancelAdd = document.getElementById("pmpCancelAdd");
   const pmpOut = document.getElementById("pmpOut");
   const pmpSavedList = document.getElementById("pmpSavedList");
@@ -1106,7 +1129,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
         sat: n["saturated-fat_100g"] ?? 0,
         transFat: n["trans-fat_100g"] ?? 0,
         sodium: sodiumMg,
-        fiber: n.fiber_100g ?? 0,
+        fiber: n.fiber_g_100g ?? 0,
         servingG: Number(p.serving_quantity) || parseServingGrams(p.serving_size, 0),
         ingredients,
         clean_label_flags: detectCleanLabelFlags(ingredients),
@@ -1594,6 +1617,15 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
     const smallProductPhoto = await shrinkDataUrl(productPhotoDataUrl);
     const ingredients = (pmpPIng?.value || "").trim();
 
+    const pack_and_serving = {
+      net_weight_g: Number(pmpPNetWeight?.value || 0) || null,
+      servings_per_container: Number(pmpPServings?.value || 0) || null,
+      flavor: (pmpPFlavor?.value || "").trim(),
+      form: pmpPForm?.value || "powder",
+      protein_source: pmpPProteinSource?.value || "whey_concentrate",
+      country_of_sale: (pmpPCountry?.value || "IN").trim().toUpperCase()
+    };
+
     const entry = {
       code,
       name,
@@ -1610,7 +1642,9 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
       fiber: Number(pmpPFiber?.value || 0),
       servingG: Number(pmpPServing?.value || 0),
       ingredients,
+      pack_and_serving,
       clean_label_flags: detectCleanLabelFlags(ingredients),
+      sourceLabel: "Admin / Cloudflare KV",
       photo: smallProductPhoto,
       labelPhoto: ""
     };
