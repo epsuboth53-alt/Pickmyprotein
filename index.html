@@ -661,7 +661,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
     if (!code) {
       statusEl.textContent = "No barcode code provided.";
       emptyEl.style.display = "block";
-      emptyEl.innerHTML = "Open <code>#photo-view?code=8905507133188</code> to view product photos.";
+      emptyEl.innerHTML = "Open <code>#photo-view?code=8906116953310</code> to view product photos.";
       return;
     }
 
@@ -1855,7 +1855,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
       const it = customFoods[code];
       const safeCode = it.code || code;
       const photoFile = it.photo ? (safeCode + "_front.jpg") : "";
-      const viewUrl = "https://pickmyprotein.com/photo-view.html?code=" + encodeURIComponent(safeCode);
+      const viewUrl = "https://pickmyprotein.com/#photo-view?code=" + encodeURIComponent(safeCode);
       const linkFormula = '=HYPERLINK("' + esc(viewUrl) + '","View photos")';
       return (
         '<tr>' +
