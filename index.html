@@ -1004,6 +1004,35 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
     return Number.isFinite(val) && val > 0 ? val : fallback;
   }
 
+  function detectCleanLabelFlags(ingredientsText) {
+    const txt = String(ingredientsText || "").toLowerCase();
+
+    const sweetenerPatterns = [
+      ["sucralose", /\bsucralose\b/],
+      ["acesulfame_k", /\bacesulfame\b|\bace[-\s]?k\b/],
+      ["aspartame", /\baspartame\b/],
+      ["saccharin", /\bsaccharin\b/],
+      ["neotame", /\bneotame\b/]
+    ];
+    const artificial_sweeteners = sweetenerPatterns
+      .filter(([, re]) => re.test(txt))
+      .map(([name]) => name);
+
+    const contains_maltodextrin = /\bmaltodextrin\b/.test(txt);
+
+    const allergenPatterns = [
+      ["milk", /\b(milk|whey|casein|lactose|dairy)\b/],
+      ["soy", /\b(soy|soya|lecithin)\b/],
+      ["gluten", /\b(wheat|barley|rye|gluten)\b/],
+      ["nuts", /\b(almond|cashew|hazelnut|walnut|peanut|tree nut)\b/]
+    ];
+    const allergens = allergenPatterns
+      .filter(([, re]) => re.test(txt))
+      .map(([name]) => name);
+
+    return { artificial_sweeteners, contains_maltodextrin, allergens };
+  }
+
   async function loadEnrichedSeed() {
     if (Array.isArray(enrichedSeedCache)) return enrichedSeedCache;
     try {
@@ -1026,6 +1055,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
     const sodiumMg = m.sodium_g_100g != null
       ? Math.round(Number(m.sodium_g_100g) * 1000)
       : (m.salt_g_100g != null ? Math.round(Number(m.salt_g_100g) * 400) : 0);
+    const ingredients = item.ingredients_text || "";
     return {
       code,
       name: item.name || item.brand || ("Product " + code),
@@ -1041,7 +1071,9 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
       sodium: sodiumMg,
       fiber: m.fiber_g_100g ?? 0,
       servingG: parseServingGrams(item.serving_size, 0),
-      ingredients: item.ingredients_text || "",
+      ingredients,
+      pack_and_serving: item.pack_and_serving || null,
+      clean_label_flags: item.clean_label_flags || detectCleanLabelFlags(ingredients),
       sourceUrl: item.off_source_url || "",
       sourceLabel: "Enriched JSON (Open Food Facts)",
       photo: "",
@@ -1059,7 +1091,8 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
       const n = p.nutriments || {};
       const sodiumMg = n.sodium_100g != null
         ? Math.round(Number(n.sodium_100g) * 1000)
-        : (n.salt_100g != null ? Math.round(Number(n.salt_100g) * 400) : 0);
+        : (n.salt_g_100g != null ? Math.round(Number(n.salt_g_100g) * 400) : 0);
+      const ingredients = p.ingredients_text || p.ingredients_text_en || "";
       return {
         code,
         name: p.product_name || p.product_name_en || ("Product " + code),
@@ -1068,14 +1101,15 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
         kcal: n["energy-kcal_100g"] ?? 0,
         protein: n.proteins_100g ?? 0,
         carbs: n.carbohydrates_100g ?? 0,
-        sugar: n.sugars_100g ?? 0,
+        sugar: n.sugars_g_100g ?? 0,
         addedSugar: 0,
         sat: n["saturated-fat_100g"] ?? 0,
         transFat: n["trans-fat_100g"] ?? 0,
         sodium: sodiumMg,
         fiber: n.fiber_100g ?? 0,
         servingG: Number(p.serving_quantity) || parseServingGrams(p.serving_size, 0),
-        ingredients: p.ingredients_text || p.ingredients_text_en || "",
+        ingredients,
+        clean_label_flags: detectCleanLabelFlags(ingredients),
         sourceUrl: "https://world.openfoodfacts.org/product/" + encodeURIComponent(code),
         sourceLabel: "Open Food Facts (Live)",
         photo: p.image_front_small_url || "",
@@ -1418,6 +1452,28 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
     const { score, cls, reasons } = scoreFoodItem(item);
     const photoHtml = item.photo ? '<img src="' + esc(item.photo) + '" alt="' + esc(item.name) + '" class="pmp-card-photo">' : '';
     const reasonsHtml = reasons.map(r => '<li class="' + (r.pos ? "pos" : "neg") + '">' + esc(r.text) + '</li>').join("");
+
+    const ps = item.pack_and_serving || {};
+    const packParts = [
+      ps.net_weight_g ? ps.net_weight_g + "g" : null,
+      ps.servings_per_container ? ps.servings_per_container + " servings" : null,
+      ps.flavor || null,
+      ps.form || null,
+      ps.protein_source || null,
+      ps.country_of_sale || null
+    ].filter(Boolean);
+    const packHtml = packParts.length
+      ? '<p class="pmp-note"><strong>Pack &amp; serving:</strong> ' + esc(packParts.join(" · ")) + '</p>'
+      : '';
+
+    const cl = item.clean_label_flags || detectCleanLabelFlags(item.ingredients);
+    const cleanHtml =
+      '<p class="pmp-note"><strong>Clean-label:</strong> ' +
+      'Sweeteners: ' + esc(cl.artificial_sweeteners?.length ? cl.artificial_sweeteners.join(", ") : "None detected") +
+      ' · Maltodextrin: ' + (cl.contains_maltodextrin ? "Yes" : "No") +
+      ' · Allergens: ' + esc(cl.allergens?.length ? cl.allergens.join(", ") : "None detected") +
+      '</p>';
+
     const sourceHtml = item.sourceUrl
       ? '<p class="pmp-note"><strong>Source:</strong> ' + esc(item.sourceLabel || "Open Food Facts") + ' · <a href="' + esc(item.sourceUrl) + '" target="_blank" rel="noopener">View product</a></p>'
       : (item.sourceLabel ? '<p class="pmp-note"><strong>Source:</strong> ' + esc(item.sourceLabel) + '</p>' : '');
@@ -1445,6 +1501,8 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
           '<tr><td>Fibre / 100g</td><td>' + esc(item.fiber || 0) + ' g</td></tr>' +
         '</table>' +
         (item.ingredients ? '<p class="pmp-note"><strong>Ingredients:</strong> ' + esc(item.ingredients) + '</p>' : '') +
+        packHtml +
+        cleanHtml +
         sourceHtml +
         (reasonsHtml ? '<ul class="flags">' + reasonsHtml + '</ul>' : '') +
       '</div>';
@@ -1534,6 +1592,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
     }
 
     const smallProductPhoto = await shrinkDataUrl(productPhotoDataUrl);
+    const ingredients = (pmpPIng?.value || "").trim();
 
     const entry = {
       code,
@@ -1550,7 +1609,8 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
       sodium: Number(pmpPSodium?.value || 0),
       fiber: Number(pmpPFiber?.value || 0),
       servingG: Number(pmpPServing?.value || 0),
-      ingredients: (pmpPIng?.value || "").trim(),
+      ingredients,
+      clean_label_flags: detectCleanLabelFlags(ingredients),
       photo: smallProductPhoto,
       labelPhoto: ""
     };
