@@ -646,7 +646,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
     return "https://www.amazon.in/s?k=" + encodeURIComponent(query) + "&tag=" + encodeURIComponent(AFFILIATE_TAG);
   }
 
-  function renderPhotoGallery(rawCode) {
+  async function renderPhotoGallery(rawCode) {
     const code = String(rawCode || "").replace(/[^0-9A-Za-z_-]/g, "").trim();
     const codeEl = document.getElementById("pvCode");
     const statusEl = document.getElementById("pvStatus");
@@ -665,25 +665,38 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
       return;
     }
 
+    statusEl.textContent = "Checking available photos...";
+
+    let saved = customFoods[code];
+    if (!saved || (!saved.photo && !saved.labelPhoto)) {
+      try {
+        const resp = await fetch(WORKER_URL + "/foods?code=" + encodeURIComponent(code));
+        if (resp.ok) {
+          const remote = await resp.json();
+          if (remote && remote.name) {
+            saved = remote;
+            customFoods[code] = remote;
+            saveCustomFoods();
+          }
+        }
+      } catch (_) {}
+    }
+
     const candidates = [
       { label: "Front / Product Photo", url: "/photos/" + encodeURIComponent(code) + "_front.jpg" },
-      { label: "Second Photo", url: "/photos/" + encodeURIComponent(code) + "_2.jpg" },
-      { label: "Label Photo", url: "/photos/" + encodeURIComponent(code) + "_label.jpg" },
-      { label: "Front (PNG)", url: "/photos/" + encodeURIComponent(code) + "_front.png" },
-      { label: "Second (PNG)", url: "/photos/" + encodeURIComponent(code) + "_2.png" }
+      { label: "Ingredient / Label Photo", url: "/photos/" + encodeURIComponent(code) + "_label.jpg" },
+      { label: "Second Photo", url: "/photos/" + encodeURIComponent(code) + "_2.jpg" }
     ];
 
-    const saved = customFoods[code];
+    if (saved?.labelPhoto && saved.labelPhoto.startsWith("data:image/")) {
+      candidates.unshift({ label: "Saved Ingredient / Label Photo", url: saved.labelPhoto });
+    }
     if (saved?.photo && saved.photo.startsWith("data:image/")) {
       candidates.unshift({ label: "Saved Product Photo", url: saved.photo });
-    }
-    if (saved?.labelPhoto && saved.labelPhoto.startsWith("data:image/")) {
-      candidates.splice(saved?.photo ? 1 : 0, 0, { label: "Saved Ingredient / Label Photo", url: saved.labelPhoto });
     }
 
     let loaded = 0;
     let settled = 0;
-    statusEl.textContent = "Checking available photos...";
 
     candidates.forEach(item => {
       const img = new Image();
@@ -701,10 +714,12 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
       };
       img.onerror = () => {
         settled += 1;
-        if (loaded === 0 && settled === candidates.length) {
+        if (loaded > 0 && settled === candidates.length) {
+          statusEl.textContent = loaded + " photo(s) available";
+        } else if (loaded === 0 && settled === candidates.length) {
           statusEl.textContent = "No photos found for this barcode.";
           emptyEl.style.display = "block";
-          emptyEl.innerHTML = "Upload <code>/photos/" + esc(code) + "_front.jpg</code> (and optional <code>_2.jpg</code> or <code>_label.jpg</code>) to Cloudflare Pages, or add both photos in Admin.";
+          emptyEl.innerHTML = "Upload <code>/photos/" + esc(code) + "_front.jpg</code> and <code>/photos/" + esc(code) + "_label.jpg</code> to Cloudflare Pages, or add both photos in Admin.";
         }
       };
       img.src = item.url;
@@ -1858,7 +1873,10 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
     const tableRows = keys.map(code => {
       const it = customFoods[code];
       const safeCode = it.code || code;
-      const photoFile = it.photo ? (safeCode + "_front.jpg") : "";
+      const files = [
+        it.photo ? (safeCode + "_front.jpg") : "",
+        it.labelPhoto ? (safeCode + "_label.jpg") : ""
+      ].filter(Boolean).join(", ");
       const viewUrl = "https://pickmyprotein.com/#photo-view?code=" + encodeURIComponent(safeCode);
       const linkFormula = '=HYPERLINK("' + esc(viewUrl) + '","View photos")';
       return (
@@ -1877,7 +1895,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
           '<td>' + esc(it.sodium || 0) + '</td>' +
           '<td>' + esc(it.fiber || 0) + '</td>' +
           '<td>' + esc(it.ingredients || "") + '</td>' +
-          '<td>' + esc(photoFile) + '</td>' +
+          '<td>' + esc(files) + '</td>' +
           '<td>' + linkFormula + '</td>' +
         '</tr>'
       );
@@ -1905,22 +1923,28 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
 
   pmpDownloadPhotos?.addEventListener("click", () => {
     const keys = Object.keys(customFoods);
-    let count = 0;
-    keys.forEach((code, idx) => {
-      const photo = customFoods[code]?.photo;
-      if (!photo || !photo.startsWith("data:image/")) return;
-      count += 1;
+    const queue = [];
+    keys.forEach(code => {
+      const it = customFoods[code];
+      if (it?.photo?.startsWith("data:image/")) {
+        queue.push({ url: it.photo, filename: code + "_front.jpg" });
+      }
+      if (it?.labelPhoto?.startsWith("data:image/")) {
+        queue.push({ url: it.labelPhoto, filename: code + "_label.jpg" });
+      }
+    });
+    queue.forEach((item, idx) => {
       setTimeout(() => {
         const a = document.createElement("a");
-        a.href = photo;
-        a.download = code + "_front.jpg";
+        a.href = item.url;
+        a.download = item.filename;
         a.click();
       }, idx * 250);
     });
     if (pmpMsg) {
-      pmpMsg.textContent = count
-        ? "Downloading " + count + " saved product photo(s)..."
-        : "No saved product photos found to download.";
+      pmpMsg.textContent = queue.length
+        ? "Downloading " + queue.length + " saved photo(s) (_front.jpg and _label.jpg)..."
+        : "No saved photos found to download.";
     }
   });
 
