@@ -1021,6 +1021,21 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
   let camStream = null;
   let camTimer = null;
 
+  function syncPackFieldsForCategory() {
+    const isSupp = (pmpPCat?.value || "food") === "supp";
+    if (pmpPForm) {
+      pmpPForm.style.display = isSupp ? "" : "none";
+      pmpPForm.disabled = !isSupp;
+    }
+    if (pmpPProteinSource) {
+      pmpPProteinSource.style.display = isSupp ? "" : "none";
+      pmpPProteinSource.disabled = !isSupp;
+    }
+  }
+
+  pmpPCat?.addEventListener("change", syncPackFieldsForCategory);
+  syncPackFieldsForCategory();
+
   function parseServingGrams(servingText, fallback = 0) {
     const match = String(servingText || "").match(/(\d+(?:\.\d+)?)\s*g/i);
     const val = match ? parseFloat(match[1]) : NaN;
@@ -1273,7 +1288,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
     if (!parsed || typeof parsed !== "object") return;
     if (parsed.name && pmpPName) pmpPName.value = parsed.name;
     if (parsed.brand && pmpPBrand) pmpPBrand.value = parsed.brand;
-    if (parsed.cat && pmpPCat) pmpPCat.value = parsed.cat;
+    if (parsed.cat && pmpPCat) { pmpPCat.value = parsed.cat; syncPackFieldsForCategory(); }
     if (parsed.kcal != null && pmpPKcal) pmpPKcal.value = parsed.kcal;
     if (parsed.protein != null && pmpPProtein) pmpPProtein.value = parsed.protein;
     if (parsed.carbs != null && pmpPCarbs) pmpPCarbs.value = parsed.carbs;
@@ -1429,6 +1444,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
       pmpAdminBtn.textContent = "Admin (Unlocked)";
       if (pmpAdminDbTools) pmpAdminDbTools.style.display = "block";
       if (pmpAddWrap) pmpAddWrap.style.display = "block";
+      syncPackFieldsForCategory();
       if (pmpAddCodeLabel) pmpAddCodeLabel.textContent = pmpCodeInput?.value.trim() || "(new)";
       if (pmpPBarcode && pmpCodeInput?.value.trim()) pmpPBarcode.value = pmpCodeInput.value.trim();
       if (pmpMsg) pmpMsg.textContent = "Admin unlocked. Upload product & label photos or enter a barcode.";
@@ -1477,12 +1493,13 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
     const reasonsHtml = reasons.map(r => '<li class="' + (r.pos ? "pos" : "neg") + '">' + esc(r.text) + '</li>').join("");
 
     const ps = item.pack_and_serving || {};
+    const isSupp = item.cat === "supp";
     const packParts = [
       ps.net_weight_g ? ps.net_weight_g + "g" : null,
       ps.servings_per_container ? ps.servings_per_container + " servings" : null,
       ps.flavor || null,
-      ps.form || null,
-      ps.protein_source || null,
+      isSupp && ps.form ? ps.form : null,
+      isSupp && ps.protein_source && ps.protein_source !== "none" ? ps.protein_source : null,
       ps.country_of_sale || null
     ].filter(Boolean);
     const packHtml = packParts.length
@@ -1538,6 +1555,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
       return;
     }
     if (pmpAddWrap) pmpAddWrap.style.display = "block";
+    syncPackFieldsForCategory();
     if (pmpAddCodeLabel) pmpAddCodeLabel.textContent = code || "(new)";
     if (pmpPBarcode) pmpPBarcode.value = code || "";
   }
@@ -1616,13 +1634,15 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
 
     const smallProductPhoto = await shrinkDataUrl(productPhotoDataUrl);
     const ingredients = (pmpPIng?.value || "").trim();
+    const cat = pmpPCat?.value || "food";
+    const isSupp = cat === "supp";
 
     const pack_and_serving = {
       net_weight_g: Number(pmpPNetWeight?.value || 0) || null,
       servings_per_container: Number(pmpPServings?.value || 0) || null,
       flavor: (pmpPFlavor?.value || "").trim(),
-      form: pmpPForm?.value || "powder",
-      protein_source: pmpPProteinSource?.value || "whey_concentrate",
+      form: isSupp ? (pmpPForm?.value || "powder") : (cat === "fat" ? "oil_or_fat" : "packaged"),
+      protein_source: isSupp ? (pmpPProteinSource?.value || "whey_concentrate") : "none",
       country_of_sale: (pmpPCountry?.value || "IN").trim().toUpperCase()
     };
 
@@ -1630,7 +1650,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
       code,
       name,
       brand: (pmpPBrand?.value || "").trim(),
-      cat: pmpPCat?.value || "food",
+      cat,
       kcal: Number(pmpPKcal?.value || 0),
       protein: Number(pmpPProtein?.value || 0),
       carbs: Number(pmpPCarbs?.value || 0),
@@ -1654,6 +1674,14 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
     renderSavedList();
     if (pmpAddWrap) pmpAddWrap.style.display = "none";
     renderBarcodeItem(entry);
+
+    pmpAddForm.reset();
+    if (pmpPCountry) pmpPCountry.value = "IN";
+    productPhotoDataUrl = "";
+    labelPhotoDataUrl = "";
+    if (pmpProductPreview) { pmpProductPreview.src = ""; pmpProductPreview.style.display = "none"; }
+    if (pmpLabelPreview) { pmpLabelPreview.src = ""; pmpLabelPreview.style.display = "none"; }
+    syncPackFieldsForCategory();
 
     try {
       await saveFoodToKv(entry);
