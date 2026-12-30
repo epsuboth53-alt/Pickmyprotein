@@ -352,7 +352,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
 
           <div id="pmpAddWrap" class="pmp-add-wrap">
             <h3>Admin: Add product &amp; two photos for barcode <span id="pmpAddCodeLabel"></span></h3>
-            <p class="pmp-lead" style="margin-bottom:8px;">Upload (1) the product photo and (2) the ingredient/nutrition label photo. AI reads them and fills all fields automatically. Both photos are saved for new products you add.</p>
+            <p class="pmp-lead" style="margin-bottom:8px;">Upload (1) the product photo and (2) the ingredient/nutrition label photo. AI reads them and fills nutrition, FSSAI, MRP, diet, sweetener, BCAA/EAA, and claims automatically.</p>
 
             <div class="pmp-photo-pair">
               <div class="pmp-photo-slot">
@@ -413,6 +413,39 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
                 </select>
                 <input type="text" id="pmpPCountry" value="IN" placeholder="Country (e.g. IN)">
               </div>
+              <div class="pmp-grid">
+                <input type="text" id="pmpPFssai" placeholder="FSSAI Lic. No. (AI auto-fill)">
+                <input type="number" step="any" min="0" id="pmpPMrp" placeholder="MRP ₹ (AI auto-fill)">
+                <select id="pmpPDiet" aria-label="Diet type">
+                  <option value="">Diet: auto / unknown</option>
+                  <option value="veg">Veg</option>
+                  <option value="vegan">Vegan</option>
+                  <option value="non_veg">Non-Veg</option>
+                </select>
+                <select id="pmpPSweetener" aria-label="Sweetener type">
+                  <option value="">Sweetener: auto / unknown</option>
+                  <option value="none">None</option>
+                  <option value="stevia_monk_fruit">Stevia / Monk Fruit</option>
+                  <option value="sucralose">Sucralose</option>
+                  <option value="acesulfame_k">Acesulfame K</option>
+                  <option value="aspartame">Aspartame</option>
+                  <option value="blend">Blend</option>
+                </select>
+                <input type="number" step="any" min="0" id="pmpPBcaa" placeholder="BCAA / scoop (g)">
+                <input type="number" step="any" min="0" id="pmpPEaa" placeholder="EAA / scoop (g)">
+                <select id="pmpPLabTested" aria-label="Lab tested">
+                  <option value="unknown">Lab tested: Unknown</option>
+                  <option value="yes">Lab tested: Yes</option>
+                  <option value="no">Lab tested: No</option>
+                </select>
+                <input type="text" id="pmpPLabName" placeholder="Lab name (e.g. Trustified)">
+              </div>
+              <input type="url" id="pmpPReportUrl" placeholder="Lab report / COA URL (optional)">
+              <input type="text" id="pmpPAsin" placeholder="Amazon ASIN (optional, e.g. B08XYZ...)">
+              <input type="text" id="pmpPRawNotes" placeholder="Raw label notes / claims (AI auto-fill)">
+              <input type="hidden" id="pmpPAminoDisclosed" value="false">
+              <input type="hidden" id="pmpPHasEnzymes" value="false">
+              <input type="hidden" id="pmpPAddedAmino" value="false">
               <div class="pmp-top-actions">
                 <button type="submit" class="pmp-scan-btn" style="flex:0 1 auto;padding:10px 16px;font-size:14px;">Save to Database</button>
                 <button type="button" id="pmpCancelAdd" class="pmp-btn-dark">Cancel</button>
@@ -642,7 +675,10 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
     };
   }
 
-  function amazonUrl(query) {
+  function amazonUrl(query, asin) {
+    if (asin && /^[A-Z0-9]{10}$/i.test(String(asin).trim())) {
+      return "https://www.amazon.in/dp/" + encodeURIComponent(String(asin).trim().toUpperCase()) + "?tag=" + encodeURIComponent(AFFILIATE_TAG);
+    }
     return "https://www.amazon.in/s?k=" + encodeURIComponent(query) + "&tag=" + encodeURIComponent(AFFILIATE_TAG);
   }
 
@@ -881,7 +917,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
           '</div>' +
           '<div>' +
             '<div class="card-actions">' +
-              '<a class="btn" href="' + amazonUrl(p.query) + '" target="_blank" rel="nofollow sponsored noopener">Check price on Amazon</a>' +
+              '<a class="btn" href="' + amazonUrl(p.query, p.asin) + '" target="_blank" rel="nofollow sponsored noopener">Check price on Amazon</a>' +
               '<button type="button" class="cmp-btn" data-cmp-id="' + p.id + '" aria-pressed="' + isCmp + '">' + (isCmp ? 'Selected' : '+ Compare') + '</button>' +
             '</div>' +
             '<p class="fine">Opens Amazon.in search (Affiliate link)</p>' +
@@ -1006,7 +1042,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
             row("Cost per 25 g protein", ({ v }) => v ? '<strong>₹' + v.per25g.toFixed(1) + '</strong>' : '<small>Enter price above</small>') +
             row("Artificial sweeteners", ({ p }) => hasArtificialSweetener(p.ingredients) ? 'Yes' : 'None listed') +
             row("Ingredients", ({ p }) => '<small>' + esc(p.ingredients) + '</small>') +
-            row("Buy link", ({ p }) => '<a class="btn" style="padding:8px 12px;font-size:.82rem" href="' + amazonUrl(p.query) + '" target="_blank" rel="nofollow sponsored noopener">Check on Amazon</a>') +
+            row("Buy link", ({ p }) => '<a class="btn" style="padding:8px 12px;font-size:.82rem" href="' + amazonUrl(p.query, p.asin) + '" target="_blank" rel="nofollow sponsored noopener">Check on Amazon</a>') +
           '</tbody>' +
         '</table>' +
       '</div>';
@@ -1391,6 +1427,9 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
     if (parsed.name && pmpPName) pmpPName.value = parsed.name;
     if (parsed.brand && pmpPBrand) pmpPBrand.value = parsed.brand;
     if (parsed.cat && pmpPCat) { pmpPCat.value = parsed.cat; syncPackFieldsForCategory(); }
+    if (parsed.flavor && pmpPFlavor) pmpPFlavor.value = parsed.flavor;
+    if (parsed.net_weight_g != null && pmpPNetWeight) pmpPNetWeight.value = parsed.net_weight_g;
+    if (parsed.servings_per_container != null && pmpPServings) pmpPServings.value = parsed.servings_per_container;
     if (parsed.kcal != null && pmpPKcal) pmpPKcal.value = parsed.kcal;
     if (parsed.protein != null && pmpPProtein) pmpPProtein.value = parsed.protein;
     if (parsed.carbs != null && pmpPCarbs) pmpPCarbs.value = parsed.carbs;
@@ -1402,6 +1441,21 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
     if (parsed.fiber != null && pmpPFiber) pmpPFiber.value = parsed.fiber;
     if (parsed.servingG != null && pmpPServing) pmpPServing.value = parsed.servingG;
     if (parsed.ingredients && pmpPIng) pmpPIng.value = parsed.ingredients;
+
+    const setVal = (id, v) => {
+      const el = document.getElementById(id);
+      if (el && v != null && v !== "") el.value = String(v);
+    };
+    setVal("pmpPFssai", parsed.fssai_lic_no);
+    setVal("pmpPMrp", parsed.mrp_inr);
+    setVal("pmpPDiet", parsed.diet_type);
+    setVal("pmpPSweetener", parsed.sweetener_type);
+    setVal("pmpPBcaa", parsed.bcaa_per_scoop_g);
+    setVal("pmpPEaa", parsed.eaa_per_scoop_g);
+    setVal("pmpPRawNotes", parsed.raw_label_notes);
+    setVal("pmpPAminoDisclosed", parsed.amino_disclosed ? "true" : "false");
+    setVal("pmpPHasEnzymes", parsed.has_enzymes ? "true" : "false");
+    setVal("pmpPAddedAmino", parsed.added_creatine_or_amino ? "true" : "false");
   }
 
   if (pmpRunAiBtn) {
@@ -1612,6 +1666,20 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
       ? '<p class="pmp-note"><strong>Pack &amp; serving:</strong> ' + esc(packParts.join(" · ")) + '</p>'
       : '';
 
+    const metaParts = [
+      item.diet_type ? "Diet: " + item.diet_type : null,
+      item.sweetener_type ? "Sweetener: " + item.sweetener_type : null,
+      item.mrp_inr ? "MRP: ₹" + item.mrp_inr : null,
+      item.fssai_lic_no ? "FSSAI: " + item.fssai_lic_no : null,
+      item.lab_tested && item.lab_tested !== "unknown" ? "Lab: " + item.lab_tested + (item.lab_name ? " (" + item.lab_name + ")" : "") : null,
+      item.bcaa_per_scoop_g ? "BCAA: " + item.bcaa_per_scoop_g + "g" : null,
+      item.eaa_per_scoop_g ? "EAA: " + item.eaa_per_scoop_g + "g" : null,
+      item.verified_date ? "Verified: " + item.verified_date : null
+    ].filter(Boolean);
+    const metaHtml = metaParts.length
+      ? '<p class="pmp-note"><strong>Extra label data:</strong> ' + esc(metaParts.join(" · ")) + '</p>'
+      : '';
+
     const cl = item.clean_label_flags || detectCleanLabelFlags(item.ingredients);
     const cleanHtml =
       '<p class="pmp-note"><strong>Clean-label:</strong> ' +
@@ -1619,6 +1687,11 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
       ' · Maltodextrin: ' + (cl.contains_maltodextrin ? "Yes" : "No") +
       ' · Allergens: ' + esc(cl.allergens?.length ? cl.allergens.join(", ") : "None detected") +
       '</p>';
+
+    const buyHtml = item.asin
+      ? '<p class="pmp-note"><a href="' + esc(amazonUrl(item.name, item.asin)) + '" target="_blank" rel="nofollow sponsored noopener">View on Amazon.in</a>' +
+        (item.report_url ? ' · <a href="' + esc(item.report_url) + '" target="_blank" rel="noopener">Lab report</a>' : '') + '</p>'
+      : (item.report_url ? '<p class="pmp-note"><a href="' + esc(item.report_url) + '" target="_blank" rel="noopener">Lab report</a></p>' : '');
 
     const sourceHtml = item.sourceUrl
       ? '<p class="pmp-note"><strong>Source:</strong> ' + esc(item.sourceLabel || "Open Food Facts") + ' · <a href="' + esc(item.sourceUrl) + '" target="_blank" rel="noopener">View product</a></p>'
@@ -1647,8 +1720,11 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
           '<tr><td>Fibre / 100g</td><td>' + esc(item.fiber || 0) + ' g</td></tr>' +
         '</table>' +
         (item.ingredients ? '<p class="pmp-note"><strong>Ingredients:</strong> ' + esc(item.ingredients) + '</p>' : '') +
+        (item.raw_label_notes ? '<p class="pmp-note"><strong>Label claims:</strong> ' + esc(item.raw_label_notes) + '</p>' : '') +
         packHtml +
+        metaHtml +
         cleanHtml +
+        buyHtml +
         sourceHtml +
         (reasonsHtml ? '<ul class="flags">' + reasonsHtml + '</ul>' : '') +
       '</div>';
@@ -1716,11 +1792,11 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
   pmpManualForm?.addEventListener("submit", e => { e.preventDefault(); lookupBarcode(pmpCodeInput?.value); });
 
   pmpPresetCreatine?.addEventListener("click", () => {
-    applyParsedLabelData({ name: "Creatine Monohydrate", brand: "Generic", cat: "supp", kcal: 0, protein: 0, carbs: 0, sugar: 0, addedSugar: 0, sat: 0, transFat: 0, sodium: 0, fiber: 0, servingG: 3, ingredients: "100% Creatine Monohydrate" });
+    applyParsedLabelData({ name: "Creatine Monohydrate", brand: "Generic", cat: "supp", kcal: 0, protein: 0, carbs: 0, sugar: 0, addedSugar: 0, sat: 0, transFat: 0, sodium: 0, fiber: 0, servingG: 3, ingredients: "100% Creatine Monohydrate", diet_type: "vegan", sweetener_type: "none" });
   });
 
   pmpPresetGhee?.addEventListener("click", () => {
-    applyParsedLabelData({ name: "Pure Cow Ghee", brand: "Generic", cat: "fat", kcal: 900, protein: 0, carbs: 0, sugar: 0, addedSugar: 0, sat: 62, transFat: 0, sodium: 0, fiber: 0, servingG: 15, ingredients: "Milk Fat" });
+    applyParsedLabelData({ name: "Pure Cow Ghee", brand: "Generic", cat: "fat", kcal: 900, protein: 0, carbs: 0, sugar: 0, addedSugar: 0, sat: 62, transFat: 0, sodium: 0, fiber: 0, servingG: 15, ingredients: "Milk Fat", diet_type: "veg", sweetener_type: "none" });
   });
 
   pmpCancelAdd?.addEventListener("click", () => { if (pmpAddWrap) pmpAddWrap.style.display = "none"; });
@@ -1743,6 +1819,13 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
     const ingredients = (pmpPIng?.value || "").trim();
     const cat = pmpPCat?.value || "food";
     const isSupp = cat === "supp";
+    const gv = id => (document.getElementById(id)?.value || "").trim();
+
+    const familyId = ((gv("pmpPBrand") + " " + name)
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "_")
+      .replace(/^_|_$/g, "")
+      .slice(0, 48)) || code;
 
     const pack_and_serving = {
       net_weight_g: Number(pmpPNetWeight?.value || 0) || null,
@@ -1755,6 +1838,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
 
     const entry = {
       code,
+      product_family_id: familyId,
       name,
       brand: (pmpPBrand?.value || "").trim(),
       cat,
@@ -1771,6 +1855,22 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
       ingredients,
       pack_and_serving,
       clean_label_flags: detectCleanLabelFlags(ingredients),
+      fssai_lic_no: gv("pmpPFssai") || null,
+      mrp_inr: Number(gv("pmpPMrp")) || null,
+      diet_type: gv("pmpPDiet") || null,
+      sweetener_type: gv("pmpPSweetener") || null,
+      amino_disclosed: gv("pmpPAminoDisclosed") === "true",
+      bcaa_per_scoop_g: Number(gv("pmpPBcaa")) || null,
+      eaa_per_scoop_g: Number(gv("pmpPEaa")) || null,
+      has_enzymes: gv("pmpPHasEnzymes") === "true",
+      added_creatine_or_amino: gv("pmpPAddedAmino") === "true",
+      lab_tested: gv("pmpPLabTested") || "unknown",
+      lab_name: gv("pmpPLabName") || null,
+      report_url: gv("pmpPReportUrl") || null,
+      asin: gv("pmpPAsin") || null,
+      raw_label_notes: gv("pmpPRawNotes") || null,
+      verified_date: new Date().toISOString().slice(0, 10),
+      source_type: "physical_pack",
       sourceLabel: "Admin / Cloudflare KV",
       photo: smallProductPhoto,
       labelPhoto: smallLabelPhoto
@@ -1825,10 +1925,12 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
       return;
     }
     const headers = [
-      "code", "product_name", "brands", "categories_en", "serving_size",
+      "code", "product_family_id", "product_name", "brands", "categories_en", "serving_size",
       "ingredients_text", "energy-kcal_100g", "proteins_100g", "carbohydrates_100g",
       "sugars_100g", "added-sugars_100g", "saturated-fat_100g",
-      "trans-fat_100g", "sodium_100g", "fiber_100g", "photo_filename", "photo_url"
+      "trans-fat_100g", "sodium_100g", "fiber_100g", "diet_type", "sweetener_type",
+      "fssai_lic_no", "mrp_inr", "lab_tested", "lab_name", "report_url", "asin",
+      "verified_date", "photo_filename", "photo_url"
     ];
     const rows = [headers.join(",")];
     keys.forEach(code => {
@@ -1836,6 +1938,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
       const safeCode = it.code || code;
       rows.push([
         csvCell(safeCode),
+        csvCell(it.product_family_id || ""),
         csvCell(it.name),
         csvCell(it.brand),
         csvCell(it.cat === "supp" ? "Supplements" : it.cat === "fat" ? "Fats & Oils" : "Packaged Food"),
@@ -1850,6 +1953,15 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
         csvCell(it.transFat || 0),
         csvCell(it.sodium || 0),
         csvCell(it.fiber || 0),
+        csvCell(it.diet_type || ""),
+        csvCell(it.sweetener_type || ""),
+        csvCell(it.fssai_lic_no || ""),
+        csvCell(it.mrp_inr || ""),
+        csvCell(it.lab_tested || "unknown"),
+        csvCell(it.lab_name || ""),
+        csvCell(it.report_url || ""),
+        csvCell(it.asin || ""),
+        csvCell(it.verified_date || ""),
         csvCell(it.photo ? safeCode + "_front.jpg" : ""),
         csvCell(photoUrlForCode(safeCode, it))
       ].join(","));
@@ -1894,6 +2006,10 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
           '<td>' + esc(it.transFat || 0) + '</td>' +
           '<td>' + esc(it.sodium || 0) + '</td>' +
           '<td>' + esc(it.fiber || 0) + '</td>' +
+          '<td>' + esc(it.diet_type || "") + '</td>' +
+          '<td>' + esc(it.sweetener_type || "") + '</td>' +
+          '<td>' + esc(it.fssai_lic_no || "") + '</td>' +
+          '<td>' + esc(it.mrp_inr || "") + '</td>' +
           '<td>' + esc(it.ingredients || "") + '</td>' +
           '<td>' + esc(files) + '</td>' +
           '<td>' + linkFormula + '</td>' +
@@ -1908,6 +2024,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
       '<th>code</th><th>product_name</th><th>brands</th><th>category</th><th>serving_size</th>' +
       '<th>kcal_100g</th><th>protein_100g</th><th>carbs_100g</th><th>sugar_100g</th>' +
       '<th>sat_fat_100g</th><th>trans_fat_100g</th><th>sodium_mg_100g</th><th>fiber_100g</th>' +
+      '<th>diet_type</th><th>sweetener_type</th><th>fssai_lic_no</th><th>mrp_inr</th>' +
       '<th>ingredients</th><th>photo_filename</th><th>photo_link</th>' +
       '</tr></thead><tbody>' + tableRows + '</tbody></table></body></html>';
 
