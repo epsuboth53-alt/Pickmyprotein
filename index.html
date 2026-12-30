@@ -1209,6 +1209,29 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
     return { artificial_sweeteners, contains_maltodextrin, allergens };
   }
 
+  function inferDietAndSweetener(ingredientsText, notesText, cat) {
+    const blob = ((ingredientsText || "") + " " + (notesText || "")).toLowerCase();
+    let diet_type = null;
+    if (/\bvegan\b|\bplant[-\s]?based\b/.test(blob)) diet_type = "vegan";
+    else if (/\b(egg|chicken|fish|meat|gelatin|non[-\s]?veg)\b/.test(blob)) diet_type = "non_veg";
+    else if (cat === "supp" || /\b(whey|milk|paneer|ghee|dairy)\b/.test(blob)) diet_type = "veg";
+
+    let sweetener_type = null;
+    const hasSucralose = /\bsucralose\b/.test(blob);
+    const hasAceK = /\bacesulfame\b|\bace[-\s]?k\b/.test(blob);
+    const hasAspartame = /\baspartame\b/.test(blob);
+    const hasStevia = /\b(stevia|monk\s?fruit)\b/.test(blob);
+    const count = [hasSucralose, hasAceK, hasAspartame, hasStevia].filter(Boolean).length;
+    if (count > 1) sweetener_type = "blend";
+    else if (hasSucralose) sweetener_type = "sucralose";
+    else if (hasAceK) sweetener_type = "acesulfame_k";
+    else if (hasAspartame) sweetener_type = "aspartame";
+    else if (hasStevia) sweetener_type = "stevia_monk_fruit";
+    else if (/\bno\s+(added\s+)?sweeteners?\b|\bunflavou?red\b/.test(blob)) sweetener_type = "none";
+
+    return { diet_type, sweetener_type };
+  }
+
   async function loadEnrichedSeed() {
     if (Array.isArray(enrichedSeedCache)) return enrichedSeedCache;
     try {
@@ -1456,6 +1479,18 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
     setVal("pmpPAminoDisclosed", parsed.amino_disclosed ? "true" : "false");
     setVal("pmpPHasEnzymes", parsed.has_enzymes ? "true" : "false");
     setVal("pmpPAddedAmino", parsed.added_creatine_or_amino ? "true" : "false");
+
+    const inferred = inferDietAndSweetener(
+      parsed.ingredients || pmpPIng?.value || "",
+      parsed.raw_label_notes || "",
+      parsed.cat || pmpPCat?.value || "food"
+    );
+    if (!parsed.diet_type && inferred.diet_type) setVal("pmpPDiet", inferred.diet_type);
+    if (!parsed.sweetener_type && inferred.sweetener_type) setVal("pmpPSweetener", inferred.sweetener_type);
+    if (pmpPBarcode && !pmpPBarcode.value.trim()) {
+      const typed = (pmpCodeInput?.value || "").replace(/\D/g, "").trim();
+      pmpPBarcode.value = typed || ("99" + String(Date.now()).slice(-11));
+    }
   }
 
   if (pmpRunAiBtn) {
@@ -1836,6 +1871,12 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
       country_of_sale: (pmpPCountry?.value || "IN").trim().toUpperCase()
     };
 
+    const rawNotes = gv("pmpPRawNotes") || null;
+    const inferred = inferDietAndSweetener(ingredients, rawNotes || "", cat);
+    const dietType = gv("pmpPDiet") || inferred.diet_type || null;
+    const sweetenerType = gv("pmpPSweetener") || inferred.sweetener_type || null;
+    const sourceType = ingredients ? "physical_pack" : "partial_label";
+
     const entry = {
       code,
       product_family_id: familyId,
@@ -1857,8 +1898,8 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
       clean_label_flags: detectCleanLabelFlags(ingredients),
       fssai_lic_no: gv("pmpPFssai") || null,
       mrp_inr: Number(gv("pmpPMrp")) || null,
-      diet_type: gv("pmpPDiet") || null,
-      sweetener_type: gv("pmpPSweetener") || null,
+      diet_type: dietType,
+      sweetener_type: sweetenerType,
       amino_disclosed: gv("pmpPAminoDisclosed") === "true",
       bcaa_per_scoop_g: Number(gv("pmpPBcaa")) || null,
       eaa_per_scoop_g: Number(gv("pmpPEaa")) || null,
@@ -1868,10 +1909,10 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
       lab_name: gv("pmpPLabName") || null,
       report_url: gv("pmpPReportUrl") || null,
       asin: gv("pmpPAsin") || null,
-      raw_label_notes: gv("pmpPRawNotes") || null,
+      raw_label_notes: rawNotes,
       verified_date: new Date().toISOString().slice(0, 10),
-      source_type: "physical_pack",
-      sourceLabel: "Admin / Cloudflare KV",
+      source_type: sourceType,
+      sourceLabel: sourceType === "partial_label" ? "Admin (Partial Label)" : "Admin / Cloudflare KV",
       photo: smallProductPhoto,
       labelPhoto: smallLabelPhoto
     };
@@ -1930,7 +1971,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
       "sugars_100g", "added-sugars_100g", "saturated-fat_100g",
       "trans-fat_100g", "sodium_100g", "fiber_100g", "diet_type", "sweetener_type",
       "fssai_lic_no", "mrp_inr", "lab_tested", "lab_name", "report_url", "asin",
-      "verified_date", "photo_filename", "photo_url"
+      "verified_date", "source_type", "photo_filename", "photo_url"
     ];
     const rows = [headers.join(",")];
     keys.forEach(code => {
@@ -1962,6 +2003,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
         csvCell(it.report_url || ""),
         csvCell(it.asin || ""),
         csvCell(it.verified_date || ""),
+        csvCell(it.source_type || "physical_pack"),
         csvCell(it.photo ? safeCode + "_front.jpg" : ""),
         csvCell(photoUrlForCode(safeCode, it))
       ].join(","));
@@ -2010,6 +2052,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
           '<td>' + esc(it.sweetener_type || "") + '</td>' +
           '<td>' + esc(it.fssai_lic_no || "") + '</td>' +
           '<td>' + esc(it.mrp_inr || "") + '</td>' +
+          '<td>' + esc(it.source_type || "physical_pack") + '</td>' +
           '<td>' + esc(it.ingredients || "") + '</td>' +
           '<td>' + esc(files) + '</td>' +
           '<td>' + linkFormula + '</td>' +
@@ -2024,7 +2067,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
       '<th>code</th><th>product_name</th><th>brands</th><th>category</th><th>serving_size</th>' +
       '<th>kcal_100g</th><th>protein_100g</th><th>carbs_100g</th><th>sugar_100g</th>' +
       '<th>sat_fat_100g</th><th>trans_fat_100g</th><th>sodium_mg_100g</th><th>fiber_100g</th>' +
-      '<th>diet_type</th><th>sweetener_type</th><th>fssai_lic_no</th><th>mrp_inr</th>' +
+      '<th>diet_type</th><th>sweetener_type</th><th>fssai_lic_no</th><th>mrp_inr</th><th>source_type</th>' +
       '<th>ingredients</th><th>photo_filename</th><th>photo_link</th>' +
       '</tr></thead><tbody>' + tableRows + '</tbody></table></body></html>';
 
