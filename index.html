@@ -315,9 +315,9 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
           <div class="form-grid">
             <label>Product name<input id="tmName" type="text" placeholder="Optional"></label>
             <label>Tub price today (₹)<input id="tmPrice" type="number" min="1" inputmode="numeric" required></label>
-            <label>Net weight (g)<input id="tmNet" type="number" min="1" inputmode="numeric" placeholder="e.g. 1000" required></label>
-            <label>Scoop size (g)<input id="tmScoop" type="number" min="1" step="any" inputmode="decimal" required></label>
-            <label>Protein per scoop (g)<input id="tmProtein" type="number" min="0" step="any" inputmode="decimal" required></label>
+            <label>Net weight (g or ml)<input id="tmNet" type="number" min="1" inputmode="numeric" placeholder="e.g. 1000" required></label>
+            <label>Scoop / serving size (g or ml)<input id="tmScoop" type="number" min="1" step="any" inputmode="decimal" required></label>
+            <label>Protein per scoop / serving (g)<input id="tmProtein" type="number" min="0" step="any" inputmode="decimal" required></label>
             <label>Added sugar per scoop (g)<input id="tmSugar" type="number" min="0" step="any" inputmode="decimal" placeholder="Optional"></label>
           </div>
           <p style="margin:14px 0 0"><button class="btn" type="submit">Work it out</button></p>
@@ -355,11 +355,11 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
 
           <div id="pmpAddWrap" class="pmp-add-wrap">
             <h3>Admin: Add product &amp; two photos for barcode <span id="pmpAddCodeLabel"></span></h3>
-            <p class="pmp-lead" style="margin-bottom:8px;">Upload (1) the product photo and (2) the ingredient/nutrition label photo. AI reads them and auto-identifies product type, normalizes macros to per-100g, and fills FSSAI, MRP, diet, sweetener, BCAA/EAA, and claims.</p>
+            <p class="pmp-lead" style="margin-bottom:8px;">Works for powders, liquids/RTDs, bars, oats, and angled/rotated photos. AI normalizes to per-100g/100ml without auto-toggling pack division.</p>
 
             <div class="pmp-photo-pair">
               <div class="pmp-photo-slot">
-                <label style="font-size:12px;font-weight:700;color:var(--primary)">1. Product Photo</label>
+                <label style="font-size:12px;font-weight:700;color:var(--primary)">1. Product Photo (any angle)</label>
                 <input type="file" id="pmpProductPhoto" accept="image/*" capture="environment" style="margin-top:6px">
                 <img id="pmpProductPreview" class="pmp-photo-preview" alt="Product photo preview">
               </div>
@@ -384,39 +384,41 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
               <select id="pmpPCat" aria-label="Product category">
                 <option value="food">Packed food</option>
                 <option value="fat">Ghee, oil or butter</option>
-                <option value="supp">Supplement (creatine, protein, etc.)</option>
+                <option value="supp">Supplement (creatine, protein, RTD, etc.)</option>
               </select>
               <div class="pmp-grid">
-                <input type="number" step="any" min="0" id="pmpPKcal" placeholder="Energy / 100g (kcal)">
-                <input type="number" step="any" min="0" id="pmpPProtein" placeholder="Protein / 100g (g)">
-                <input type="number" step="any" min="0" id="pmpPCarbs" placeholder="Carbs / 100g (g)">
-                <input type="number" step="any" min="0" id="pmpPSugar" placeholder="Sugar / 100g (g)">
+                <input type="number" step="any" min="0" id="pmpPKcal" placeholder="Energy / 100g or 100ml (kcal)">
+                <input type="number" step="any" min="0" id="pmpPProtein" placeholder="Protein / 100g or 100ml (g)">
+                <input type="number" step="any" min="0" id="pmpPCarbs" placeholder="Carbs / 100g or 100ml (g)">
+                <input type="number" step="any" min="0" id="pmpPSugar" placeholder="Sugar / 100g or 100ml (g)">
                 <input type="number" step="any" min="0" id="pmpPAddedSugar" placeholder="Added sugar / 100g (g)">
                 <input type="number" step="any" min="0" id="pmpPSat" placeholder="Sat. fat / 100g (g)">
                 <input type="number" step="any" min="0" id="pmpPTrans" placeholder="Trans fat / 100g (g)">
                 <input type="number" step="any" min="0" id="pmpPSodium" placeholder="Sodium / 100g (mg)">
                 <input type="number" step="any" min="0" id="pmpPFiber" placeholder="Fibre / 100g (g)">
-                <input type="number" step="any" min="0" id="pmpPServing" placeholder="Serving size (g)">
+                <input type="number" step="any" min="0" id="pmpPServing" placeholder="Serving size (g or ml)">
               </div>
               <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ok)">
                 <input type="checkbox" id="pmpConvertFromPack" style="width:auto;margin:0">
-                Values above are for the full pack / serving (not per 100g) — auto-convert using Net weight or Serving size
+                Manual override: values above are per-serving/pack (not per 100g/100ml) — divide by serving/net size on save
               </label>
               <input type="text" id="pmpPIng" placeholder="Ingredients">
               <div class="pmp-grid">
-                <input type="number" step="any" min="0" id="pmpPNetWeight" placeholder="Net weight (g, e.g. 1000)">
-                <input type="number" step="any" min="0" id="pmpPServings" placeholder="Servings / tub (e.g. 27)">
+                <input type="number" step="any" min="0" id="pmpPNetWeight" placeholder="Net weight / volume (g or ml)">
+                <input type="number" step="any" min="0" id="pmpPServings" placeholder="Servings / pack (e.g. 27)">
                 <input type="text" id="pmpPFlavor" placeholder="Flavor (e.g. Chocolate)">
                 <select id="pmpPForm" aria-label="Product form">
                   <option value="powder">powder</option>
-                  <option value="bar">bar</option>
+                  <option value="liquid">liquid</option>
                   <option value="rtd">rtd</option>
+                  <option value="bar">bar</option>
                 </select>
                 <select id="pmpPProteinSource" aria-label="Protein source">
                   <option value="whey_concentrate">whey_concentrate</option>
                   <option value="whey_isolate">whey_isolate</option>
                   <option value="plant_blend">plant_blend</option>
                   <option value="casein">casein</option>
+                  <option value="milk_protein">milk_protein</option>
                 </select>
                 <input type="text" id="pmpPCountry" value="IN" placeholder="Country (e.g. IN)">
               </div>
@@ -452,6 +454,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
               <input type="text" id="pmpPRawNotes" placeholder="Raw label notes / claims (AI auto-fill)">
               <input type="hidden" id="pmpPProductType" value="packaged_food">
               <input type="hidden" id="pmpPSourceBasis" value="per_100g">
+              <input type="hidden" id="pmpPBasisUnit" value="g">
               <input type="hidden" id="pmpPAminoDisclosed" value="false">
               <input type="hidden" id="pmpPHasEnzymes" value="false">
               <input type="hidden" id="pmpPAddedAmino" value="false">
@@ -577,6 +580,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
       brand: "AS-IT-IS Nutrition",
       cat: "supp",
       product_type: "whey_powder",
+      basis_unit: "g",
       kcal: 400, protein: 80, carbs: 6, sugar: 0, addedSugar: 0,
       sat: 1.5, transFat: 0, sodium: 140, fiber: 0, servingG: 30,
       ingredients: "100% Whey Protein Concentrate",
@@ -588,6 +592,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
       brand: "MuscleBlaze",
       cat: "supp",
       product_type: "whey_powder",
+      basis_unit: "g",
       kcal: 388, protein: 69.4, carbs: 11.4, sugar: 2.2, addedSugar: 0,
       sat: 2.8, transFat: 0, sodium: 280, fiber: 1.5, servingG: 36,
       ingredients: "Whey Protein Concentrate, Cocoa Powder, Enzyme Blend, Sodium Chloride, Sucralose",
@@ -1087,10 +1092,10 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
         '<div class="big" style="margin:6px 0">' + yieldPct.toFixed(1) + '% protein yield</div>' +
         '<p style="margin:4px 0">' + verdict + '</p>' +
         '<ul class="flags">' +
-          '<li>Approx. <strong>' + servings.toFixed(1) + ' scoops</strong> in the pack (<strong>' + totalProtein.toFixed(0) + ' g</strong> total protein)</li>' +
+          '<li>Approx. <strong>' + servings.toFixed(1) + ' servings</strong> in the pack (<strong>' + totalProtein.toFixed(0) + ' g</strong> total protein)</li>' +
           '<li><strong>' + proteinPer100.toFixed(1) + ' g</strong> of protein per ₹100 spent</li>' +
-          '<li><strong>₹' + costPer25.toFixed(2) + '</strong> per 25 g of actual protein (₹' + costPerGram.toFixed(2) + '/g)</li>' +
-          (sugar > 0 ? '<li>Added sugar per scoop: <strong>' + sugar + ' g</strong> (' + ((sugar / scoop) * 100).toFixed(1) + '% of scoop)</li>' : '') +
+          '<li><strong>₹' + costPer25.toFixed(2) + '</strong> per 25 g of actual protein (₹' + costPerGram.toFixed(2) + '/unit)</li>' +
+          (sugar > 0 ? '<li>Added sugar per serving: <strong>' + sugar + ' g</strong> (' + ((sugar / scoop) * 100).toFixed(1) + '% of serving)</li>' : '') +
         '</ul>';
     });
   }
@@ -1156,27 +1161,30 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
   function detectProductIdentity(text, fallbackCat = "food") {
     const t = String(text || "").toLowerCase();
     if (/\b(oats|oatmeal|rolled oats|steel cut)\b/.test(t)) {
-      return { product_type: "oats", cat: "food", form: "oats", protein_source: "none" };
+      return { product_type: "oats", cat: "food", form: "oats", basis_unit: "g", protein_source: "none" };
+    }
+    if (/\b(pancake|premix|waffle)\b/.test(t)) {
+      return { product_type: "pancake_mix", cat: "food", form: "powder", basis_unit: "g", protein_source: "none" };
     }
     if (/\b(protein bar|energy bar|nutrition bar|wafer bar)\b/.test(t)) {
-      return { product_type: "protein_bar", cat: "supp", form: "bar", protein_source: /whey/.test(t) ? "whey_concentrate" : "plant_blend" };
+      return { product_type: "protein_bar", cat: "supp", form: "bar", basis_unit: "g", protein_source: /whey/.test(t) ? "whey_concentrate" : "plant_blend" };
     }
-    if (/\b(rtd|ready to drink|shake)\b/.test(t)) {
-      return { product_type: "rtd", cat: "supp", form: "rtd", protein_source: "whey_concentrate" };
+    if (/\b(rtd|ready to drink|liquid|shake|beverage|drink|ml)\b/.test(t)) {
+      return { product_type: "rtd_liquid", cat: "supp", form: "rtd", basis_unit: "ml", protein_source: /milk|casein/.test(t) ? "milk_protein" : "whey_concentrate" };
     }
     if (/\b(ghee|butter|oil|mct)\b/.test(t)) {
-      return { product_type: "fat", cat: "fat", form: "oil_or_fat", protein_source: "none" };
+      return { product_type: "fat", cat: "fat", form: "oil_or_fat", basis_unit: "g", protein_source: "none" };
     }
     if (/\b(isolate|wpi|hydrolyzed\s+whey)\b/.test(t)) {
-      return { product_type: "whey_powder", cat: "supp", form: "powder", protein_source: "whey_isolate" };
+      return { product_type: "whey_powder", cat: "supp", form: "powder", basis_unit: "g", protein_source: "whey_isolate" };
     }
     if (/\bcasein\b/.test(t)) {
-      return { product_type: "whey_powder", cat: "supp", form: "powder", protein_source: "casein" };
+      return { product_type: "whey_powder", cat: "supp", form: "powder", basis_unit: "g", protein_source: "casein" };
     }
     if (/\b(whey|concentrate|wpc|plant protein|pea protein|creatine)\b/.test(t)) {
-      return { product_type: "whey_powder", cat: "supp", form: "powder", protein_source: /plant|pea|rice|vegan/.test(t) ? "plant_blend" : "whey_concentrate" };
+      return { product_type: "whey_powder", cat: "supp", form: "powder", basis_unit: "g", protein_source: /plant|pea|rice|vegan/.test(t) ? "plant_blend" : "whey_concentrate" };
     }
-    return { product_type: "packaged_food", cat: fallbackCat, form: fallbackCat === "supp" ? "powder" : "packaged", protein_source: "none" };
+    return { product_type: "packaged_food", cat: fallbackCat, form: fallbackCat === "supp" ? "powder" : "packaged", basis_unit: "g", protein_source: "none" };
   }
 
   function validatePer100g(entry) {
@@ -1186,9 +1194,10 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
     const kcal = Number(entry.kcal || 0);
     const servingG = Number(entry.servingG || 0);
     const productType = entry.product_type || "packaged_food";
+    const unit = entry.basis_unit || "g";
 
-    if (p > 100 || c > 100) warnings.push("Macro > 100g/100g (check if full pack total was entered).");
-    if (entry.cat !== "fat" && kcal > 700) warnings.push("Calories > 700 kcal/100g for non-fat item.");
+    if (p > 100 || c > 100) warnings.push("Macro > 100g/100" + unit + " (check if full pack total was entered).");
+    if (entry.cat !== "fat" && unit === "g" && kcal > 700) warnings.push("Calories > 700 kcal/100g for non-fat item.");
     if (productType === "oats" && kcal > 0 && kcal < 260 && servingG > 0 && servingG < 100) {
       warnings.push("Looks like per-serving oats macros rather than per-100g.");
     }
@@ -1217,11 +1226,13 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
     const text = [pmpPName?.value || "", pmpPBrand?.value || "", pmpPIng?.value || "", document.getElementById("pmpPRawNotes")?.value || ""].join(" ");
     const id = detectProductIdentity(text, pmpPCat?.value || "food");
     const typeEl = document.getElementById("pmpPProductType");
+    const unitEl = document.getElementById("pmpPBasisUnit");
     if (typeEl) typeEl.value = id.product_type;
+    if (unitEl) unitEl.value = id.basis_unit;
     if (pmpPCat && text.trim()) pmpPCat.value = id.cat;
     syncPackFieldsForCategory();
     if (pmpPCat?.value === "supp") {
-      if (pmpPForm && (id.form === "bar" || id.form === "rtd" || id.form === "powder")) pmpPForm.value = id.form;
+      if (pmpPForm && (id.form === "bar" || id.form === "rtd" || id.form === "liquid" || id.form === "powder")) pmpPForm.value = id.form;
       if (pmpPProteinSource && id.protein_source !== "none") pmpPProteinSource.value = id.protein_source;
     }
   }
@@ -1230,7 +1241,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
   pmpPIng?.addEventListener("change", autoIdentifyFormFromText);
 
   function parseServingGrams(servingText, fallback = 0) {
-    const match = String(servingText || "").match(/(\d+(?:\.\d+)?)\s*g/i);
+    const match = String(servingText || "").match(/(\d+(?:\.\d+)?)\s*(g|ml)/i);
     const val = match ? parseFloat(match[1]) : NaN;
     return Number.isFinite(val) && val > 0 ? val : fallback;
   }
@@ -1296,7 +1307,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
       .replace(/^ingredients?\s*[:\-]\s*/i, "")
       .replace(/^\d+\s+ingredient(?:s)?\s+only[,:\s-]*/i, "")
       .trim();
-    return /(whey|isolate|concentrate|casein|pea|rice|soy|lecithin|protein|creatine|ghee|oats)/i.test(cleaned) ? cleaned : "";
+    return /(whey|isolate|concentrate|casein|pea|rice|soy|lecithin|protein|creatine|ghee|oats|milk)/i.test(cleaned) ? cleaned : "";
   }
 
   async function loadEnrichedSeed() {
@@ -1329,6 +1340,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
       brand: item.brand || "",
       cat: id.cat,
       product_type: id.product_type,
+      basis_unit: id.basis_unit,
       kcal: m.energy_kcal_100g ?? 0,
       protein: m.protein_g_100g ?? 0,
       carbs: m.carbs_g_100g ?? 0,
@@ -1369,6 +1381,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
         brand: p.brands || "",
         cat: id.cat,
         product_type: id.product_type,
+        basis_unit: id.basis_unit,
         kcal: n["energy-kcal_100g"] ?? 0,
         protein: n.proteins_100g ?? 0,
         carbs: n.carbohydrates_100g ?? 0,
@@ -1556,26 +1569,20 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
     setVal("pmpPAddedAmino", parsed.added_creatine_or_amino ? "true" : "false");
 
     const id = detectProductIdentity(
-      [parsed.name || "", parsed.brand || "", resolvedIngredients, parsed.raw_label_notes || ""].join(" "),
+      [parsed.name || "", parsed.brand || "", resolvedIngredients, parsed.raw_label_notes || "", parsed.product_type || ""].join(" "),
       parsed.cat || "food"
     );
+    setVal("pmpPBasisUnit", parsed.basis_unit || id.basis_unit);
     if (pmpPCat) pmpPCat.value = parsed.cat || id.cat;
     syncPackFieldsForCategory();
     if (pmpPCat?.value === "supp") {
-      if (pmpPForm && (id.form === "bar" || id.form === "rtd" || id.form === "powder")) pmpPForm.value = id.form;
+      if (pmpPForm && (id.form === "bar" || id.form === "rtd" || id.form === "liquid" || id.form === "powder")) pmpPForm.value = id.form;
       if (pmpPProteinSource) pmpPProteinSource.value = parsed.protein_source || id.protein_source;
     }
 
-    // Only auto-check conversion if values are genuinely out-of-range for per-100g
-    const kcalNum = Number(parsed.kcal || 0);
-    const protNum = Number(parsed.protein || 0);
-    const carbNum = Number(parsed.carbs || 0);
-    const clearlyNotPer100g =
-      protNum > 100 ||
-      carbNum > 100 ||
-      (parsed.source_basis === "computed_from_serving" && id.cat !== "fat" && kcalNum > 0 && kcalNum < 180);
+    // Never auto-check pmpConvertFromPack on AI fill; keep it strictly manual.
     if (pmpConvertFromPack) {
-      pmpConvertFromPack.checked = Boolean(clearlyNotPer100g);
+      pmpConvertFromPack.checked = false;
     }
 
     const inferred = inferDietAndSweetener(
@@ -1597,13 +1604,23 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
         if (pmpMsg) pmpMsg.textContent = "Select at least one photo (Product Photo or Ingredient/Label Photo) first.";
         return;
       }
-      if (pmpMsg) pmpMsg.textContent = "Reading photos with AI...";
+      if (pmpMsg) pmpMsg.textContent = "Reading photos with AI (supports angled/rotated labels, powders, liquids & bars)...";
       pmpRunAiBtn.disabled = true;
       try {
+        const preparedProduct = await shrinkDataUrl(productPhotoDataUrl, 1024, 0.82);
+        const preparedLabel = await shrinkDataUrl(labelPhotoDataUrl, 1280, 0.82);
         const resp = await fetch(WORKER_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json", "X-Admin-Pin": ADMIN_PIN },
-          body: JSON.stringify({ productPhoto: productPhotoDataUrl, labelPhoto: labelPhotoDataUrl })
+          body: JSON.stringify({
+            productPhoto: preparedProduct || productPhotoDataUrl,
+            labelPhoto: preparedLabel || labelPhotoDataUrl,
+            hints: {
+              allow_rotated_label: true,
+              supported_forms: ["powder", "liquid", "rtd", "bar", "oats", "pancake_mix", "fat"],
+              normalize_to: "per_100g_or_100ml"
+            }
+          })
         });
         const data = await resp.json().catch(() => ({}));
         if (!resp.ok) throw new Error(data?.error || ("Worker HTTP " + resp.status));
@@ -1757,20 +1774,21 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
     const sodium = Number(item.sodium || 0);
     const fiber = Number(item.fiber || 0);
     const protein = Number(item.protein || 0);
+    const unit = item.basis_unit || "g";
     const ing = (item.ingredients || "").toLowerCase();
     const isPartialLabel = item.source_type === "partial_label" || !ing.trim();
 
-    if (protein >= 25) { score += 12; reasons.push({ text: "High protein (" + protein + "g/100g)", pos: true }); }
-    else if (protein >= 12) { score += 6; reasons.push({ text: "Moderate protein (" + protein + "g/100g)", pos: true }); }
-    if (fiber >= 5) { score += 6; reasons.push({ text: "Good fibre (" + fiber + "g/100g)", pos: true }); }
-    if (sugar > 15) { score -= 18; reasons.push({ text: "High sugar (" + sugar + "g/100g)", pos: false }); }
-    else if (sugar > 5) { score -= 8; reasons.push({ text: "Moderate sugar (" + sugar + "g/100g)", pos: false }); }
-    else { score += 5; reasons.push({ text: "Low sugar (" + sugar + "g/100g)", pos: true }); }
-    if (kcal >= 450 && item.cat !== "fat") { score -= 6; reasons.push({ text: "High energy density (" + kcal + " kcal/100g)", pos: false }); }
-    if (sat > 8 && item.cat !== "fat") { score -= 14; reasons.push({ text: "High saturated fat (" + sat + "g/100g)", pos: false }); }
-    if (transFat >= 0.1) { score -= 8; reasons.push({ text: "Contains trans fat (" + transFat + "g/100g)", pos: false }); }
-    else if (transFat > 0) { reasons.push({ text: "Trace trans fat (<0.1g/100g, FSSAI negligible)", pos: true }); }
-    if (sodium > 600) { score -= 12; reasons.push({ text: "High sodium (" + sodium + "mg/100g)", pos: false }); }
+    if (protein >= 25) { score += 12; reasons.push({ text: "High protein (" + protein + "g/100" + unit + ")", pos: true }); }
+    else if (protein >= 12) { score += 6; reasons.push({ text: "Moderate protein (" + protein + "g/100" + unit + ")", pos: true }); }
+    if (fiber >= 5) { score += 6; reasons.push({ text: "Good fibre (" + fiber + "g/100" + unit + ")", pos: true }); }
+    if (sugar > 15) { score -= 18; reasons.push({ text: "High sugar (" + sugar + "g/100" + unit + ")", pos: false }); }
+    else if (sugar > 5) { score -= 8; reasons.push({ text: "Moderate sugar (" + sugar + "g/100" + unit + ")", pos: false }); }
+    else { score += 5; reasons.push({ text: "Low sugar (" + sugar + "g/100" + unit + ")", pos: true }); }
+    if (kcal >= 450 && item.cat !== "fat" && unit === "g") { score -= 6; reasons.push({ text: "High energy density (" + kcal + " kcal/100g)", pos: false }); }
+    if (sat > 8 && item.cat !== "fat") { score -= 14; reasons.push({ text: "High saturated fat (" + sat + "g/100" + unit + ")", pos: false }); }
+    if (transFat >= 0.1) { score -= 8; reasons.push({ text: "Contains trans fat (" + transFat + "g/100" + unit + ")", pos: false }); }
+    else if (transFat > 0) { reasons.push({ text: "Trace trans fat (<0.1g/100" + unit + ", FSSAI negligible)", pos: true }); }
+    if (sodium > 600) { score -= 12; reasons.push({ text: "High sodium (" + sodium + "mg/100" + unit + ")", pos: false }); }
     if (ing && /(sucralose|acesulfame|aspartame|saccharin|maltodextrin|palm oil|hydrogenated)/i.test(ing)) {
       score -= 10;
       reasons.push({ text: "Contains additive/sweetener/oil flag in ingredients", pos: false });
@@ -1787,6 +1805,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
     if (!pmpOut) return;
     const { score, cls, reasons, isPartialLabel } = scoreFoodItem(item);
     const warnings = validatePer100g(item);
+    const unit = item.basis_unit || "g";
     const photoHtml = item.photo ? '<img src="' + esc(item.photo) + '" alt="' + esc(item.name) + '" class="pmp-card-photo">' : '';
     const reasonsHtml = reasons.map(r => '<li class="' + (r.pos ? "pos" : "neg") + '">' + esc(r.text) + '</li>').join("");
 
@@ -1794,7 +1813,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
     const isSupp = item.cat === "supp";
     const packParts = [
       item.product_type ? "Type: " + item.product_type : null,
-      ps.net_weight_g ? ps.net_weight_g + "g" : null,
+      ps.net_weight_g ? ps.net_weight_g + unit : null,
       ps.servings_per_container ? ps.servings_per_container + " servings" : null,
       ps.flavor || null,
       isSupp && ps.form ? ps.form : null,
@@ -1849,19 +1868,19 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
           '<div>' +
             '<div style="font-size:12px;color:var(--muted)">Barcode: ' + esc(item.code) + (item.brand ? ' · ' + esc(item.brand) : '') + '</div>' +
             '<h3 style="margin:2px 0 0">' + esc(item.name) + '</h3>' +
-            (item.servingG ? '<div style="font-size:12px;color:var(--muted)">Serving size: ' + esc(item.servingG) + ' g</div>' : '') +
+            (item.servingG ? '<div style="font-size:12px;color:var(--muted)">Serving size: ' + esc(item.servingG) + ' ' + esc(unit) + '</div>' : '') +
           '</div>' +
         '</div>' +
         '<table>' +
-          '<tr><td>Energy / 100g</td><td>' + esc(item.kcal || 0) + ' kcal</td></tr>' +
-          '<tr><td>Protein / 100g</td><td>' + esc(item.protein || 0) + ' g</td></tr>' +
-          '<tr><td>Carbohydrates / 100g</td><td>' + esc(item.carbs || 0) + ' g</td></tr>' +
-          '<tr><td>Sugar / 100g</td><td>' + esc(item.sugar || 0) + ' g</td></tr>' +
-          (Number(item.addedSugar || 0) > 0 ? '<tr><td>Added sugar / 100g</td><td>' + esc(item.addedSugar) + ' g</td></tr>' : '') +
-          '<tr><td>Saturated fat / 100g</td><td>' + esc(item.sat || 0) + ' g</td></tr>' +
-          (Number(item.transFat || 0) > 0 ? '<tr><td>Trans fat / 100g</td><td>' + esc(item.transFat) + ' g</td></tr>' : '') +
-          '<tr><td>Sodium / 100g</td><td>' + esc(item.sodium || 0) + ' mg</td></tr>' +
-          '<tr><td>Fibre / 100g</td><td>' + esc(item.fiber || 0) + ' g</td></tr>' +
+          '<tr><td>Energy / 100' + esc(unit) + '</td><td>' + esc(item.kcal || 0) + ' kcal</td></tr>' +
+          '<tr><td>Protein / 100' + esc(unit) + '</td><td>' + esc(item.protein || 0) + ' g</td></tr>' +
+          '<tr><td>Carbohydrates / 100' + esc(unit) + '</td><td>' + esc(item.carbs || 0) + ' g</td></tr>' +
+          '<tr><td>Sugar / 100' + esc(unit) + '</td><td>' + esc(item.sugar || 0) + ' g</td></tr>' +
+          (Number(item.addedSugar || 0) > 0 ? '<tr><td>Added sugar / 100' + esc(unit) + '</td><td>' + esc(item.addedSugar) + ' g</td></tr>' : '') +
+          '<tr><td>Saturated fat / 100' + esc(unit) + '</td><td>' + esc(item.sat || 0) + ' g</td></tr>' +
+          (Number(item.transFat || 0) > 0 ? '<tr><td>Trans fat / 100' + esc(unit) + '</td><td>' + esc(item.transFat) + ' g</td></tr>' : '') +
+          '<tr><td>Sodium / 100' + esc(unit) + '</td><td>' + esc(item.sodium || 0) + ' mg</td></tr>' +
+          '<tr><td>Fibre / 100' + esc(unit) + '</td><td>' + esc(item.fiber || 0) + ' g</td></tr>' +
         '</table>' +
         warnHtml +
         (item.ingredients ? '<p class="pmp-note"><strong>Ingredients:</strong> ' + esc(item.ingredients) + '</p>' : '') +
@@ -1937,11 +1956,11 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
   pmpManualForm?.addEventListener("submit", e => { e.preventDefault(); lookupBarcode(pmpCodeInput?.value); });
 
   pmpPresetCreatine?.addEventListener("click", () => {
-    applyParsedLabelData({ name: "Creatine Monohydrate", brand: "Generic", cat: "supp", product_type: "whey_powder", protein_source: null, kcal: 0, protein: 0, carbs: 0, sugar: 0, addedSugar: 0, sat: 0, transFat: 0, sodium: 0, fiber: 0, servingG: 3, ingredients: "100% Creatine Monohydrate", diet_type: "vegan", sweetener_type: "none" });
+    applyParsedLabelData({ name: "Creatine Monohydrate", brand: "Generic", cat: "supp", product_type: "whey_powder", basis_unit: "g", protein_source: null, kcal: 0, protein: 0, carbs: 0, sugar: 0, addedSugar: 0, sat: 0, transFat: 0, sodium: 0, fiber: 0, servingG: 3, ingredients: "100% Creatine Monohydrate", diet_type: "vegan", sweetener_type: "none" });
   });
 
   pmpPresetGhee?.addEventListener("click", () => {
-    applyParsedLabelData({ name: "Pure Cow Ghee", brand: "Generic", cat: "fat", product_type: "fat", protein_source: null, kcal: 900, protein: 0, carbs: 0, sugar: 0, addedSugar: 0, sat: 62, transFat: 0, sodium: 0, fiber: 0, servingG: 15, ingredients: "Milk Fat", diet_type: "veg", sweetener_type: "none" });
+    applyParsedLabelData({ name: "Pure Cow Ghee", brand: "Generic", cat: "fat", product_type: "fat", basis_unit: "g", protein_source: null, kcal: 900, protein: 0, carbs: 0, sugar: 0, addedSugar: 0, sat: 62, transFat: 0, sodium: 0, fiber: 0, servingG: 15, ingredients: "Milk Fat", diet_type: "veg", sweetener_type: "none" });
   });
 
   pmpCancelAdd?.addEventListener("click", () => { if (pmpAddWrap) pmpAddWrap.style.display = "none"; });
@@ -1965,11 +1984,13 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
     const gv = id => (document.getElementById(id)?.value || "").trim();
 
     const detected = detectProductIdentity(
-      [name, gv("pmpPBrand"), ingredients, gv("pmpPRawNotes")].join(" "),
+      [name, gv("pmpPBrand"), ingredients, gv("pmpPRawNotes"), pmpPForm?.value || ""].join(" "),
       pmpPCat?.value || "food"
     );
     const cat = pmpPCat?.value || detected.cat;
     const productType = gv("pmpPProductType") || detected.product_type;
+    const formVal = pmpPForm?.value || detected.form || "powder";
+    const basisUnit = (formVal === "liquid" || formVal === "rtd" || productType === "rtd_liquid") ? "ml" : (gv("pmpPBasisUnit") || detected.basis_unit || "g");
     const isSupp = cat === "supp";
 
     let kcal = Number(pmpPKcal?.value || 0);
@@ -2016,7 +2037,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
       net_weight_g: netWeightG || null,
       servings_per_container: servingsNum || null,
       flavor: (pmpPFlavor?.value || "").trim(),
-      form: isSupp ? (pmpPForm?.value || detected.form || "powder") : (productType === "oats" ? "oats" : (cat === "fat" ? "oil_or_fat" : "packaged")),
+      form: isSupp ? formVal : (productType === "oats" ? "oats" : (cat === "fat" ? "oil_or_fat" : "packaged")),
       protein_source: isSupp ? (pmpPProteinSource?.value || detected.protein_source || "whey_concentrate") : "none",
       country_of_sale: (pmpPCountry?.value || "IN").trim().toUpperCase()
     };
@@ -2034,6 +2055,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
       brand: (pmpPBrand?.value || "").trim(),
       cat,
       product_type: productType,
+      basis_unit: basisUnit,
       source_basis: sourceBasis,
       kcal,
       protein,
@@ -2079,6 +2101,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
 
     pmpAddForm.reset();
     if (pmpPCountry) pmpPCountry.value = "IN";
+    if (pmpConvertFromPack) pmpConvertFromPack.checked = false;
     productPhotoDataUrl = "";
     labelPhotoDataUrl = "";
     if (pmpProductPreview) { pmpProductPreview.src = ""; pmpProductPreview.style.display = "none"; }
@@ -2123,10 +2146,10 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
       return;
     }
     const headers = [
-      "code", "product_family_id", "product_name", "brands", "categories_en", "product_type", "source_basis", "serving_size",
-      "ingredients_text", "energy-kcal_100g", "proteins_100g", "carbohydrates_100g",
-      "sugars_100g", "added-sugars_100g", "saturated-fat_100g",
-      "trans-fat_100g", "sodium_100g", "fiber_100g", "diet_type", "sweetener_type",
+      "code", "product_family_id", "product_name", "brands", "categories_en", "product_type", "basis_unit", "source_basis", "serving_size",
+      "ingredients_text", "energy-kcal_100", "proteins_100", "carbohydrates_100",
+      "sugars_100", "added-sugars_100", "saturated-fat_100",
+      "trans-fat_100", "sodium_100", "fiber_100", "diet_type", "sweetener_type",
       "fssai_lic_no", "mrp_inr", "lab_tested", "lab_name", "report_url", "asin",
       "verified_date", "source_type", "photo_filename", "photo_url"
     ];
@@ -2134,6 +2157,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
     keys.forEach(code => {
       const it = customFoods[code];
       const safeCode = it.code || code;
+      const unit = it.basis_unit || "g";
       rows.push([
         csvCell(safeCode),
         csvCell(it.product_family_id || ""),
@@ -2141,8 +2165,9 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
         csvCell(it.brand),
         csvCell(it.cat === "supp" ? "Supplements" : it.cat === "fat" ? "Fats & Oils" : "Packaged Food"),
         csvCell(it.product_type || ""),
+        csvCell(unit),
         csvCell(it.source_basis || "per_100g"),
-        csvCell(it.servingG ? it.servingG + " g" : ""),
+        csvCell(it.servingG ? it.servingG + " " + unit : ""),
         csvCell(it.ingredients),
         csvCell(it.kcal || 0),
         csvCell(it.protein || 0),
@@ -2186,6 +2211,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
     const tableRows = keys.map(code => {
       const it = customFoods[code];
       const safeCode = it.code || code;
+      const unit = it.basis_unit || "g";
       const files = [
         it.photo ? (safeCode + "_front.jpg") : "",
         it.labelPhoto ? (safeCode + "_label.jpg") : ""
@@ -2199,8 +2225,9 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
           '<td>' + esc(it.brand) + '</td>' +
           '<td>' + esc(it.cat === "supp" ? "Supplements" : it.cat === "fat" ? "Fats & Oils" : "Packaged Food") + '</td>' +
           '<td>' + esc(it.product_type || "") + '</td>' +
+          '<td>' + esc(unit) + '</td>' +
           '<td>' + esc(it.source_basis || "per_100g") + '</td>' +
-          '<td>' + esc(it.servingG ? it.servingG + " g" : "") + '</td>' +
+          '<td>' + esc(it.servingG ? it.servingG + " " + unit : "") + '</td>' +
           '<td>' + esc(it.kcal || 0) + '</td>' +
           '<td>' + esc(it.protein || 0) + '</td>' +
           '<td>' + esc(it.carbs || 0) + '</td>' +
@@ -2225,9 +2252,9 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
       '<!DOCTYPE html><html><head><meta charset="UTF-8">' +
       '<style>table{border-collapse:collapse}th,td{border:1px solid #cbd5e1;padding:6px;vertical-align:middle}th{background:#f1f5f9}</style>' +
       '</head><body><table><thead><tr>' +
-      '<th>code</th><th>product_name</th><th>brands</th><th>category</th><th>product_type</th><th>source_basis</th><th>serving_size</th>' +
-      '<th>kcal_100g</th><th>protein_100g</th><th>carbs_100g</th><th>sugar_100g</th>' +
-      '<th>sat_fat_100g</th><th>trans_fat_100g</th><th>sodium_mg_100g</th><th>fiber_100g</th>' +
+      '<th>code</th><th>product_name</th><th>brands</th><th>category</th><th>product_type</th><th>basis_unit</th><th>source_basis</th><th>serving_size</th>' +
+      '<th>kcal_100</th><th>protein_100</th><th>carbs_100</th><th>sugar_100</th>' +
+      '<th>sat_fat_100</th><th>trans_fat_100</th><th>sodium_mg_100</th><th>fiber_100</th>' +
       '<th>diet_type</th><th>sweetener_type</th><th>fssai_lic_no</th><th>mrp_inr</th><th>source_type</th>' +
       '<th>ingredients</th><th>photo_filename</th><th>photo_link</th>' +
       '</tr></thead><tbody>' + tableRows + '</tbody></table></body></html>';
