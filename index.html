@@ -175,18 +175,21 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
 #pmp-scanner-wrap .pmp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 #pmp-scanner-wrap .pmp-photo-preview{width:100%;max-height:170px;object-fit:cover;border-radius:8px;border:1px solid var(--border);margin-top:8px;display:none}
 #pmp-scanner-wrap .pmp-card-photo{width:84px;height:84px;object-fit:cover;border-radius:10px;border:1px solid var(--border);flex:none}
-#pmp-scanner-wrap .pmp-card{background:var(--bg-dark);border:1px solid var(--border);border-radius:12px;padding:16px;margin-top:16px}
+#pmp-scanner-wrap .pmp-card{background:var(--bg-dark);border:1px solid var(--border);border-radius:12px;padding:16px;margin-top:16px;overflow:hidden}
 #pmp-scanner-wrap .pmp-top{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+#pmp-scanner-wrap .pmp-top > div:last-child{min-width:0;flex:1 1 180px;overflow-wrap:anywhere}
 #pmp-scanner-wrap .pmp-score{flex:none;width:68px;height:68px;border-radius:50%;border:5px solid currentColor;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700}
 #pmp-scanner-wrap .good{color:var(--good)}
 #pmp-scanner-wrap .ok{color:var(--ok)}
 #pmp-scanner-wrap .poor{color:var(--poor)}
-#pmp-scanner-wrap table{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
-#pmp-scanner-wrap td{padding:6px 0;border-bottom:1px solid var(--surface)}
-#pmp-scanner-wrap td:last-child{text-align:right;font-weight:700}
+#pmp-scanner-wrap table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:14px;margin-top:6px}
+#pmp-scanner-wrap td{padding:6px 0;border-bottom:1px solid var(--surface);overflow-wrap:anywhere}
+#pmp-scanner-wrap td:first-child{width:58%;padding-right:8px}
+#pmp-scanner-wrap td:last-child{width:42%;text-align:right;font-weight:700}
 #pmp-scanner-wrap .pos{color:var(--good)}
 #pmp-scanner-wrap .neg{color:var(--poor)}
-#pmp-scanner-wrap .pmp-note{font-size:12px;color:var(--muted);margin:12px 0 0}
+#pmp-scanner-wrap .pmp-note{font-size:12px;color:var(--muted);margin:12px 0 0;overflow-wrap:anywhere}
+#pmp-scanner-wrap .pmp-warn-pill{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;background:rgba(251,191,36,.15);color:var(--ok);border:1px solid rgba(251,191,36,.35)}
 #pmp-scanner-wrap .pmp-saved-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg-dark);margin-top:6px;font-size:13px}
 
 .page{display:none}.page.active{display:block}
@@ -1660,6 +1663,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
     const fiber = Number(item.fiber || 0);
     const protein = Number(item.protein || 0);
     const ing = (item.ingredients || "").toLowerCase();
+    const isPartialLabel = item.source_type === "partial_label" || !ing.trim();
 
     if (protein >= 25) { score += 12; reasons.push({ text: "High protein (" + protein + "g/100g)", pos: true }); }
     else if (protein >= 12) { score += 6; reasons.push({ text: "Moderate protein (" + protein + "g/100g)", pos: true }); }
@@ -1669,21 +1673,24 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
     else { score += 5; reasons.push({ text: "Low sugar (" + sugar + "g/100g)", pos: true }); }
     if (kcal >= 450 && item.cat !== "fat") { score -= 6; reasons.push({ text: "High energy density (" + kcal + " kcal/100g)", pos: false }); }
     if (sat > 8 && item.cat !== "fat") { score -= 14; reasons.push({ text: "High saturated fat (" + sat + "g/100g)", pos: false }); }
-    if (transFat > 0) { score -= 8; reasons.push({ text: "Contains trans fat (" + transFat + "g/100g)", pos: false }); }
+    if (transFat >= 0.1) { score -= 8; reasons.push({ text: "Contains trans fat (" + transFat + "g/100g)", pos: false }); }
+    else if (transFat > 0) { reasons.push({ text: "Trace trans fat (<0.1g/100g, FSSAI negligible)", pos: true }); }
     if (sodium > 600) { score -= 12; reasons.push({ text: "High sodium (" + sodium + "mg/100g)", pos: false }); }
-    if (/(sucralose|acesulfame|aspartame|saccharin|maltodextrin|palm oil|hydrogenated)/i.test(ing)) {
+    if (ing && /(sucralose|acesulfame|aspartame|saccharin|maltodextrin|palm oil|hydrogenated)/i.test(ing)) {
       score -= 10;
       reasons.push({ text: "Contains additive/sweetener/oil flag in ingredients", pos: false });
+    } else if (isPartialLabel) {
+      reasons.push({ text: "Ingredients missing — sweetener/allergen checks unverified", pos: false });
     }
 
     score = Math.max(0, Math.min(100, Math.round(score)));
     const cls = score >= 70 ? "good" : score >= 45 ? "ok" : "poor";
-    return { score, cls, reasons };
+    return { score, cls, reasons, isPartialLabel };
   }
 
   function renderBarcodeItem(item) {
     if (!pmpOut) return;
-    const { score, cls, reasons } = scoreFoodItem(item);
+    const { score, cls, reasons, isPartialLabel } = scoreFoodItem(item);
     const photoHtml = item.photo ? '<img src="' + esc(item.photo) + '" alt="' + esc(item.name) + '" class="pmp-card-photo">' : '';
     const reasonsHtml = reasons.map(r => '<li class="' + (r.pos ? "pos" : "neg") + '">' + esc(r.text) + '</li>').join("");
 
@@ -1716,12 +1723,13 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
       : '';
 
     const cl = item.clean_label_flags || detectCleanLabelFlags(item.ingredients);
-    const cleanHtml =
-      '<p class="pmp-note"><strong>Clean-label:</strong> ' +
-      'Sweeteners: ' + esc(cl.artificial_sweeteners?.length ? cl.artificial_sweeteners.join(", ") : "None detected") +
-      ' · Maltodextrin: ' + (cl.contains_maltodextrin ? "Yes" : "No") +
-      ' · Allergens: ' + esc(cl.allergens?.length ? cl.allergens.join(", ") : "None detected") +
-      '</p>';
+    const cleanHtml = isPartialLabel
+      ? '<p class="pmp-note"><strong>Clean-label:</strong> Unverified <span class="pmp-warn-pill">Partial label — verify ingredients</span></p>'
+      : '<p class="pmp-note"><strong>Clean-label:</strong> ' +
+        'Sweeteners: ' + esc(cl.artificial_sweeteners?.length ? cl.artificial_sweeteners.join(", ") : "None detected") +
+        ' · Maltodextrin: ' + (cl.contains_maltodextrin ? "Yes" : "No") +
+        ' · Allergens: ' + esc(cl.allergens?.length ? cl.allergens.join(", ") : "None detected") +
+        '</p>';
 
     const buyHtml = item.asin
       ? '<p class="pmp-note"><a href="' + esc(amazonUrl(item.name, item.asin)) + '" target="_blank" rel="nofollow sponsored noopener">View on Amazon.in</a>' +
