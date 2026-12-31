@@ -577,19 +577,10 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
       brand: "AS-IT-IS Nutrition",
       cat: "supp",
       product_type: "whey_powder",
-      kcal: 400,
-      protein: 80,
-      carbs: 6,
-      sugar: 0,
-      addedSugar: 0,
-      sat: 1.5,
-      transFat: 0,
-      sodium: 140,
-      fiber: 0,
-      servingG: 30,
+      kcal: 400, protein: 80, carbs: 6, sugar: 0, addedSugar: 0,
+      sat: 1.5, transFat: 0, sodium: 140, fiber: 0, servingG: 30,
       ingredients: "100% Whey Protein Concentrate",
-      photo: "",
-      labelPhoto: ""
+      photo: "", labelPhoto: ""
     },
     "8906067021618": {
       code: "8906067021618",
@@ -597,19 +588,10 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
       brand: "MuscleBlaze",
       cat: "supp",
       product_type: "whey_powder",
-      kcal: 388,
-      protein: 69.4,
-      carbs: 11.4,
-      sugar: 2.2,
-      addedSugar: 0,
-      sat: 2.8,
-      transFat: 0,
-      sodium: 280,
-      fiber: 1.5,
-      servingG: 36,
+      kcal: 388, protein: 69.4, carbs: 11.4, sugar: 2.2, addedSugar: 0,
+      sat: 2.8, transFat: 0, sodium: 280, fiber: 1.5, servingG: 36,
       ingredients: "Whey Protein Concentrate, Cocoa Powder, Enzyme Blend, Sodium Chloride, Sucralose",
-      photo: "",
-      labelPhoto: ""
+      photo: "", labelPhoto: ""
     }
   };
 
@@ -1584,8 +1566,16 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
       if (pmpPProteinSource) pmpPProteinSource.value = parsed.protein_source || id.protein_source;
     }
 
+    // Only auto-check conversion if values are genuinely out-of-range for per-100g
+    const kcalNum = Number(parsed.kcal || 0);
+    const protNum = Number(parsed.protein || 0);
+    const carbNum = Number(parsed.carbs || 0);
+    const clearlyNotPer100g =
+      protNum > 100 ||
+      carbNum > 100 ||
+      (parsed.source_basis === "computed_from_serving" && id.cat !== "fat" && kcalNum > 0 && kcalNum < 180);
     if (pmpConvertFromPack) {
-      pmpConvertFromPack.checked = parsed.source_basis === "computed_from_serving";
+      pmpConvertFromPack.checked = Boolean(clearlyNotPer100g);
     }
 
     const inferred = inferDietAndSweetener(
@@ -1992,11 +1982,15 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
     let sodium = Number(pmpPSodium?.value || 0);
     let fiber = Number(pmpPFiber?.value || 0);
     const servingG = Number(pmpPServing?.value || 0);
-    const netWeightG = Number(pmpPNetWeight?.value || 0);
+    const rawNetWeightG = Number(pmpPNetWeight?.value || 0);
+    const servingsNum = Number(pmpPServings?.value || 0);
+    const netWeightG = rawNetWeightG > 0
+      ? rawNetWeightG
+      : (isSupp && servingsNum > 0 && servingG > 0 ? Math.round(servingsNum * servingG) : 0);
 
     let sourceBasis = gv("pmpPSourceBasis") || "per_100g";
     if (pmpConvertFromPack?.checked) {
-      const basisWeight = netWeightG > 0 ? netWeightG : servingG;
+      const basisWeight = servingG > 0 && servingG !== 100 ? servingG : netWeightG;
       if (basisWeight > 0 && basisWeight !== 100) {
         const factor = 100 / basisWeight;
         kcal = Number((kcal * factor).toFixed(2));
@@ -2020,7 +2014,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
 
     const pack_and_serving = {
       net_weight_g: netWeightG || null,
-      servings_per_container: Number(pmpPServings?.value || 0) || null,
+      servings_per_container: servingsNum || null,
       flavor: (pmpPFlavor?.value || "").trim(),
       form: isSupp ? (pmpPForm?.value || detected.form || "powder") : (productType === "oats" ? "oats" : (cat === "fat" ? "oil_or_fat" : "packaged")),
       protein_source: isSupp ? (pmpPProteinSource?.value || detected.protein_source || "whey_concentrate") : "none",
