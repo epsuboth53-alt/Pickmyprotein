@@ -1235,6 +1235,18 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
     return { diet_type, sweetener_type };
   }
 
+  function extractIngredientsFallback(parsed) {
+    const direct = String(parsed?.ingredients || "").trim();
+    if (direct) return direct;
+    const notes = String(parsed?.raw_label_notes || "").trim();
+    if (!notes) return "";
+    const cleaned = notes
+      .replace(/^ingredients?\s*[:\-]\s*/i, "")
+      .replace(/^\d+\s+ingredient(?:s)?\s+only[,:\s-]*/i, "")
+      .trim();
+    return /(whey|isolate|concentrate|casein|pea|rice|soy|lecithin|protein|creatine|ghee)/i.test(cleaned) ? cleaned : "";
+  }
+
   async function loadEnrichedSeed() {
     if (Array.isArray(enrichedSeedCache)) return enrichedSeedCache;
     try {
@@ -1467,7 +1479,9 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
     if (parsed.sodium != null && pmpPSodium) pmpPSodium.value = parsed.sodium;
     if (parsed.fiber != null && pmpPFiber) pmpPFiber.value = parsed.fiber;
     if (parsed.servingG != null && pmpPServing) pmpPServing.value = parsed.servingG;
-    if (parsed.ingredients && pmpPIng) pmpPIng.value = parsed.ingredients;
+
+    const resolvedIngredients = extractIngredientsFallback(parsed);
+    if (resolvedIngredients && pmpPIng) pmpPIng.value = resolvedIngredients;
 
     const setVal = (id, v) => {
       const el = document.getElementById(id);
@@ -1485,7 +1499,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
     setVal("pmpPAddedAmino", parsed.added_creatine_or_amino ? "true" : "false");
 
     const inferred = inferDietAndSweetener(
-      parsed.ingredients || pmpPIng?.value || "",
+      resolvedIngredients || pmpPIng?.value || "",
       parsed.raw_label_notes || "",
       parsed.cat || pmpPCat?.value || "food"
     );
