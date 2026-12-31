@@ -1453,6 +1453,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
     if (parsed.name && pmpPName) pmpPName.value = parsed.name;
     if (parsed.brand && pmpPBrand) pmpPBrand.value = parsed.brand;
     if (parsed.cat && pmpPCat) { pmpPCat.value = parsed.cat; syncPackFieldsForCategory(); }
+    if (parsed.protein_source && pmpPProteinSource) pmpPProteinSource.value = parsed.protein_source;
     if (parsed.flavor && pmpPFlavor) pmpPFlavor.value = parsed.flavor;
     if (parsed.net_weight_g != null && pmpPNetWeight) pmpPNetWeight.value = parsed.net_weight_g;
     if (parsed.servings_per_container != null && pmpPServings) pmpPServings.value = parsed.servings_per_container;
@@ -1835,11 +1836,11 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
   pmpManualForm?.addEventListener("submit", e => { e.preventDefault(); lookupBarcode(pmpCodeInput?.value); });
 
   pmpPresetCreatine?.addEventListener("click", () => {
-    applyParsedLabelData({ name: "Creatine Monohydrate", brand: "Generic", cat: "supp", kcal: 0, protein: 0, carbs: 0, sugar: 0, addedSugar: 0, sat: 0, transFat: 0, sodium: 0, fiber: 0, servingG: 3, ingredients: "100% Creatine Monohydrate", diet_type: "vegan", sweetener_type: "none" });
+    applyParsedLabelData({ name: "Creatine Monohydrate", brand: "Generic", cat: "supp", protein_source: null, kcal: 0, protein: 0, carbs: 0, sugar: 0, addedSugar: 0, sat: 0, transFat: 0, sodium: 0, fiber: 0, servingG: 3, ingredients: "100% Creatine Monohydrate", diet_type: "vegan", sweetener_type: "none" });
   });
 
   pmpPresetGhee?.addEventListener("click", () => {
-    applyParsedLabelData({ name: "Pure Cow Ghee", brand: "Generic", cat: "fat", kcal: 900, protein: 0, carbs: 0, sugar: 0, addedSugar: 0, sat: 62, transFat: 0, sodium: 0, fiber: 0, servingG: 15, ingredients: "Milk Fat", diet_type: "veg", sweetener_type: "none" });
+    applyParsedLabelData({ name: "Pure Cow Ghee", brand: "Generic", cat: "fat", protein_source: null, kcal: 900, protein: 0, carbs: 0, sugar: 0, addedSugar: 0, sat: 62, transFat: 0, sodium: 0, fiber: 0, servingG: 15, ingredients: "Milk Fat", diet_type: "veg", sweetener_type: "none" });
   });
 
   pmpCancelAdd?.addEventListener("click", () => { if (pmpAddWrap) pmpAddWrap.style.display = "none"; });
