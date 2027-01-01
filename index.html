@@ -1165,6 +1165,16 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
   let camStream = null;
   let camTimer = null;
 
+  function toNum(v) {
+    if (v === null || v === undefined || v === "") return null;
+    const n = Number(String(v).replace(/[^0-9.-]/g, ""));
+    return Number.isFinite(n) ? n : null;
+  }
+
+  function round2(n) {
+    return n === null || n === undefined || !Number.isFinite(Number(n)) ? null : Math.round(Number(n) * 100) / 100;
+  }
+
   function detectProductIdentity(text, fallbackCat = "food") {
     const t = String(text || "").toLowerCase();
     if (/\b(oats|oatmeal|rolled oats|steel cut)\b/.test(t)) {
@@ -1176,7 +1186,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
     if (/\b(protein bar|energy bar|nutrition bar|wafer bar)\b/.test(t)) {
       return { product_type: "protein_bar", cat: "supp", form: "bar", basis_unit: "g", protein_source: /whey/.test(t) ? "whey_concentrate" : "plant_blend" };
     }
-    if (/\b(rtd|ready to drink|liquid|shake|beverage|drink|ml)\b/.test(t)) {
+    if (/\b(rtd|ready to drink|liquid|shake|beverage|drink|ml|fl\s*oz|carton)\b/.test(t)) {
       return { product_type: "rtd_liquid", cat: "supp", form: "rtd", basis_unit: "ml", protein_source: /milk|casein/.test(t) ? "milk_protein" : "whey_concentrate" };
     }
     if (/\b(ghee|butter|oil|mct)\b/.test(t)) {
@@ -1315,6 +1325,104 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
       .replace(/^\d+\s+ingredient(?:s)?\s+only[,:\s-]*/i, "")
       .trim();
     return /(whey|isolate|concentrate|casein|pea|rice|soy|lecithin|protein|creatine|ghee|oats|milk)/i.test(cleaned) ? cleaned : "";
+  }
+
+  function normalizeExtractedLabel(raw = {}, sourceUrl = "") {
+    const notes = String(raw.raw_label_notes || "");
+    const combinedText = `${raw.name || ""} ${raw.brand || ""} ${notes} ${sourceUrl}`;
+    const productType = String(raw.product_type || "").toLowerCase();
+
+    const isLiquid =
+      productType === "rtd_liquid" ||
+      raw.basis_unit === "ml" ||
+      raw.source_basis === "per_100ml" ||
+      /\b(ml|fl\s*oz|shake|rtd|drink|carton)\b/i.test(combinedText);
+
+    const basisUnit = isLiquid ? "ml" : "g";
+    const cat =
+      isLiquid || ["whey_powder", "protein_bar", "oats", "pancake_mix"].includes(productType)
+        ? "supp"
+        : raw.cat === "fat"
+          ? "fat"
+          : raw.cat === "food"
+            ? "food"
+            : "supp";
+
+    const noteSizeMatch = notes.match(/(\d+(?:\.\d+)?)\s*(?:mL|ml|g)\b/i);
+    const noteUnitSize = noteSizeMatch ? toNum(noteSizeMatch[1]) : null;
+
+    let servingSize = toNum(raw.servingG) ?? noteUnitSize ?? 100;
+    if (isLiquid && noteUnitSize && Math.abs(servingSize - noteUnitSize) < 2) {
+      servingSize = noteUnitSize; // e.g., 325.3 -> 325
+    }
+
+    let netWeight = toNum(raw.net_weight_g) ?? noteUnitSize;
+    let servingsPerContainer = toNum(raw.servings_per_container);
+
+    const isMultipack = /\b(pack\s*of\s*\d+|\d+\s*[- ]?pack|case\s*of\s*\d+|\b\d+\s*ct\b)/i.test(combinedText);
+    if (isLiquid && noteUnitSize && servingsPerContainer && servingsPerContainer > 1 && isMultipack) {
+      servingsPerContainer = 1;
+    }
+
+    const needsRescale = raw.source_basis !== "per_100g" && raw.source_basis !== "per_100ml";
+    const factor = needsRescale && servingSize > 0 ? 100 / servingSize : 1;
+
+    const scaleField = (v) => {
+      const n = toNum(v);
+      return n === null ? null : round2(n * factor);
+    };
+
+    const noteProteinMatch = notes.match(/(\d+(?:\.\d+)?)\s*g\s*protein/i);
+    const noteSugarMatch = notes.match(/(\d+(?:\.\d+)?)\s*g\s*sugar/i);
+    const noteKcalMatch = notes.match(/(\d+(?:\.\d+)?)\s*(?:kcal|calories)/i);
+
+    let kcal = toNum(raw.kcal);
+    let protein = toNum(raw.protein);
+    let sugar = toNum(raw.sugar);
+
+    if (isLiquid && noteUnitSize && noteUnitSize > 0) {
+      if (noteKcalMatch && (kcal === null || Math.abs(kcal - (toNum(noteKcalMatch[1]) / noteUnitSize) * 100) < 2)) {
+        kcal = round2((toNum(noteKcalMatch[1]) / noteUnitSize) * 100);
+      } else if (needsRescale && kcal !== null) {
+        kcal = round2(kcal * factor);
+      }
+
+      if (noteProteinMatch && (protein === null || Math.abs(protein - (toNum(noteProteinMatch[1]) / noteUnitSize) * 100) < 1)) {
+        protein = round2((toNum(noteProteinMatch[1]) / noteUnitSize) * 100);
+      } else if (needsRescale && protein !== null) {
+        protein = round2(protein * factor);
+      }
+
+      if (noteSugarMatch) {
+        sugar = round2((toNum(noteSugarMatch[1]) / noteUnitSize) * 100);
+      } else if (needsRescale && sugar !== null) {
+        sugar = round2(sugar * factor);
+      }
+    } else {
+      kcal = scaleField(raw.kcal);
+      protein = scaleField(raw.protein);
+      sugar = scaleField(raw.sugar);
+    }
+
+    return {
+      ...raw,
+      cat,
+      product_type: isLiquid ? "rtd_liquid" : (raw.product_type || "packaged_food"),
+      basis_unit: basisUnit,
+      source_basis: isLiquid ? "per_100ml" : "per_100g",
+      servingG: round2(servingSize),
+      net_weight_g: netWeight !== null ? round2(netWeight) : null,
+      servings_per_container: servingsPerContainer,
+      kcal,
+      protein,
+      carbs: scaleField(raw.carbs),
+      sugar,
+      addedSugar: scaleField(raw.addedSugar),
+      sat: scaleField(raw.sat),
+      transFat: scaleField(raw.transFat),
+      sodium: scaleField(raw.sodium),
+      fiber: scaleField(raw.fiber)
+    };
   }
 
   async function loadEnrichedSeed() {
@@ -1537,8 +1645,10 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
     });
   });
 
-  function applyParsedLabelData(parsed) {
-    if (!parsed || typeof parsed !== "object") return;
+  function applyParsedLabelData(rawParsed, sourceUrl = "") {
+    if (!rawParsed || typeof rawParsed !== "object") return;
+    const parsed = normalizeExtractedLabel(rawParsed, sourceUrl);
+
     if (parsed.name && pmpPName) pmpPName.value = parsed.name;
     if (parsed.brand && pmpPBrand) pmpPBrand.value = parsed.brand;
     if (parsed.flavor && pmpPFlavor) pmpPFlavor.value = parsed.flavor;
@@ -1618,7 +1728,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
         const offItem = await fetchOpenFoodFactsItem(offMatch[1]);
         if (offItem) {
           if (pmpPBarcode) pmpPBarcode.value = offItem.code;
-          applyParsedLabelData(offItem);
+          applyParsedLabelData(offItem, rawUrl);
           if (offItem.photo && pmpProductPreview) {
             productPhotoDataUrl = offItem.photo;
             pmpProductPreview.src = offItem.photo;
@@ -1643,7 +1753,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
         const data = await resp.json().catch(() => ({}));
         if (!resp.ok) throw new Error(data?.error || ("Worker HTTP " + resp.status));
 
-        applyParsedLabelData(data);
+        applyParsedLabelData(data, rawUrl);
 
         if (data.asin) {
           const asinEl = document.getElementById("pmpPAsin");
@@ -1696,7 +1806,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
         });
         const data = await resp.json().catch(() => ({}));
         if (!resp.ok) throw new Error(data?.error || ("Worker HTTP " + resp.status));
-        applyParsedLabelData(data);
+        applyParsedLabelData(data, (pmpUrlInput?.value || "").trim());
         if (pmpMsg) pmpMsg.textContent = "Done! Auto-identified (" + (data.product_type || "food") + ", " + (data.source_basis || "per_100g") + "). Review and save.";
       } catch (err) {
         if (pmpMsg) pmpMsg.textContent = "AI extraction failed (" + (err?.message || "network error") + ") — check Worker code and secrets.";
@@ -2081,7 +2191,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
       ? rawNetWeightG
       : (isSupp && servingsNum > 0 && servingG > 0 ? Math.round(servingsNum * servingG) : 0);
 
-    let sourceBasis = gv("pmpPSourceBasis") || "per_100g";
+    let sourceBasis = gv("pmpPSourceBasis") || (basisUnit === "ml" ? "per_100ml" : "per_100g");
     if (pmpConvertFromPack?.checked) {
       const basisWeight = servingG > 0 && servingG !== 100 ? servingG : netWeightG;
       if (basisWeight > 0 && basisWeight !== 100) {
