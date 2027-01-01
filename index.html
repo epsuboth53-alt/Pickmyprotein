@@ -1353,7 +1353,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
 
     let servingSize = toNum(raw.servingG) ?? noteUnitSize ?? 100;
     if (isLiquid && noteUnitSize && Math.abs(servingSize - noteUnitSize) < 2) {
-      servingSize = noteUnitSize; // e.g., 325.3 -> 325
+      servingSize = noteUnitSize;
     }
 
     let netWeight = toNum(raw.net_weight_g) ?? noteUnitSize;
