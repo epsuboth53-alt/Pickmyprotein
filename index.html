@@ -243,8 +243,8 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
       <h2>Protein catalogue</h2>
       <p class="sub">Ranked by what the label says. The score is out of 100 and explained on each card.</p>
       <div class="toolbar">
-        <input id="fSearch" class="search" type="search" placeholder="Search brand, product or ingredient" aria-label="Search">
-        <select id="fCategory" aria-label="Category">
+        <input id="fSearch" name="fSearch" class="search" type="search" placeholder="Search brand, product or ingredient" aria-label="Search">
+        <select id="fCategory" name="fCategory" aria-label="Category">
           <option value="All">All types</option>
           <option>Whey Concentrate</option>
           <option>Whey Isolate</option>
@@ -252,13 +252,13 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
           <option>Plant Protein</option>
           <option>Mass Gainer</option>
         </select>
-        <select id="fGoal" aria-label="Filter">
+        <select id="fGoal" name="fGoal" aria-label="Filter">
           <option value="All">No filter</option>
           <option value="nosweet">No artificial sweetener</option>
           <option value="yield80">Yield 80% or more</option>
           <option value="plant">Plant-based</option>
         </select>
-        <select id="fSort" aria-label="Sort by">
+        <select id="fSort" name="fSort" aria-label="Sort by">
           <option value="yield">Sort: highest protein yield</option>
           <option value="score">Sort: highest score</option>
           <option value="value">Sort: best value (needs your price)</option>
@@ -283,9 +283,9 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
     <p class="lead">Pick two or three products. Type today's shop price to see which gives more protein for your money.</p>
     <div class="panel">
       <div class="form-grid">
-        <label>First product<select id="sel0"></select></label>
-        <label>Second product<select id="sel1"></select></label>
-        <label>Third product (optional)<select id="sel2"></select></label>
+        <label for="sel0">First product<select id="sel0" name="sel0"></select></label>
+        <label for="sel1">Second product<select id="sel1" name="sel1"></select></label>
+        <label for="sel2">Third product (optional)<select id="sel2" name="sel2"></select></label>
       </div>
     </div>
     <div id="cmpTable" class="section" style="margin-top:22px" aria-live="polite"><p class="lead">Loading products...</p></div>
@@ -313,12 +313,12 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
       <div class="panel">
         <form id="tmForm">
           <div class="form-grid">
-            <label>Product name<input id="tmName" type="text" placeholder="Optional"></label>
-            <label>Tub price today (₹)<input id="tmPrice" type="number" min="1" inputmode="numeric" required></label>
-            <label>Net weight (g or ml)<input id="tmNet" type="number" min="1" inputmode="numeric" placeholder="e.g. 1000" required></label>
-            <label>Scoop / serving size (g or ml)<input id="tmScoop" type="number" min="1" step="any" inputmode="decimal" required></label>
-            <label>Protein per scoop / serving (g)<input id="tmProtein" type="number" min="0" step="any" inputmode="decimal" required></label>
-            <label>Added sugar per scoop (g)<input id="tmSugar" type="number" min="0" step="any" inputmode="decimal" placeholder="Optional"></label>
+            <label for="tmName">Product name<input id="tmName" name="tmName" type="text" placeholder="Optional"></label>
+            <label for="tmPrice">Tub price today (₹)<input id="tmPrice" name="tmPrice" type="number" min="1" inputmode="numeric" required></label>
+            <label for="tmNet">Net weight (g or ml)<input id="tmNet" name="tmNet" type="number" min="1" inputmode="numeric" placeholder="e.g. 1000" required></label>
+            <label for="tmScoop">Scoop / serving size (g or ml)<input id="tmScoop" name="tmScoop" type="number" min="1" step="any" inputmode="decimal" required></label>
+            <label for="tmProtein">Protein per scoop / serving (g)<input id="tmProtein" name="tmProtein" type="number" min="0" step="any" inputmode="decimal" required></label>
+            <label for="tmSugar">Added sugar per scoop (g)<input id="tmSugar" name="tmSugar" type="number" min="0" step="any" inputmode="decimal" placeholder="Optional"></label>
           </div>
           <p style="margin:14px 0 0"><button class="btn" type="submit">Work it out</button></p>
         </form>
@@ -347,7 +347,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
           </div>
 
           <form id="pmpManualForm" class="pmp-manual">
-            <input type="text" id="pmpCodeInput" inputmode="numeric" pattern="[0-9]*" placeholder="Type the barcode number" aria-label="Barcode number">
+            <input type="text" id="pmpCodeInput" name="pmpCodeInput" inputmode="numeric" pattern="[0-9]*" placeholder="Type the barcode number" aria-label="Barcode number">
             <button type="submit" class="pmp-btn-dark">Check</button>
           </form>
 
@@ -358,19 +358,19 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
             <p class="pmp-lead" style="margin-bottom:8px;">Fetch from a product link (with photo), paste/upload angled photos, or rotate labels. Supports powders, liquids/RTDs, bars, oats, and premixes.</p>
 
             <div class="pmp-manual" style="margin:0 0 10px">
-              <input type="url" id="pmpUrlInput" placeholder="Paste product link (Brand site, Hyugalife, OpenFoodFacts, Amazon.in...)" aria-label="Product URL">
+              <input type="url" id="pmpUrlInput" name="pmpUrlInput" placeholder="Paste product link (Brand site, Hyugalife, OpenFoodFacts, Amazon.in...)" aria-label="Product URL">
               <button type="button" id="pmpFetchUrlBtn" class="pmp-btn-dark">Fetch URL + Photo</button>
             </div>
 
             <div class="pmp-photo-pair">
               <div class="pmp-photo-slot" tabindex="0" data-paste-slot="product">
-                <label style="font-size:12px;font-weight:700;color:var(--primary)">1. Product Photo (upload or Ctrl+V)</label>
-                <input type="file" id="pmpProductPhoto" accept="image/*" capture="environment" style="margin-top:6px">
+                <label for="pmpProductPhoto" style="font-size:12px;font-weight:700;color:var(--primary)">1. Product Photo (upload or Ctrl+V)</label>
+                <input type="file" id="pmpProductPhoto" name="pmpProductPhoto" accept="image/*" capture="environment" style="margin-top:6px">
                 <img id="pmpProductPreview" class="pmp-photo-preview" alt="Product photo preview">
               </div>
               <div class="pmp-photo-slot" tabindex="0" data-paste-slot="label">
-                <label style="font-size:12px;font-weight:700;color:var(--sky)">2. Ingredient / Label Photo (upload or Ctrl+V)</label>
-                <input type="file" id="pmpLabelPhoto" accept="image/*" capture="environment" style="margin-top:6px">
+                <label for="pmpLabelPhoto" style="font-size:12px;font-weight:700;color:var(--sky)">2. Ingredient / Label Photo (upload or Ctrl+V)</label>
+                <input type="file" id="pmpLabelPhoto" name="pmpLabelPhoto" accept="image/*" capture="environment" style="margin-top:6px">
                 <img id="pmpLabelPreview" class="pmp-photo-preview" alt="Ingredient label photo preview">
               </div>
             </div>
@@ -383,60 +383,60 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
             </div>
 
             <form id="pmpAddForm" class="pmp-add-form">
-              <input type="text" id="pmpPBarcode" placeholder="Barcode number (auto-filled if scanned/typed, or auto-generated)">
-              <input type="text" id="pmpPName" required placeholder="Product name">
-              <input type="text" id="pmpPBrand" placeholder="Brand">
-              <select id="pmpPCat" aria-label="Product category">
+              <input type="text" id="pmpPBarcode" name="pmpPBarcode" placeholder="Barcode number (auto-filled if scanned/typed, or auto-generated)">
+              <input type="text" id="pmpPName" name="pmpPName" required placeholder="Product name">
+              <input type="text" id="pmpPBrand" name="pmpPBrand" placeholder="Brand">
+              <select id="pmpPCat" name="pmpPCat" aria-label="Product category">
                 <option value="food">Packed food</option>
                 <option value="fat">Ghee, oil or butter</option>
                 <option value="supp">Supplement (creatine, protein, RTD, etc.)</option>
               </select>
               <div class="pmp-grid">
-                <input type="number" step="any" min="0" id="pmpPKcal" placeholder="Energy / 100g or 100ml (kcal)">
-                <input type="number" step="any" min="0" id="pmpPProtein" placeholder="Protein / 100g or 100ml (g)">
-                <input type="number" step="any" min="0" id="pmpPCarbs" placeholder="Carbs / 100g or 100ml (g)">
-                <input type="number" step="any" min="0" id="pmpPSugar" placeholder="Sugar / 100g or 100ml (g)">
-                <input type="number" step="any" min="0" id="pmpPAddedSugar" placeholder="Added sugar / 100g (g)">
-                <input type="number" step="any" min="0" id="pmpPSat" placeholder="Sat. fat / 100g (g)">
-                <input type="number" step="any" min="0" id="pmpPTrans" placeholder="Trans fat / 100g (g)">
-                <input type="number" step="any" min="0" id="pmpPSodium" placeholder="Sodium / 100g (mg)">
-                <input type="number" step="any" min="0" id="pmpPFiber" placeholder="Fibre / 100g (g)">
-                <input type="number" step="any" min="0" id="pmpPServing" placeholder="Serving size (g or ml)">
+                <input type="number" step="any" min="0" id="pmpPKcal" name="pmpPKcal" placeholder="Energy / 100g or 100ml (kcal)">
+                <input type="number" step="any" min="0" id="pmpPProtein" name="pmpPProtein" placeholder="Protein / 100g or 100ml (g)">
+                <input type="number" step="any" min="0" id="pmpPCarbs" name="pmpPCarbs" placeholder="Carbs / 100g or 100ml (g)">
+                <input type="number" step="any" min="0" id="pmpPSugar" name="pmpPSugar" placeholder="Sugar / 100g or 100ml (g)">
+                <input type="number" step="any" min="0" id="pmpPAddedSugar" name="pmpPAddedSugar" placeholder="Added sugar / 100g (g)">
+                <input type="number" step="any" min="0" id="pmpPSat" name="pmpPSat" placeholder="Sat. fat / 100g (g)">
+                <input type="number" step="any" min="0" id="pmpPTrans" name="pmpPTrans" placeholder="Trans fat / 100g (g)">
+                <input type="number" step="any" min="0" id="pmpPSodium" name="pmpPSodium" placeholder="Sodium / 100g (mg)">
+                <input type="number" step="any" min="0" id="pmpPFiber" name="pmpPFiber" placeholder="Fibre / 100g (g)">
+                <input type="number" step="any" min="0" id="pmpPServing" name="pmpPServing" placeholder="Serving size (g or ml)">
               </div>
-              <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ok)">
-                <input type="checkbox" id="pmpConvertFromPack" style="width:auto;margin:0">
+              <label for="pmpConvertFromPack" style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ok)">
+                <input type="checkbox" id="pmpConvertFromPack" name="pmpConvertFromPack" style="width:auto;margin:0">
                 Manual override: values above are per-serving/pack (not per 100g/100ml) — divide by serving/net size on save
               </label>
-              <input type="text" id="pmpPIng" placeholder="Ingredients">
+              <input type="text" id="pmpPIng" name="pmpPIng" placeholder="Ingredients">
               <div class="pmp-grid">
-                <input type="number" step="any" min="0" id="pmpPNetWeight" placeholder="Net weight / volume (g or ml)">
-                <input type="number" step="any" min="0" id="pmpPServings" placeholder="Servings / pack (e.g. 27)">
-                <input type="text" id="pmpPFlavor" placeholder="Flavor (e.g. Chocolate)">
-                <select id="pmpPForm" aria-label="Product form">
+                <input type="number" step="any" min="0" id="pmpPNetWeight" name="pmpPNetWeight" placeholder="Net weight / volume (g or ml)">
+                <input type="number" step="any" min="0" id="pmpPServings" name="pmpPServings" placeholder="Servings / pack (e.g. 27)">
+                <input type="text" id="pmpPFlavor" name="pmpPFlavor" placeholder="Flavor (e.g. Chocolate)">
+                <select id="pmpPForm" name="pmpPForm" aria-label="Product form">
                   <option value="powder">powder</option>
                   <option value="liquid">liquid</option>
                   <option value="rtd">rtd</option>
                   <option value="bar">bar</option>
                 </select>
-                <select id="pmpPProteinSource" aria-label="Protein source">
+                <select id="pmpPProteinSource" name="pmpPProteinSource" aria-label="Protein source">
                   <option value="whey_concentrate">whey_concentrate</option>
                   <option value="whey_isolate">whey_isolate</option>
                   <option value="plant_blend">plant_blend</option>
                   <option value="casein">casein</option>
                   <option value="milk_protein">milk_protein</option>
                 </select>
-                <input type="text" id="pmpPCountry" value="IN" placeholder="Country (e.g. IN)">
+                <input type="text" id="pmpPCountry" name="pmpPCountry" value="IN" placeholder="Country (e.g. IN)">
               </div>
               <div class="pmp-grid">
-                <input type="text" id="pmpPFssai" placeholder="FSSAI Lic. No. (AI auto-fill)">
-                <input type="number" step="any" min="0" id="pmpPMrp" placeholder="MRP ₹ (AI auto-fill)">
-                <select id="pmpPDiet" aria-label="Diet type">
+                <input type="text" id="pmpPFssai" name="pmpPFssai" placeholder="FSSAI Lic. No. (AI auto-fill)">
+                <input type="number" step="any" min="0" id="pmpPMrp" name="pmpPMrp" placeholder="MRP ₹ (AI auto-fill)">
+                <select id="pmpPDiet" name="pmpPDiet" aria-label="Diet type">
                   <option value="">Diet: auto / unknown</option>
                   <option value="veg">Veg</option>
                   <option value="vegan">Vegan</option>
                   <option value="non_veg">Non-Veg</option>
                 </select>
-                <select id="pmpPSweetener" aria-label="Sweetener type">
+                <select id="pmpPSweetener" name="pmpPSweetener" aria-label="Sweetener type">
                   <option value="">Sweetener: auto / unknown</option>
                   <option value="none">None</option>
                   <option value="stevia_monk_fruit">Stevia / Monk Fruit</option>
@@ -445,24 +445,24 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
                   <option value="aspartame">Aspartame</option>
                   <option value="blend">Blend</option>
                 </select>
-                <input type="number" step="any" min="0" id="pmpPBcaa" placeholder="BCAA / scoop (g)">
-                <input type="number" step="any" min="0" id="pmpPEaa" placeholder="EAA / scoop (g)">
-                <select id="pmpPLabTested" aria-label="Lab tested">
+                <input type="number" step="any" min="0" id="pmpPBcaa" name="pmpPBcaa" placeholder="BCAA / scoop (g)">
+                <input type="number" step="any" min="0" id="pmpPEaa" name="pmpPEaa" placeholder="EAA / scoop (g)">
+                <select id="pmpPLabTested" name="pmpPLabTested" aria-label="Lab tested">
                   <option value="unknown">Lab tested: Unknown</option>
                   <option value="yes">Lab tested: Yes</option>
                   <option value="no">Lab tested: No</option>
                 </select>
-                <input type="text" id="pmpPLabName" placeholder="Lab name (e.g. Trustified)">
+                <input type="text" id="pmpPLabName" name="pmpPLabName" placeholder="Lab name (e.g. Trustified)">
               </div>
-              <input type="url" id="pmpPReportUrl" placeholder="Lab report / COA URL (optional)">
-              <input type="text" id="pmpPAsin" placeholder="Amazon ASIN (optional, e.g. B08XYZ...)">
-              <input type="text" id="pmpPRawNotes" placeholder="Raw label notes / claims (AI auto-fill)">
-              <input type="hidden" id="pmpPProductType" value="packaged_food">
-              <input type="hidden" id="pmpPSourceBasis" value="per_100g">
-              <input type="hidden" id="pmpPBasisUnit" value="g">
-              <input type="hidden" id="pmpPAminoDisclosed" value="false">
-              <input type="hidden" id="pmpPHasEnzymes" value="false">
-              <input type="hidden" id="pmpPAddedAmino" value="false">
+              <input type="url" id="pmpPReportUrl" name="pmpPReportUrl" placeholder="Lab report / COA URL (optional)">
+              <input type="text" id="pmpPAsin" name="pmpPAsin" placeholder="Amazon ASIN (optional, e.g. B08XYZ...)">
+              <input type="text" id="pmpPRawNotes" name="pmpPRawNotes" placeholder="Raw label notes / claims (AI auto-fill)">
+              <input type="hidden" id="pmpPProductType" name="pmpPProductType" value="packaged_food">
+              <input type="hidden" id="pmpPSourceBasis" name="pmpPSourceBasis" value="per_100g">
+              <input type="hidden" id="pmpPBasisUnit" name="pmpPBasisUnit" value="g">
+              <input type="hidden" id="pmpPAminoDisclosed" name="pmpPAminoDisclosed" value="false">
+              <input type="hidden" id="pmpPHasEnzymes" name="pmpPHasEnzymes" value="false">
+              <input type="hidden" id="pmpPAddedAmino" name="pmpPAddedAmino" value="false">
               <div class="pmp-top-actions">
                 <button type="submit" class="pmp-scan-btn" style="flex:0 1 auto;padding:10px 16px;font-size:14px;">Save to Database</button>
                 <button type="button" id="pmpCancelAdd" class="pmp-btn-dark">Cancel</button>
@@ -481,7 +481,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
               <button type="button" id="pmpStripLabels" class="pmp-chip">Strip Saved Label Photos</button>
               <label class="pmp-chip" style="margin:0">
                 Import DB (JSON)
-                <input type="file" id="pmpImportDb" accept="application/json,.json" style="display:none">
+                <input type="file" id="pmpImportDb" name="pmpImportDb" accept="application/json,.json" style="display:none">
               </label>
             </div>
           </div>
@@ -495,17 +495,17 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
     <p class="lead">Work out a target for your weight and activity, then see how much of it is left after your food. General guidance for healthy adults, not medical advice.</p>
     <div class="panel">
       <div class="form-grid">
-        <label>Body weight (kg)<input id="cWeight" type="number" min="30" max="250" value="60" inputmode="numeric"></label>
-        <label>Activity
-          <select id="cActivity">
+        <label for="cWeight">Body weight (kg)<input id="cWeight" name="cWeight" type="number" min="30" max="250" value="60" inputmode="numeric"></label>
+        <label for="cActivity">Activity
+          <select id="cActivity" name="cActivity">
             <option value="sed">Mostly sedentary (0.8 to 1.0 g/kg)</option>
             <option value="light">Light activity (1.0 to 1.4 g/kg)</option>
             <option value="regular" selected>Regular training, 3+ sessions a week (1.4 to 1.8 g/kg)</option>
             <option value="heavy">Heavy training or cutting (1.6 to 2.0 g/kg)</option>
           </select>
         </label>
-        <label>Protein you already eat in a day (g)<input id="cFood" type="number" min="0" max="400" placeholder="e.g. 60" inputmode="numeric"></label>
-        <label>Powder to use for the scoop estimate<select id="cProduct"><option value="0">A typical powder (24 g per scoop)</option></select></label>
+        <label for="cFood">Protein you already eat in a day (g)<input id="cFood" name="cFood" type="number" min="0" max="400" placeholder="e.g. 60" inputmode="numeric"></label>
+        <label for="cProduct">Powder to use for the scoop estimate<select id="cProduct" name="cProduct"><option value="0">A typical powder (24 g per scoop)</option></select></label>
       </div>
       <div class="result" id="calcOut" aria-live="polite"></div>
       <p class="fine" style="text-align:left">If you have kidney disease, are pregnant, or are buying for a child, ask a doctor before changing your protein intake. <a href="#home/catalog">See the catalogue</a>.</p>
@@ -570,22 +570,50 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
     return true;
   }
 
-  function validateProductPhotoDataUrl(dataUrl, sourceUrl = "") {
+  function isSpriteLikeCanvas(img) {
+    try {
+      const c = document.createElement("canvas");
+      c.width = 64;
+      c.height = 64;
+      const ctx = c.getContext("2d", { willReadFrequently: true });
+      ctx.drawImage(img, 0, 0, 64, 64);
+      const { data } = ctx.getImageData(0, 0, 64, 64);
+
+      let transparent = 0;
+      const buckets = new Set();
+      for (let i = 0; i < data.length; i += 16) {
+        const r = data[i], g = data[i + 1], b = data[i + 2], a = data[i + 3];
+        if (a < 20) { transparent++; continue; }
+        buckets.add((r >> 5) + "," + (g >> 5) + "," + (b >> 5));
+      }
+      const sampled = data.length / 16;
+      const alphaRatio = transparent / sampled;
+      if (alphaRatio > 0.35 && buckets.size < 28) return true;
+      return false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function validateProductPhotoDataUrl(dataUrl, sourceUrl = "", productPhotoUrl = "") {
     return new Promise(resolve => {
       if (!dataUrl || typeof dataUrl !== "string") return resolve("");
-      if (!dataUrl.startsWith("data:image/") && !isAllowedProductImageUrl(dataUrl)) {
+      const isData = dataUrl.startsWith("data:image/");
+      if (!isData && !isAllowedProductImageUrl(dataUrl)) return resolve("");
+
+      if (/amazon\./i.test(sourceUrl) && productPhotoUrl && !isAllowedProductImageUrl(productPhotoUrl)) {
         return resolve("");
       }
+
       const img = new Image();
       img.onload = () => {
         const w = img.naturalWidth || img.width || 0;
         const h = img.naturalHeight || img.height || 0;
         const ratio = h > 0 ? w / h : 1;
-        if (w < 180 || h < 180) return resolve("");
-        if (ratio > 2.6 || ratio < 0.35) return resolve("");
-        if (/amazon\./i.test(sourceUrl) && Math.abs(ratio - 1) < 0.08 && w <= 500) {
-          return resolve("");
-        }
+
+        if (w < 220 || h < 220) return resolve("");
+        if (ratio > 2.4 || ratio < 0.4) return resolve("");
+        if (/amazon\./i.test(sourceUrl) && isSpriteLikeCanvas(img)) return resolve("");
         resolve(dataUrl);
       };
       img.onerror = () => resolve("");
@@ -1406,7 +1434,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
 
   function normalizeExtractedLabel(raw = {}, sourceUrl = "") {
     const notes = String(raw.raw_label_notes || "");
-    const combinedText = `${raw.name || ""} ${raw.brand || ""} ${notes} ${sourceUrl}`;
+    const combinedText = (raw.name || "") + " " + (raw.brand || "") + " " + notes + " " + sourceUrl;
     const productType = String(raw.product_type || "").toLowerCase();
 
     const isLiquid =
@@ -1796,7 +1824,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
         if (offItem) {
           if (pmpPBarcode) pmpPBarcode.value = offItem.code;
           applyParsedLabelData(offItem, rawUrl);
-          const safeOffPhoto = await validateProductPhotoDataUrl(offItem.photo, rawUrl);
+          const safeOffPhoto = await validateProductPhotoDataUrl(offItem.photo, rawUrl, offItem.photo);
           if (safeOffPhoto) setPhotoSlot("product", safeOffPhoto);
           if (pmpMsg) pmpMsg.textContent = "Loaded from Open Food Facts! Review and save.";
           return;
@@ -1824,12 +1852,11 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
           if (asinEl) asinEl.value = data.asin;
         }
 
-        const candidatePhoto =
-          data.productPhotoUrl && !isAllowedProductImageUrl(data.productPhotoUrl)
-            ? ""
-            : data.productPhotoDataUrl;
-
-        const safePhoto = await validateProductPhotoDataUrl(candidatePhoto, rawUrl);
+        const safePhoto = await validateProductPhotoDataUrl(
+          data.productPhotoDataUrl,
+          rawUrl,
+          data.productPhotoUrl || ""
+        );
         if (safePhoto) {
           setPhotoSlot("product", safePhoto);
         } else {
