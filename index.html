@@ -560,7 +560,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
   const ENRICHED_SEED_URL = "/pmp_protein_scanner_seed_enriched.json";
   const OFF_API_URL = "https://world.openfoodfacts.org/api/v2/product/";
 
-  const JUNK_IMAGE_RE = /(sprite|logo|nav-|smile|prime|fresh|icon|badge|flag|arrow|rating|stars|g-|\.svg(\?|$))/i;
+  const JUNK_IMAGE_RE = /(sprite|logo|nav-|smile|prime|fresh|icon|badge|flag|arrow|rating|stars|transparent|pixel|blank|\.svg(\?|$))/i;
 
   function isAllowedProductImageUrl(url = "") {
     const s = String(url || "").trim();
@@ -606,6 +606,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
       }
 
       const img = new Image();
+      if (!isData) img.crossOrigin = "anonymous";
       img.onload = () => {
         const w = img.naturalWidth || img.width || 0;
         const h = img.naturalHeight || img.height || 0;
@@ -616,7 +617,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
         if (/amazon\./i.test(sourceUrl) && isSpriteLikeCanvas(img)) return resolve("");
         resolve(dataUrl);
       };
-      img.onerror = () => resolve("");
+      img.onerror = () => resolve(!isData && isAllowedProductImageUrl(dataUrl) ? dataUrl : "");
       img.src = dataUrl;
     });
   }
@@ -1227,6 +1228,13 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
   let camStream = null;
   let camTimer = null;
 
+  function readFileAsDataUrl(file, onDone) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => onDone(String(reader.result || ""));
+    reader.readAsDataURL(file);
+  }
+
   function setPhotoSlot(slot, dataUrl) {
     if (!dataUrl) return;
     if (slot === "label") {
@@ -1720,13 +1728,6 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
       if (pmpMsg) pmpMsg.textContent = "Could not open camera. Check permissions or type the barcode number manually.";
     }
   });
-
-  function readFileAsDataUrl(file, onDone) {
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => onDone(String(reader.result || ""));
-    reader.readAsDataURL(file);
-  }
 
   pmpProductPhoto?.addEventListener("change", () => {
     activePasteSlot = "product";
@@ -2383,6 +2384,8 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
 
     pmpAddForm.reset();
     if (pmpUrlInput) pmpUrlInput.value = "";
+    const asinEl = document.getElementById("pmpPAsin");
+    if (asinEl) asinEl.value = "";
     if (pmpPCountry) pmpPCountry.value = "IN";
     if (pmpConvertFromPack) pmpConvertFromPack.checked = false;
     productPhotoDataUrl = "";
