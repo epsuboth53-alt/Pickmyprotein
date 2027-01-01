@@ -156,7 +156,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
 #pmp-scanner-wrap .pmp-top-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 #pmp-scanner-wrap .pmp-scan-btn{flex:1 1 200px;padding:14px 18px;border:0;border-radius:10px;background:var(--primary);color:#fff;font-size:16px;font-weight:700;cursor:pointer}
 #pmp-scanner-wrap .pmp-scan-btn:hover{background:var(--primary-hover)}
-#pmp-scanner-wrap .pmp-btn-dark{padding:12px 16px;border-radius:10px;border:1px solid var(--border);background:var(--bg-dark);color:var(--text);font-size:14px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+#pmp-scanner-wrap .pmp-btn-dark{padding:12px 16px;border-radius:10px;border:1px solid var(--border);background:var(--bg-dark);color:var(--text);font-size:14px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
 #pmp-scanner-wrap .pmp-btn-dark:hover{border-color:var(--primary)}
 #pmp-scanner-wrap .pmp-cam{display:none;margin-top:12px;position:relative}
 #pmp-scanner-wrap .pmp-cam video{width:100%;border-radius:10px;background:#000;aspect-ratio:4/3;object-fit:cover}
@@ -355,7 +355,12 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
 
           <div id="pmpAddWrap" class="pmp-add-wrap">
             <h3>Admin: Add product &amp; two photos for barcode <span id="pmpAddCodeLabel"></span></h3>
-            <p class="pmp-lead" style="margin-bottom:8px;">Works for powders, liquids/RTDs, bars, oats, and angled/rotated photos. AI normalizes to per-100g/100ml without auto-toggling pack division.</p>
+            <p class="pmp-lead" style="margin-bottom:8px;">Fetch from a product link (with photo) or upload angled/rotated photos. Supports powders, liquids/RTDs, bars, oats, and premixes.</p>
+
+            <div class="pmp-manual" style="margin:0 0 10px">
+              <input type="url" id="pmpUrlInput" placeholder="Paste product link (Brand site, Hyugalife, OpenFoodFacts, Amazon.in...)" aria-label="Product URL">
+              <button type="button" id="pmpFetchUrlBtn" class="pmp-btn-dark">Fetch URL + Photo</button>
+            </div>
 
             <div class="pmp-photo-pair">
               <div class="pmp-photo-slot">
@@ -1111,6 +1116,8 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
   const pmpMsg = document.getElementById("pmpMsg");
   const pmpAddWrap = document.getElementById("pmpAddWrap");
   const pmpAddCodeLabel = document.getElementById("pmpAddCodeLabel");
+  const pmpUrlInput = document.getElementById("pmpUrlInput");
+  const pmpFetchUrlBtn = document.getElementById("pmpFetchUrlBtn");
   const pmpProductPhoto = document.getElementById("pmpProductPhoto");
   const pmpLabelPhoto = document.getElementById("pmpLabelPhoto");
   const pmpProductPreview = document.getElementById("pmpProductPreview");
@@ -1580,7 +1587,6 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
       if (pmpPProteinSource) pmpPProteinSource.value = parsed.protein_source || id.protein_source;
     }
 
-    // Never auto-check pmpConvertFromPack on AI fill; keep it strictly manual.
     if (pmpConvertFromPack) {
       pmpConvertFromPack.checked = false;
     }
@@ -1596,6 +1602,72 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
       const typed = (pmpCodeInput?.value || "").replace(/\D/g, "").trim();
       pmpPBarcode.value = typed || ("99" + String(Date.now()).slice(-11));
     }
+  }
+
+  if (pmpFetchUrlBtn) {
+    pmpFetchUrlBtn.addEventListener("click", async () => {
+      const rawUrl = (pmpUrlInput?.value || "").trim();
+      if (!rawUrl) {
+        if (pmpMsg) pmpMsg.textContent = "Paste a product URL first.";
+        return;
+      }
+
+      const offMatch = rawUrl.match(/openfoodfacts\.org\/product\/(\d{8,14})/i);
+      if (offMatch) {
+        if (pmpMsg) pmpMsg.textContent = "Fetching Open Food Facts product...";
+        const offItem = await fetchOpenFoodFactsItem(offMatch[1]);
+        if (offItem) {
+          if (pmpPBarcode) pmpPBarcode.value = offItem.code;
+          applyParsedLabelData(offItem);
+          if (offItem.photo && pmpProductPreview) {
+            productPhotoDataUrl = offItem.photo;
+            pmpProductPreview.src = offItem.photo;
+            pmpProductPreview.style.display = "block";
+          }
+          if (pmpMsg) pmpMsg.textContent = "Loaded from Open Food Facts! Review and save.";
+          return;
+        }
+      }
+
+      pmpFetchUrlBtn.disabled = true;
+      const origText = pmpFetchUrlBtn.textContent;
+      pmpFetchUrlBtn.textContent = "Fetching...";
+      if (pmpMsg) pmpMsg.textContent = "Fetching page, product photo, and extracting nutrition with AI...";
+
+      try {
+        const resp = await fetch(WORKER_URL + "/from-url", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "X-Admin-Pin": ADMIN_PIN },
+          body: JSON.stringify({ productUrl: rawUrl })
+        });
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok) throw new Error(data?.error || ("Worker HTTP " + resp.status));
+
+        applyParsedLabelData(data);
+
+        if (data.asin) {
+          const asinEl = document.getElementById("pmpPAsin");
+          if (asinEl) asinEl.value = data.asin;
+        }
+        if (data.productPhotoDataUrl) {
+          productPhotoDataUrl = data.productPhotoDataUrl;
+          if (pmpProductPreview) {
+            pmpProductPreview.src = productPhotoDataUrl;
+            pmpProductPreview.style.display = "block";
+          }
+        }
+
+        if (pmpMsg) {
+          pmpMsg.textContent = "Done! Auto-filled from URL" +
+            (data.productPhotoDataUrl ? " + product photo loaded." : " (no image exposed by site — upload photo manually if needed).");
+        }
+      } catch (err) {
+        if (pmpMsg) pmpMsg.textContent = "URL fetch failed (" + (err?.message || "blocked by site") + "). Upload front + label photos instead.";
+      } finally {
+        pmpFetchUrlBtn.disabled = false;
+        pmpFetchUrlBtn.textContent = origText;
+      }
+    });
   }
 
   if (pmpRunAiBtn) {
@@ -1757,7 +1829,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
       syncPackFieldsForCategory();
       if (pmpAddCodeLabel) pmpAddCodeLabel.textContent = pmpCodeInput?.value.trim() || "(new)";
       if (pmpPBarcode && pmpCodeInput?.value.trim()) pmpPBarcode.value = pmpCodeInput.value.trim();
-      if (pmpMsg) pmpMsg.textContent = "Admin unlocked. Upload product & label photos or enter a barcode.";
+      if (pmpMsg) pmpMsg.textContent = "Admin unlocked. Paste a product link, upload photos, or enter a barcode.";
       renderSavedList();
     } else if (pin !== null) {
       if (pmpMsg) pmpMsg.textContent = "Incorrect PIN.";
@@ -2100,6 +2172,7 @@ details.parts summary{cursor:pointer;color:var(--muted);font-weight:600}
     renderBarcodeItem(entry);
 
     pmpAddForm.reset();
+    if (pmpUrlInput) pmpUrlInput.value = "";
     if (pmpPCountry) pmpPCountry.value = "IN";
     if (pmpConvertFromPack) pmpConvertFromPack.checked = false;
     productPhotoDataUrl = "";
